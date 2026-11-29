@@ -33,3 +33,6 @@ lerna-debug.log*
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# ESP32 firmware secrets (copy config.example.h to config.h)
+firmware/aqua_sentinel_node/config.h

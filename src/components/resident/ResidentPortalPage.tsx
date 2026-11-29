@@ -106,7 +106,7 @@ export const ResidentPortalPage: React.FC = () => {
       {/* Page Header with Residence Selector */}
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#0F172A] tracking-tight">
+          <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
             Resident Water Portal
           </h1>
           <p className="text-xs text-[#64748B] mt-0.5">
@@ -119,7 +119,7 @@ export const ResidentPortalPage: React.FC = () => {
           <select
             value={selectedBuildingId}
             onChange={(e) => setSelectedBuildingId(e.target.value)}
-            className="text-xs font-semibold bg-[#F8FAFC] text-[#0F172A] px-3 py-2 rounded-md border border-[#CBD5E1] outline-none cursor-pointer focus:border-[#2563EB]"
+            className="text-xs font-medium bg-[#F8FAFC] text-[#0F172A] px-3 py-2 rounded-md border border-[#CBD5E1] outline-none cursor-pointer focus:border-[#1A64C8]"
           >
             {buildings.map((b) => (
               <option key={b.id} value={b.id}>
@@ -134,11 +134,11 @@ export const ResidentPortalPage: React.FC = () => {
       <div className="bg-white p-6 rounded-lg border border-[#E2E8F0] shadow-2xs space-y-5">
         <div className="border-b border-[#E2E8F0] pb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#2563EB] flex-shrink-0">
-              <Droplets className="w-5 h-5 text-[#2563EB]" />
+            <div className="w-10 h-10 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1A64C8] flex-shrink-0">
+              <Droplets className="w-5 h-5 text-[#1A64C8]" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[#0F172A]">
+              <h2 className="text-base font-medium text-[#0F172A]">
                 Report a Plumbing Leak or Fixture Issue
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
@@ -146,14 +146,14 @@ export const ResidentPortalPage: React.FC = () => {
               </p>
             </div>
           </div>
-          <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] font-medium">
+          <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-[#EFF6FF] text-[#1A64C8] border border-[#BFDBFE] font-medium">
             Fast Track Dispatch
           </span>
         </div>
 
         {reportSuccess && (
           <div className="p-3.5 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] rounded text-xs font-medium flex items-center gap-2.5 animate-in fade-in">
-            <CheckCircle2 className="w-4 h-4 text-[#2563EB] flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#1A64C8] flex-shrink-0" />
             <span>
               Ticket successfully dispatched. Campus plumbing repair worker has been alerted for {selectedBuilding.name}.
             </span>
@@ -162,7 +162,7 @@ export const ResidentPortalPage: React.FC = () => {
 
         {/* Quick Issue Selector Chips */}
         <div>
-          <label className="block text-xs font-semibold text-[#0F172A] mb-2 uppercase tracking-wider text-[11px]">
+          <label className="block text-xs font-medium text-[#0F172A] mb-2 text-[11px]">
             1. Select Issue Category
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -176,11 +176,11 @@ export const ResidentPortalPage: React.FC = () => {
                   onClick={() => setIssueType(issue.value)}
                   className={`p-3 rounded-md border text-left transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-2 ${
                     isSelected
-                      ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] font-semibold'
+                      ? 'border-[#1A64C8] bg-[#EFF6FF] text-[#1A64C8] font-medium'
                       : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
-                  <Icon className={`w-5 h-5 ${isSelected ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
+                  <Icon className={`w-5 h-5 ${isSelected ? 'text-[#1A64C8]' : 'text-[#64748B]'}`} />
                   <span className="text-xs">{issue.label}</span>
                 </button>
               );
@@ -193,7 +193,7 @@ export const ResidentPortalPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {/* Reporter Name (Editable as requested) */}
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Reported By (Your Name) *
               </label>
               <input
@@ -202,19 +202,19 @@ export const ResidentPortalPage: React.FC = () => {
                 value={reporterName}
                 onChange={(e) => setReporterName(e.target.value)}
                 placeholder="Enter reporter name"
-                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#2563EB] bg-white font-medium text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white font-medium text-[#0F172A]"
               />
             </div>
 
             {/* Floor / Level */}
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Floor / Level *
               </label>
               <select
                 value={floor}
                 onChange={(e) => setFloor(parseInt(e.target.value) || 1)}
-                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#2563EB] bg-white font-medium text-[#0F172A] cursor-pointer"
+                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white font-medium text-[#0F172A] cursor-pointer"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((f) => (
                   <option key={f} value={f}>
@@ -226,13 +226,13 @@ export const ResidentPortalPage: React.FC = () => {
 
             {/* Severity */}
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Observed Severity
               </label>
               <select
                 value={urgency}
                 onChange={(e) => setUrgency(e.target.value as any)}
-                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#2563EB] bg-white font-medium text-[#0F172A] cursor-pointer"
+                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white font-medium text-[#0F172A] cursor-pointer"
               >
                 <option value="Low">Low (Slow or intermittent drip)</option>
                 <option value="Medium">Medium (Steady flow / dripping)</option>
@@ -243,7 +243,7 @@ export const ResidentPortalPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1">
               Specific Location in Residence *
             </label>
             <input
@@ -252,12 +252,12 @@ export const ResidentPortalPage: React.FC = () => {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. Level 3 Washroom - Cubicle 2 or Pantry Left Sink"
-              className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#2563EB] bg-white text-[#0F172A]"
+              className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white text-[#0F172A]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1">
               Diagnostic Details / Observations
             </label>
             <textarea
@@ -265,7 +265,7 @@ export const ResidentPortalPage: React.FC = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe symptoms, e.g. continuous hiss all night, loose valve handle, water pooling on tile floor..."
-              className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#2563EB] bg-white text-[#0F172A]"
+              className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white text-[#0F172A]"
             />
           </div>
 
@@ -288,8 +288,8 @@ export const ResidentPortalPage: React.FC = () => {
         {/* Ongoing Plumbing Repairs in this Residence */}
         <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-3">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A] flex items-center gap-1.5">
-              <Wrench className="w-3.5 h-3.5 text-[#2563EB]" />
+            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-1.5">
+              <Wrench className="w-3.5 h-3.5 text-[#1A64C8]" />
               <span>Current Ongoing Maintenance ({activeWorkOrders.length})</span>
             </h2>
             <span className="text-[11px] text-[#64748B]">{selectedBuilding.name}</span>
@@ -308,7 +308,7 @@ export const ResidentPortalPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] font-semibold text-[#0F172A]">
+                      <span className="font-mono text-[11px] font-medium text-[#0F172A]">
                         {ins.id}
                       </span>
                       <span
@@ -343,8 +343,8 @@ export const ResidentPortalPage: React.FC = () => {
         {/* Occupant Submissions Log */}
         <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-3">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
+            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#1A64C8]" />
               <span>Logged Reports ({buildingReports.length})</span>
             </h2>
           </div>
@@ -374,7 +374,7 @@ export const ResidentPortalPage: React.FC = () => {
                       r.status === 'Resolved'
                         ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
                         : r.status === 'Assigned'
-                        ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
+                        ? 'bg-[#EFF6FF] text-[#1A64C8] border-[#BFDBFE]'
                         : 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]'
                     }`}
                   >

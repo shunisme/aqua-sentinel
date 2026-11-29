@@ -54,7 +54,7 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
           <div className="flex items-center gap-2">
             <SearchCheck className="w-4 h-4 text-[#60A5FA]" />
             <div>
-              <h3 className="font-semibold text-sm text-white">Record Inspection Findings</h3>
+              <h3 className="font-medium text-sm text-white">Record Inspection Findings</h3>
               <p className="text-[11px] text-[#94A3B8]">
                 {inspection.buildingName} ({inspection.id})
               </p>
@@ -74,7 +74,7 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
           <div className="p-3 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] text-xs space-y-1">
             <div className="flex items-center justify-between">
               <span className="font-medium text-[#64748B]">Telemetry Trigger:</span>
-              <span className="font-mono text-[#B54747] font-semibold tabular-nums">
+              <span className="font-mono text-[#B54747] font-medium tabular-nums">
                 +{Math.round(inspection.estimatedExcessLitresDay).toLocaleString()} L/day excess
               </span>
             </div>
@@ -83,14 +83,14 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
 
           {/* Leak Confirmed Radio Group */}
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1.5">
               Physical Leak Confirmed? *
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setLeakConfirmed('Yes')}
-                className={`py-2 px-3 text-xs font-medium rounded-md border text-center transition-all cursor-pointer ${
+                className={`py-2 px-3 text-xs font-medium rounded-md border text-center transition-colors cursor-pointer ${
                   leakConfirmed === 'Yes'
                     ? 'bg-[#EFF6FF] border-[#2D6A4F] text-[#2D6A4F]'
                     : 'bg-white border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC]'
@@ -101,7 +101,7 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => setLeakConfirmed('No')}
-                className={`py-2 px-3 text-xs font-medium rounded-md border text-center transition-all cursor-pointer ${
+                className={`py-2 px-3 text-xs font-medium rounded-md border text-center transition-colors cursor-pointer ${
                   leakConfirmed === 'No'
                     ? 'bg-[#FBECEC] border-[#B54747] text-[#B54747]'
                     : 'bg-white border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC]'
@@ -112,7 +112,7 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => setLeakConfirmed('Inconclusive')}
-                className={`py-2 px-3 text-xs font-medium rounded-md border text-center transition-all cursor-pointer ${
+                className={`py-2 px-3 text-xs font-medium rounded-md border text-center transition-colors cursor-pointer ${
                   leakConfirmed === 'Inconclusive'
                     ? 'bg-[#FAF3E7] border-[#B9822B] text-[#B9822B]'
                     : 'bg-white border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC]'
@@ -125,7 +125,7 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
 
           {/* Root Cause Input & Quick Chips */}
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1">
               Diagnosed Root Cause *
             </label>
             <input
@@ -134,10 +134,10 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
               value={causeSuspected}
               onChange={(e) => setCauseSuspected(e.target.value)}
               placeholder="e.g. 2nd floor male washroom flush valve jammed open"
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
             />
             <div className="mt-2 space-y-1">
-              <span className="text-[10px] text-[#64748B] uppercase font-medium">Quick Select Common Causes:</span>
+              <span className="text-[10px] text-[#64748B] font-medium">Quick Select Common Causes:</span>
               <div className="flex flex-wrap gap-1">
                 {commonCauses.slice(0, 4).map((c) => (
                   <button
@@ -155,7 +155,7 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Inspecting Plumber
               </label>
               <input
@@ -163,12 +163,12 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
                 required
                 value={inspector}
                 onChange={(e) => setInspector(e.target.value)}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Next Recommendation
               </label>
               <div className="text-xs px-3 py-2 border border-[#E2E8F0] rounded-md bg-[#F8FAFC] text-[#64748B] truncate">
@@ -178,7 +178,7 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1">
               Field Observations & Notes
             </label>
             <textarea
@@ -186,7 +186,7 @@ export const RecordFindingsModal: React.FC<RecordFindingsModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Describe access conditions, valve isolate status, or required replacement parts..."
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
             />
           </div>
 

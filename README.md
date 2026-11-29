@@ -55,6 +55,31 @@ The highest score jumps straight to the top of the list!
 
 ---
 
+---
+
+## Leak sensors (ESP)
+
+The **Sensors** page is the home screen. It shows every ESP water sensor: whether it is dry, wet or offline, its latest level, its signal, the time since its last heartbeat, a 24 hour level trace and a list of state changes.
+
+Without Supabase it runs on simulated sensors, so you can try it without hardware. To use real sensors:
+
+1. Run `supabase/sensor_readings.sql` in the Supabase SQL editor.
+2. Connect Supabase in Settings (or set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`).
+3. Have each board insert a row every 30 seconds:
+
+```
+POST https://<project>.supabase.co/rest/v1/sensor_readings
+apikey: <anon key>
+Authorization: Bearer <anon key>
+Content-Type: application/json
+
+{ "device_id": "esp-3c61a8", "building_id": "BLD-102", "wet": false, "level": 4.5, "rssi": -61 }
+```
+
+`level` is the sensor reading scaled to 0 to 100 (for an ESP32 analog pin, `reading * 100 / 4095`). The dashboard draws the wet threshold at 40. A sensor that sends nothing for 2 minutes shows as offline. Labels such as "Riser cupboard, level 3" come from the optional `sensor_devices` table.
+
+---
+
 ## Tech Stack
 
 - **React & Vite**

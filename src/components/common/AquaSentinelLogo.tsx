@@ -14,10 +14,10 @@ export const AquaSentinelLogo: React.FC<AquaSentinelLogoProps> = ({
   className = '',
 }) => {
   const sizeMap = {
-    sm: { box: 'w-6 h-6', icon: 'w-4 h-4', text: 'text-sm font-semibold' },
-    md: { box: 'w-8 h-8', icon: 'w-5 h-5', text: 'text-base font-semibold' },
-    lg: { box: 'w-10 h-10', icon: 'w-6 h-6', text: 'text-lg font-semibold' },
-    xl: { box: 'w-12 h-12', icon: 'w-7 h-7', text: 'text-xl font-semibold' },
+    sm: { box: 'w-6 h-6', icon: 'w-4 h-4', text: 'text-sm font-medium' },
+    md: { box: 'w-8 h-8', icon: 'w-5 h-5', text: 'text-base font-medium' },
+    lg: { box: 'w-10 h-10', icon: 'w-6 h-6', text: 'text-lg font-medium' },
+    xl: { box: 'w-12 h-12', icon: 'w-7 h-7', text: 'text-xl font-medium' },
   };
 
   const currentSize = sizeMap[size];
@@ -25,7 +25,7 @@ export const AquaSentinelLogo: React.FC<AquaSentinelLogoProps> = ({
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       {/* Flat utilitarian telemetry shield & water drop mark */}
-      <div className={`${currentSize.box} flex-shrink-0 flex items-center justify-center rounded-md bg-[#1E293B] text-white`}>
+      <div className={`${currentSize.box} flex-shrink-0 flex items-center justify-center rounded-lg bg-[#1A64C8] text-white`}>
         <svg
           viewBox="0 0 24 24"
           fill="none"

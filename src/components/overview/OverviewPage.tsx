@@ -234,13 +234,13 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
       {/* 1. Time Filter & Live Sync Toolbar (Clean & unified) */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-lg border border-[#E2E8F0] shadow-xs">
         <div className="flex items-center gap-2.5">
-          <span className="text-xs font-semibold text-[#0F172A]">Time Range:</span>
+          <span className="text-[13px] text-[#64748B]">Range</span>
           <div className="flex items-center bg-[#F1F5F9] p-0.5 rounded-md text-xs font-medium border border-[#E2E8F0]">
             <button
               onClick={() => setDateFilter('today')}
               className={`px-3 py-1 rounded transition-colors cursor-pointer ${
                 dateFilter === 'today'
-                  ? 'bg-white text-[#0F172A] shadow-xs font-semibold'
+                  ? 'bg-white text-[#0F172A] shadow-xs font-medium'
                   : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
@@ -250,7 +250,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
               onClick={() => setDateFilter('7d')}
               className={`px-3 py-1 rounded transition-colors cursor-pointer ${
                 dateFilter === '7d'
-                  ? 'bg-white text-[#0F172A] shadow-xs font-semibold'
+                  ? 'bg-white text-[#0F172A] shadow-xs font-medium'
                   : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
@@ -260,7 +260,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
               onClick={() => setDateFilter('30d')}
               className={`px-3 py-1 rounded transition-colors cursor-pointer ${
                 dateFilter === '30d'
-                  ? 'bg-white text-[#0F172A] shadow-xs font-semibold'
+                  ? 'bg-white text-[#0F172A] shadow-xs font-medium'
                   : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
@@ -270,7 +270,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
               onClick={() => setDateFilter('all')}
               className={`px-3 py-1 rounded transition-colors cursor-pointer ${
                 dateFilter === 'all'
-                  ? 'bg-white text-[#0F172A] shadow-xs font-semibold'
+                  ? 'bg-white text-[#0F172A] shadow-xs font-medium'
                   : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
@@ -280,57 +280,38 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs text-[#059669] font-medium bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-1 rounded-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-            <span>Live Telemetry Active</span>
+          <span className="inline-flex items-center gap-2 text-[13px] text-[#64748B]">
+            <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+            <span>Meters reporting</span>
           </span>
         </div>
       </div>
 
       {/* 2. Operational Health Status Banner (Clear & action-oriented) */}
       {criticalAlertsCount > 0 || highAlertsCount > 0 ? (
-        <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-[#FEE2E2] rounded-md text-[#DC2626] flex-shrink-0">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="mt-1.5 w-2 h-2 rounded-full bg-[#DC2626] flex-shrink-0" />
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-[#991B1B]">
-                  Action Needed: {buildingsNeedingAttention.length} facilities flagged with active leaks
-                </span>
-                <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-medium bg-[#DC2626] text-white">
-                  {criticalAlertsCount} Critical
-                </span>
-                {highAlertsCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-medium bg-[#D97706] text-white">
-                    {highAlertsCount} High Priority
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-[#7F1D1D] mt-0.5">
-                Estimated water waste: ~{Math.round(potentialExcessDailyLitres).toLocaleString()} L/day (approx. RM {potentialExcessDailyCostRM.toFixed(2)}/day).
+              <p className="text-sm font-medium text-[#0F172A]">
+                {buildingsNeedingAttention.length} buildings need an inspection
+              </p>
+              <p className="text-[13px] text-[#475569] mt-1">
+                {criticalAlertsCount} critical and {highAlertsCount} high alerts. About {Math.round(potentialExcessDailyLitres).toLocaleString()} L/day lost, RM {potentialExcessDailyCostRM.toFixed(2)}/day
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCurrentPage('alerts')}
-              className="px-3.5 py-1.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold rounded-md transition-colors cursor-pointer shadow-xs"
-            >
-              Review Leak Alerts →
-            </button>
-          </div>
+          <button
+            onClick={() => setCurrentPage('alerts')}
+            className="h-9 px-4 bg-[#0F172A] hover:bg-[#1E293B] text-white text-[13px] font-medium rounded-lg transition-colors cursor-pointer"
+          >
+            Review leak alerts
+          </button>
         </div>
       ) : (
-        <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg p-3.5 flex items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-[#059669]" />
-            <span className="text-xs font-medium text-[#065F46]">
-              All monitored facilities are operating within normal baseline consumption.
-            </span>
-          </div>
-          <span className="text-[11px] font-mono text-[#059669]">Telemetry Synchronized</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl px-5 py-4 flex items-center gap-3">
+          <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+          <span className="text-sm text-[#475569]">Every building is within its baseline</span>
         </div>
       )}
 
@@ -339,24 +320,24 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
         {/* KPI 1: Today's Consumption */}
         <div
           onClick={() => setCurrentPage('monitoring')}
-          className="bg-white p-5 rounded-lg border border-[#E2E8F0] hover:border-[#2563EB] hover:shadow-xs transition-all cursor-pointer group"
+          className="bg-white p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-xs text-[#64748B] font-medium mb-1.5">
-            <span>Today's Water Flow</span>
-            <Droplets className="w-4 h-4 text-[#2563EB]" />
+          <div className="flex items-center justify-between text-[13px] text-[#64748B] mb-3">
+            <span>Water used today</span>
+            <Droplets className="w-4 h-4 text-[#94A3B8]" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-mono tabular-nums font-semibold text-[#0F172A]">
+            <span className="text-[32px] leading-none tabular-nums font-medium text-[#0F172A]">
               {Math.round(totalConsumptionTodayLitres).toLocaleString()}
             </span>
-            <span className="text-xs text-[#64748B]">Litres</span>
+            <span className="text-sm text-[#64748B]">L</span>
           </div>
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#F1F5F9] text-[11px]">
-            <span className={todayDiffLitres > 0 ? 'text-[#D97706] font-medium' : 'text-[#64748B]'}>
-              {todayDiffLitres > 0 ? `+${Math.round(todayDiffLitres).toLocaleString()} L (+${consumptionDiffPercent}%)` : 'Normal baseline'}
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#F1F5F9] text-xs">
+            <span className={todayDiffLitres > 0 ? 'text-[#B45309]' : 'text-[#475569]'}>
+              {todayDiffLitres > 0 ? `+${consumptionDiffPercent}% vs baseline` : 'Within baseline'}
             </span>
-            <span className="text-[#2563EB] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-              <span>View chart</span>
+            <span className="text-[#64748B] group-hover:text-[#0F172A] flex items-center gap-1">
+              <span>Chart</span>
               <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -365,24 +346,24 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
         {/* KPI 2: Active Alerts */}
         <div
           onClick={() => setCurrentPage('alerts')}
-          className="bg-white p-5 rounded-lg border border-[#E2E8F0] hover:border-[#DC2626] hover:shadow-xs transition-all cursor-pointer group"
+          className="bg-white p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-xs text-[#64748B] font-medium mb-1.5">
-            <span>Active Leak Alerts</span>
-            <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
+          <div className="flex items-center justify-between text-[13px] text-[#64748B] mb-3">
+            <span>Open leak alerts</span>
+            <AlertTriangle className="w-4 h-4 text-[#94A3B8]" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-mono tabular-nums font-semibold text-[#DC2626]">
+            <span className="text-[32px] leading-none tabular-nums font-medium text-[#0F172A]">
               {activeAlerts.length}
             </span>
-            <span className="text-xs text-[#64748B]">unresolved</span>
+            
           </div>
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#F1F5F9] text-[11px]">
-            <span className="text-[#DC2626] font-medium">
-              {criticalAlertsCount} Critical • {highAlertsCount} High
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#F1F5F9] text-xs">
+            <span className="text-[#475569]">
+              {criticalAlertsCount} critical, {highAlertsCount} high
             </span>
-            <span className="text-[#DC2626] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-              <span>Inspect</span>
+            <span className="text-[#64748B] group-hover:text-[#0F172A] flex items-center gap-1">
+              <span>Alerts</span>
               <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -395,24 +376,24 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
             const el = document.getElementById('prioritisation-table');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           }}
-          className="bg-white p-5 rounded-lg border border-[#E2E8F0] hover:border-[#D97706] hover:shadow-xs transition-all cursor-pointer group"
+          className="bg-white p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-xs text-[#64748B] font-medium mb-1.5">
-            <span>Estimated Water Waste</span>
-            <Flame className="w-4 h-4 text-[#D97706]" />
+          <div className="flex items-center justify-between text-[13px] text-[#64748B] mb-3">
+            <span>Estimated water lost</span>
+            <Droplets className="w-4 h-4 text-[#94A3B8]" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-mono tabular-nums font-semibold text-[#D97706]">
+            <span className="text-[32px] leading-none tabular-nums font-medium text-[#0F172A]">
               +{Math.round(potentialExcessDailyLitres).toLocaleString()}
             </span>
-            <span className="text-xs text-[#64748B]">L / day</span>
+            <span className="text-sm text-[#64748B]">L/day</span>
           </div>
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#F1F5F9] text-[11px]">
-            <span className="text-[#64748B] font-mono">
-              ≈ RM {potentialExcessDailyCostRM.toFixed(2)}/day
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#F1F5F9] text-xs">
+            <span className="text-[#475569]">
+              About RM {potentialExcessDailyCostRM.toFixed(2)}/day
             </span>
-            <span className="text-[#D97706] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-              <span>Priorities</span>
+            <span className="text-[#64748B] group-hover:text-[#0F172A] flex items-center gap-1">
+              <span>Queue</span>
               <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -421,24 +402,24 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
         {/* KPI 4: Verified Post-Repair Savings */}
         <div
           onClick={() => setCurrentPage('maintenance')}
-          className="bg-white p-5 rounded-lg border border-[#E2E8F0] hover:border-[#059669] hover:shadow-xs transition-all cursor-pointer group"
+          className="bg-white p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-xs text-[#64748B] font-medium mb-1.5">
-            <span>Verified Water Saved</span>
-            <TrendingDown className="w-4 h-4 text-[#059669]" />
+          <div className="flex items-center justify-between text-[13px] text-[#64748B] mb-3">
+            <span>Water saved by repairs</span>
+            <TrendingDown className="w-4 h-4 text-[#94A3B8]" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-mono tabular-nums font-semibold text-[#059669]">
+            <span className="text-[32px] leading-none tabular-nums font-medium text-[#0F172A]">
               +{Math.round(verifiedSavedLitresPerDay).toLocaleString()}
             </span>
-            <span className="text-xs text-[#64748B]">L / day</span>
+            <span className="text-sm text-[#64748B]">L/day</span>
           </div>
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#F1F5F9] text-[11px]">
-            <span className="text-[#059669] font-mono font-medium">
-              {verifiedRepairs.length} verified (RM {dailySavedRM.toFixed(2)}/day)
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#F1F5F9] text-xs">
+            <span className="text-[#475569]">
+              {verifiedRepairs.length} verified repairs, RM {dailySavedRM.toFixed(2)}/day
             </span>
-            <span className="text-[#059669] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-              <span>History</span>
+            <span className="text-[#64748B] group-hover:text-[#0F172A] flex items-center gap-1">
+              <span>Repairs</span>
               <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -446,14 +427,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
       </div>
 
       {/* 4. Consumption & Baseline Chart */}
-      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-xs">
+      <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs">
         <div className="flex flex-wrap items-center justify-between mb-3 gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#0F172A]">
-              Water Consumption & Baseline Trend
+            <h2 className="text-sm font-medium text-[#0F172A]">
+              Water used against baseline
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Hourly campus water consumption compared against expected normal usage
+              Daily totals across all metered buildings
             </p>
           </div>
 
@@ -463,7 +444,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
               onClick={() => setDateFilter('today')}
               className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
                 dateFilter === 'today'
-                  ? 'bg-white text-[#0F172A] font-semibold shadow-xs'
+                  ? 'bg-white text-[#0F172A] font-medium shadow-xs'
                   : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
@@ -473,7 +454,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
               onClick={() => setDateFilter('7d')}
               className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
                 dateFilter === '7d'
-                  ? 'bg-white text-[#0F172A] font-semibold shadow-xs'
+                  ? 'bg-white text-[#0F172A] font-medium shadow-xs'
                   : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
@@ -483,7 +464,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
               onClick={() => setDateFilter('30d')}
               className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
                 dateFilter === '30d'
-                  ? 'bg-white text-[#0F172A] font-semibold shadow-xs'
+                  ? 'bg-white text-[#0F172A] font-medium shadow-xs'
                   : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
@@ -493,36 +474,34 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
         </div>
 
         {/* Quick Summary Strip above graph */}
-        <div className="flex flex-wrap items-center gap-4 text-xs font-mono py-2 px-3 bg-[#F8FAFC] rounded border border-[#E2E8F0] mb-4 text-[#64748B]">
-          <div>
-            <span>Water Used: </span>
-            <span className="font-semibold text-[#0F172A]">{Math.round(chartMetrics.totalActual).toLocaleString()} L</span>
+        <dl className="flex flex-wrap items-baseline gap-x-8 gap-y-2 mb-4 text-[13px]">
+          <div className="flex items-baseline gap-2">
+            <dt className="text-[#64748B]">Used</dt>
+            <dd className="text-[#0F172A] tabular-nums">{Math.round(chartMetrics.totalActual).toLocaleString()} L</dd>
           </div>
-          <div>
-            <span>Normal Baseline: </span>
-            <span className="font-semibold text-[#0F172A]">{Math.round(chartMetrics.totalExpected).toLocaleString()} L</span>
+          <div className="flex items-baseline gap-2">
+            <dt className="text-[#64748B]">Baseline</dt>
+            <dd className="text-[#0F172A] tabular-nums">{Math.round(chartMetrics.totalExpected).toLocaleString()} L</dd>
           </div>
-          <div>
-            <span>Difference: </span>
-            <span className={`font-semibold ${chartMetrics.variancePct > 5 ? 'text-[#D97706]' : 'text-[#059669]'}`}>
-              {chartMetrics.variancePct > 0 ? `+${chartMetrics.variancePct}%` : `${chartMetrics.variancePct}%`}
-            </span>
+          <div className="flex items-baseline gap-2">
+            <dt className="text-[#64748B]">Difference</dt>
+            <dd className="text-[#0F172A] tabular-nums">{chartMetrics.variancePct > 0 ? `+${chartMetrics.variancePct}%` : `${chartMetrics.variancePct}%`}</dd>
           </div>
           {chartMetrics.anomalyPointsCount > 0 && (
-            <div className="text-[#DC2626] font-semibold flex items-center gap-1 font-sans">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
-              <span>{chartMetrics.anomalyPointsCount} Anomaly Spikes Detected</span>
+            <div className="flex items-baseline gap-2">
+              <dt className="text-[#64748B]">Flagged days</dt>
+              <dd className="text-[#0F172A] tabular-nums">{chartMetrics.anomalyPointsCount}</dd>
             </div>
           )}
-        </div>
+        </dl>
 
         {/* Chart */}
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={trendChartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="2 2" stroke="#F1F5F9" vertical={false} />
-              <XAxis dataKey="date" stroke="#94A3B8" fontSize={11} tickLine={false} />
-              <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+              <CartesianGrid stroke="#F1F5F9" vertical={false} />
+              <XAxis dataKey="date" stroke="#E2E8F0" tick={{ fill: '#64748B', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }} tickLine={false} />
+              <YAxis axisLine={false} tick={{ fill: '#64748B', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }} tickLine={false} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
               <Tooltip
                 content={({ active, payload, label }) => {
                   if (!active || !payload || !payload.length) return null;
@@ -546,14 +525,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                       <div className="space-y-1 pt-0.5 text-[11px] font-mono tabular-nums">
                         <div className="flex items-center justify-between gap-4">
                           <span className="text-[#94A3B8]">Actual Flow:</span>
-                          <span className="font-semibold">{Math.round(actualVal).toLocaleString()} L</span>
+                          <span className="font-medium">{Math.round(actualVal).toLocaleString()} L</span>
                         </div>
                         <div className="flex items-center justify-between gap-4">
                           <span className="text-[#94A3B8]">Baseline Expected:</span>
                           <span>{Math.round(expectedVal).toLocaleString()} L</span>
                         </div>
                         {isAnom && (data?.excess > 0 || actualVal > expectedVal) && (
-                          <div className="flex items-center justify-between gap-4 text-[#FCA5A5] border-t border-[#1E293B] pt-1 font-semibold">
+                          <div className="flex items-center justify-between gap-4 text-[#FCA5A5] border-t border-[#1E293B] pt-1 font-medium">
                             <span>Excess Flow:</span>
                             <span>+{Math.round(Math.max(0, actualVal - expectedVal)).toLocaleString()} L</span>
                           </div>
@@ -569,48 +548,36 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                 stroke="#94A3B8"
                 strokeWidth={1.5}
                 strokeDasharray="3 3"
-                fill="#F8FAFC"
-                fillOpacity={0.6}
+                fill="none"
                 name="Expected Baseline"
               />
               <Area
                 type="monotone"
                 dataKey="actual"
-                stroke="#2563EB"
+                stroke="#1A64C8"
                 strokeWidth={2}
-                fill="#EFF6FF"
-                fillOpacity={0.4}
+                fill="#1A64C8"
+                fillOpacity={0.06}
                 dot={renderAnomalyDot}
                 name="Actual Consumption"
               />
-              <Bar
-                dataKey="anomalyFlow"
-                fill="#DC2626"
-                stroke="#B91C1C"
-                strokeWidth={0.5}
-                name="Anomaly Event"
-                maxBarSize={12}
-                radius={[2, 2, 0, 0]}
-                opacity={0.85}
-              />
-              <Scatter dataKey="anomalyFlow" fill="#DC2626" shape="circle" name="Flagged Point" />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
 
         {/* Legend */}
-        <div className="flex items-center justify-center gap-6 mt-3 pt-3 border-t border-[#F1F5F9] text-xs">
-          <span className="flex items-center gap-2 text-[#0F172A] font-medium">
-            <span className="w-3 h-1 rounded-full bg-[#2563EB]" />
-            Actual Flow
+        <div className="flex flex-wrap items-center gap-6 mt-3 text-xs">
+          <span className="flex items-center gap-2 text-[#64748B]">
+            <span className="w-4 h-0.5 rounded-full bg-[#1A64C8]" />
+            Water used
           </span>
           <span className="flex items-center gap-2 text-[#64748B]">
-            <span className="w-3 h-0.5 bg-[#94A3B8] border-b border-dashed" />
-            Baseline Expected
+            <span className="w-4 border-t border-dashed border-[#94A3B8]" />
+            Baseline
           </span>
-          <span className="flex items-center gap-2 text-[#DC2626] font-medium">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626]" />
-            Flagged Anomaly Event
+          <span className="flex items-center gap-2 text-[#64748B]">
+            <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
+            Day with a flagged anomaly
           </span>
         </div>
       </div>
@@ -620,8 +587,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
         {/* Table Toolbar */}
         <div className="p-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC]">
           <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold text-[#0F172A]">
-              Priority Leak & Inspection Queue
+            <h2 className="text-sm font-medium text-[#0F172A]">
+              Buildings by urgency
             </h2>
             {/* View Tabs */}
             <div className="flex items-center bg-[#F1F5F9] p-0.5 rounded-md text-xs font-medium border border-[#E2E8F0]">
@@ -629,14 +596,12 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                 onClick={() => setFacilityTab('urgent')}
                 className={`px-3 py-1 rounded transition-colors cursor-pointer flex items-center gap-1.5 ${
                   facilityTab === 'urgent'
-                    ? 'bg-white text-[#0F172A] font-semibold shadow-xs'
+                    ? 'bg-white text-[#0F172A] font-medium shadow-xs'
                     : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
-                <span>Needs Attention</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                  facilityTab === 'urgent' ? 'bg-[#DC2626] text-white' : 'bg-[#E2E8F0] text-[#64748B]'
-                }`}>
+                <span>Needs attention</span>
+                <span className={`font-mono text-xs text-[#64748B]`}>
                   {buildingsNeedingAttention.length}
                 </span>
               </button>
@@ -644,14 +609,12 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                 onClick={() => setFacilityTab('all')}
                 className={`px-3 py-1 rounded transition-colors cursor-pointer flex items-center gap-1.5 ${
                   facilityTab === 'all'
-                    ? 'bg-white text-[#0F172A] font-semibold shadow-xs'
+                    ? 'bg-white text-[#0F172A] font-medium shadow-xs'
                     : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
-                <span>All Buildings</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                  facilityTab === 'all' ? 'bg-[#0F172A] text-white' : 'bg-[#E2E8F0] text-[#64748B]'
-                }`}>
+                <span>All buildings</span>
+                <span className={`font-mono text-xs text-[#64748B]`}>
                   {allFacilitiesSorted.length}
                 </span>
               </button>
@@ -666,16 +629,16 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                 type="text"
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
-                placeholder="Search facility name or zone..."
-                className="pl-8 pr-3 py-1 bg-white border border-[#CBD5E1] rounded text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2563EB] w-48 sm:w-56"
+                placeholder="Search"
+                className="pl-8 pr-3 py-1 bg-white border border-[#CBD5E1] rounded text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#1A64C8] w-48 sm:w-56"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-2.5 py-1 bg-white border border-[#CBD5E1] rounded text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB] cursor-pointer"
+              className="px-2.5 py-1 bg-white border border-[#CBD5E1] rounded text-xs text-[#0F172A] focus:outline-none focus:border-[#1A64C8] cursor-pointer"
             >
-              <option value="all">All Statuses</option>
+              <option value="all">All statuses</option>
               <option value="Suspected Leak">Suspected Leak</option>
               <option value="High Flow">High Flow</option>
               <option value="Under Inspection">Under Inspection</option>
@@ -689,10 +652,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
           <table className="enterprise-table">
             <thead>
               <tr>
-                <th>Facility & Diagnostic Summary</th>
-                <th>Urgency Score</th>
+                <th>Building</th>
+                <th>Urgency</th>
                 <th>Status</th>
-                <th>Excess Demand</th>
+                <th>Excess</th>
                 <th className="text-right">Action</th>
               </tr>
             </thead>
@@ -729,7 +692,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                               setSelectedBuildingId(b.id);
                               setCurrentPage('buildings');
                             }}
-                            className="font-semibold text-[#0F172A] hover:text-[#2563EB] text-left cursor-pointer transition-colors block text-sm"
+                            className="font-medium text-[#0F172A] hover:text-[#1A64C8] text-left cursor-pointer transition-colors block text-sm"
                           >
                             {b.name}
                           </button>
@@ -738,7 +701,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                             <span>•</span>
                             <span className="font-sans">{b.zone}</span>
                           </div>
-                          <p className="text-[11px] text-[#64748B] mt-1 line-clamp-1 italic">
+                          <p className="text-[11px] text-[#64748B] mt-1 line-clamp-1">
                             {issueReason}
                           </p>
                         </div>
@@ -747,45 +710,30 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                       {/* Urgency Score */}
                       <td>
                         <div className="flex items-center gap-2">
-                          <span
-                            className={`font-mono tabular-nums text-xs font-semibold ${
-                              b.priorityScore >= 80
-                                ? 'text-[#DC2626]'
-                                : b.priorityScore >= 60
-                                ? 'text-[#D97706]'
-                                : 'text-[#059669]'
-                            }`}
-                          >
-                            {b.priorityScore}
-                          </span>
-                          <div className="w-16 bg-[#F1F5F9] rounded h-1.5 overflow-hidden border border-[#E2E8F0]">
+                          <span className="font-mono tabular-nums text-xs text-[#0F172A] w-6">{b.priorityScore}</span>
+                          <div className="w-16 bg-[#F1F5F9] rounded-full h-1 overflow-hidden">
                             <div
-                              className={`h-full ${
-                                b.priorityScore >= 80
-                                  ? 'bg-[#DC2626]'
-                                  : b.priorityScore >= 60
-                                  ? 'bg-[#D97706]'
-                                  : 'bg-[#059669]'
-                              }`}
+                              className={`h-full rounded-full ${b.priorityScore >= 80 ? 'bg-[#DC2626]' : 'bg-[#64748B]'}`}
                               style={{ width: `${b.priorityScore}%` }}
                             />
                           </div>
                         </div>
                       </td>
 
-                      {/* Status Badge */}
+                      {/* Status */}
                       <td>
-                        <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-mono border ${
-                            b.anomalyStatus === 'Suspected Leak'
-                              ? 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
-                              : b.anomalyStatus === 'High Flow'
-                              ? 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]'
-                              : b.anomalyStatus === 'Under Inspection'
-                              ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
-                              : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]'
-                          }`}
-                        >
+                        <span className="inline-flex items-center gap-2 text-[13px] text-[#0F172A] whitespace-nowrap">
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              b.anomalyStatus === 'Suspected Leak'
+                                ? 'bg-[#DC2626]'
+                                : b.anomalyStatus === 'High Flow'
+                                ? 'bg-[#D97706]'
+                                : b.anomalyStatus === 'Under Inspection'
+                                ? 'bg-[#1A64C8]'
+                                : 'bg-[#16A34A]'
+                            }`}
+                          />
                           {b.anomalyStatus}
                         </span>
                       </td>
@@ -793,11 +741,11 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                       {/* Excess Demand */}
                       <td className="font-mono tabular-nums text-xs">
                         {excess24h > 0 ? (
-                          <span className="text-[#D97706] font-medium">
+                          <span className="text-[#0F172A]">
                             +{Math.round(excess24h).toLocaleString()} L/day
                           </span>
                         ) : bActiveAlert && bActiveAlert.estimatedExcessLitres > 0 ? (
-                          <span className="text-[#D97706] font-medium">
+                          <span className="text-[#0F172A]">
                             +{Math.round(bActiveAlert.estimatedExcessLitres).toLocaleString()} L/day{' '}
                             <span className="text-[10px] text-[#64748B] font-sans font-normal">
                               ({bActiveAlert.rule === 'SPIKE' ? 'Spike' : 'Overnight'})
@@ -816,7 +764,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                               setSelectedBuildingId(b.id);
                               setCurrentPage('queue');
                             }}
-                            className="px-3 py-1 bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-xs font-medium rounded border border-[#BFDBFE] transition-colors cursor-pointer shadow-2xs"
+                            className="px-3 py-1 bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#154F9E] text-xs font-medium rounded border border-[#BFDBFE] transition-colors cursor-pointer shadow-2xs"
                           >
                             View Ticket
                           </button>
@@ -855,7 +803,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
           <span>Displaying {displayedFacilities.length} facilities</span>
           <button
             onClick={() => setCurrentPage('buildings')}
-            className="text-[#2563EB] hover:text-[#0F172A] font-medium flex items-center gap-1 cursor-pointer"
+            className="text-[#1A64C8] hover:text-[#0F172A] font-medium flex items-center gap-1 cursor-pointer"
           >
             <span>View all facilities in directory</span>
             <ChevronRight className="w-3.5 h-3.5" />

@@ -193,7 +193,7 @@ export const DataManagementPage: React.FC = () => {
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-medium text-[#0F172A] tracking-tight">
               Telemetry Ingestion & CSV Data Management
             </h1>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2D6A4F] border border-[#BFDBFE] font-medium">
@@ -228,8 +228,8 @@ export const DataManagementPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white p-4 rounded-lg border border-[#E2E8F0] flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-[#64748B] uppercase font-medium block">Registered Facilities</span>
-            <p className="text-xl font-mono font-semibold text-[#0F172A] tabular-nums mt-0.5">{buildings.length}</p>
+            <span className="text-[10px] text-[#64748B] font-medium block">Registered Facilities</span>
+            <p className="text-xl font-mono font-medium text-[#0F172A] tabular-nums mt-0.5">{buildings.length}</p>
           </div>
           <span className="text-[10px] font-mono text-[#2D6A4F] bg-[#EFF6FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
             20 Monitored
@@ -238,8 +238,8 @@ export const DataManagementPage: React.FC = () => {
 
         <div className="bg-white p-4 rounded-lg border border-[#E2E8F0] flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-[#64748B] uppercase font-medium block">Telemetry Records in Cache</span>
-            <p className="text-xl font-mono font-semibold text-[#0F172A] tabular-nums mt-0.5">
+            <span className="text-[10px] text-[#64748B] font-medium block">Telemetry Records in Cache</span>
+            <p className="text-xl font-mono font-medium text-[#0F172A] tabular-nums mt-0.5">
               {readings.length.toLocaleString()}
             </p>
           </div>
@@ -250,8 +250,8 @@ export const DataManagementPage: React.FC = () => {
 
         <div className="bg-white p-4 rounded-lg border border-[#E2E8F0] flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-[#64748B] uppercase font-medium block">Storage Persistence</span>
-            <p className="text-sm font-semibold text-[#0F172A] mt-1">Browser LocalStorage</p>
+            <span className="text-[10px] text-[#64748B] font-medium block">Storage Persistence</span>
+            <p className="text-sm font-medium text-[#0F172A] mt-1">Browser LocalStorage</p>
           </div>
           <span className="text-[10px] font-mono text-[#2D6A4F] bg-[#EFF6FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
             Active Cache
@@ -261,13 +261,13 @@ export const DataManagementPage: React.FC = () => {
 
       {/* File Upload Zone */}
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">
+        <h2 className="text-xs font-medium text-[#0F172A]">
           Upload Meter Readings CSV File
         </h2>
 
         <div
           className={`border border-dashed rounded-lg p-6 text-center transition-colors relative cursor-pointer ${
-            dragActive ? 'border-[#2563EB] bg-[#EFF6FF]' : 'border-[#E2E8F0] hover:border-[#2563EB] bg-[#F8FAFC]'
+            dragActive ? 'border-[#1A64C8] bg-[#EFF6FF]' : 'border-[#E2E8F0] hover:border-[#1A64C8] bg-[#F8FAFC]'
           }`}
           onDragOver={(e) => {
             e.preventDefault();
@@ -294,8 +294,8 @@ export const DataManagementPage: React.FC = () => {
           />
 
           <div className="flex flex-col items-center pointer-events-none">
-            <UploadCloud className="w-8 h-8 text-[#2563EB] mb-1.5" />
-            <p className="text-xs font-semibold text-[#0F172A]">
+            <UploadCloud className="w-8 h-8 text-[#1A64C8] mb-1.5" />
+            <p className="text-xs font-medium text-[#0F172A]">
               {selectedFileName ? selectedFileName : 'Drag and drop your CSV file here, or click to browse'}
             </p>
             <p className="text-[11px] text-[#64748B] mt-0.5">
@@ -352,7 +352,7 @@ export const DataManagementPage: React.FC = () => {
       {parsedRows.length > 0 && (
         <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
           <div className="p-3 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-[#0F172A] uppercase tracking-wider">
+            <h3 className="text-xs font-medium text-[#0F172A]">
               Parsed Preview Table (First {Math.min(10, parsedRows.length)} rows)
             </h3>
             <span className="text-[11px] text-[#64748B]">
@@ -362,7 +362,7 @@ export const DataManagementPage: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] text-[#64748B] font-semibold uppercase text-[10px] border-b border-[#E2E8F0]">
+              <thead className="bg-[#F8FAFC] text-[#64748B] font-medium text-[10px] border-b border-[#E2E8F0]">
                 <tr>
                   <th className="py-2.5 px-3.5">Row</th>
                   <th className="py-2.5 px-3.5">Facility ID</th>
@@ -382,7 +382,7 @@ export const DataManagementPage: React.FC = () => {
                     <td className="py-2 px-3.5 font-medium text-[#0F172A]">{r.buildingId}</td>
                     <td className="py-2 px-3.5 text-[#64748B]">{r.meterId}</td>
                     <td className="py-2 px-3.5 text-[#64748B]">{r.timestamp}</td>
-                    <td className="py-2 px-3.5 font-semibold text-[#0F172A] tabular-nums">
+                    <td className="py-2 px-3.5 font-medium text-[#0F172A] tabular-nums">
                       {r.consumptionLitres.toLocaleString()} L
                     </td>
                     <td className="py-2 px-3.5">
@@ -410,7 +410,7 @@ export const DataManagementPage: React.FC = () => {
           <div className="bg-white w-full max-w-md rounded-lg shadow-xl border border-[#E2E8F0] p-5 space-y-3">
             <div className="flex items-center gap-2.5 text-[#B54747]">
               <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-              <h3 className="font-semibold text-sm text-[#0F172A]">
+              <h3 className="font-medium text-sm text-[#0F172A]">
                 Restore Baseline University Telemetry?
               </h3>
             </div>

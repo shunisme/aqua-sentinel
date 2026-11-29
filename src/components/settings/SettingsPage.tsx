@@ -60,7 +60,7 @@ export const SettingsPage: React.FC = () => {
       <div className="bg-white p-5 rounded-lg border border-[#E8E4DC] shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl sm:text-2xl font-semibold font-bold text-[#0F172A] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-medium font-medium text-[#0F172A] tracking-tight">
               Settings & Leak Detection Rules
             </h1>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F0FDF4] text-[#2E6F56] border border-[#BBF7D0] font-medium">
@@ -75,7 +75,7 @@ export const SettingsPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={handleRerun}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1A2838] hover:bg-[#2A3C50] text-white rounded-md text-xs font-semibold transition-colors cursor-pointer shadow-xs border border-[#1A2838]"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1A2838] hover:bg-[#2A3C50] text-white rounded-md text-xs font-medium transition-colors cursor-pointer shadow-xs border border-[#1A2838]"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#38BDF8]" />
             <span>Re-check All Leaks</span>
@@ -87,8 +87,8 @@ export const SettingsPage: React.FC = () => {
         {/* Section 1: Organisation & Financial Tariffs */}
         <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A] flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-[#2563EB]" />
+            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-[#1A64C8]" />
               <span>Campus Organisation & Utility Tariff (Financial Calculations)</span>
             </h2>
             <span className="text-[11px] text-[#64748B]">Affects financial loss and savings audit models</span>
@@ -96,7 +96,7 @@ export const SettingsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Organisation / Campus Authority Name
               </label>
               <input
@@ -105,12 +105,12 @@ export const SettingsPage: React.FC = () => {
                 onChange={(e) =>
                   setFormSettings({ ...formSettings, orgName: e.target.value })
                 }
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Water Utility Tariff (RM per m³) *
               </label>
               <input
@@ -125,7 +125,7 @@ export const SettingsPage: React.FC = () => {
                     waterTariffRMPerM3: parseFloat(e.target.value) || 2.20,
                   })
                 }
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
               />
               <p className="text-[10px] text-[#64748B] mt-1">
                 Current standard: RM 2.20 / m³ (Air Selangor Commercial Band 1 / Educational Institution)
@@ -137,7 +137,7 @@ export const SettingsPage: React.FC = () => {
         {/* Section 2: Anomaly Detection Engine Sensitivity */}
         <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A] flex items-center gap-2">
+            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
               <Zap className="w-4 h-4 text-[#B9822B]" />
               <span>Telemetry Anomaly Detection Rules (SPIKE, CONTINUOUS_OVERNIGHT, REPEATED_NIGHTTIME)</span>
             </h2>
@@ -149,7 +149,7 @@ export const SettingsPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Rule A Settings */}
             <div className="p-3.5 bg-[#F8FAFC] rounded-md space-y-3 border border-[#E2E8F0]">
-              <h3 className="text-xs font-semibold text-[#0F172A]">
+              <h3 className="text-xs font-medium text-[#0F172A]">
                 Rule 1: Unexpected Consumption Spike
               </h3>
               <div>
@@ -167,7 +167,7 @@ export const SettingsPage: React.FC = () => {
                       spikeThresholdPercent: parseInt(e.target.value) || 200,
                     })
                   }
-                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
                 />
                 <span className="text-[10px] text-[#64748B]">Default: 200% (2.0x expected)</span>
               </div>
@@ -187,7 +187,7 @@ export const SettingsPage: React.FC = () => {
                       minSpikeExcessLitres: parseInt(e.target.value) || 150,
                     })
                   }
-                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
                 />
                 <span className="text-[10px] text-[#64748B]">Default: 150 L/hr excess</span>
               </div>
@@ -195,7 +195,7 @@ export const SettingsPage: React.FC = () => {
 
             {/* Rule B Settings */}
             <div className="p-3.5 bg-[#F8FAFC] rounded-md space-y-3 border border-[#E2E8F0]">
-              <h3 className="text-xs font-semibold text-[#0F172A]">
+              <h3 className="text-xs font-medium text-[#0F172A]">
                 Rule 2: Continuous Overnight Baseline Flow
               </h3>
               <div className="grid grid-cols-2 gap-2">
@@ -214,7 +214,7 @@ export const SettingsPage: React.FC = () => {
                         lowUsageStartHour: parseInt(e.target.value) || 1,
                       })
                     }
-                    className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                    className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
                   />
                 </div>
                 <div>
@@ -232,7 +232,7 @@ export const SettingsPage: React.FC = () => {
                         lowUsageEndHour: parseInt(e.target.value) || 5,
                       })
                     }
-                    className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                    className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
                   />
                 </div>
               </div>
@@ -252,7 +252,7 @@ export const SettingsPage: React.FC = () => {
                       continuousFlowMinHours: parseInt(e.target.value) || 3,
                     })
                   }
-                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
                 />
                 <span className="text-[10px] text-[#64748B]">Default: 3 continuous hours</span>
               </div>
@@ -272,7 +272,7 @@ export const SettingsPage: React.FC = () => {
                       continuousFlowThresholdLitres: parseInt(e.target.value) || 80,
                     })
                   }
-                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
                 />
                 <span className="text-[10px] text-[#64748B]">Default: 80 L/hr</span>
               </div>
@@ -283,8 +283,8 @@ export const SettingsPage: React.FC = () => {
         {/* Section 3: Smart Inspection Priority Score Weights */}
         <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A] flex items-center gap-2">
-              <Scale className="w-4 h-4 text-[#2563EB]" />
+            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
+              <Scale className="w-4 h-4 text-[#1A64C8]" />
               <span>How Inspection Priority Scores Are Calculated</span>
             </h2>
           </div>
@@ -299,25 +299,25 @@ export const SettingsPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] pt-1">
               <div className="p-2.5 bg-white rounded border border-[#E2E8F0]">
-                <span className="font-semibold text-[#2563EB] block mb-1">1. Potential Excess Flow (0–100)</span>
+                <span className="font-medium text-[#1A64C8] block mb-1">1. Potential Excess Flow (0–100)</span>
                 <span className="text-[#64748B]">
                   Evaluates daily excess volume in litres above expected baseline, scaled against an 8,000 L/day operational benchmark.
                 </span>
               </div>
               <div className="p-2.5 bg-white rounded border border-[#E2E8F0]">
-                <span className="font-semibold text-[#B9822B] block mb-1">2. Anomaly Persistence (0–100)</span>
+                <span className="font-medium text-[#B9822B] block mb-1">2. Anomaly Persistence (0–100)</span>
                 <span className="text-[#64748B]">
                   Measures total duration of abnormal low-usage hours plus recurring multi-night frequency factors.
                 </span>
               </div>
               <div className="p-2.5 bg-white rounded border border-[#E2E8F0]">
-                <span className="font-semibold text-[#B54747] block mb-1">3. Pattern Severity (0–100)</span>
+                <span className="font-medium text-[#B54747] block mb-1">3. Pattern Severity (0–100)</span>
                 <span className="text-[#64748B]">
                   Engineering severity rating: Critical = 100 pts, High = 75 pts, Medium = 50 pts, Low = 25 pts.
                 </span>
               </div>
               <div className="p-2.5 bg-white rounded border border-[#E2E8F0]">
-                <span className="font-semibold text-[#0F2744] block mb-1">4. Evidence Strength (0–100)</span>
+                <span className="font-medium text-[#0F2744] block mb-1">4. Evidence Strength (0–100)</span>
                 <span className="text-[#64748B]">
                   Telemetry confidence score: High = 100 pts, Moderate = 65 pts, Preliminary = 35 pts.
                 </span>
@@ -329,7 +329,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <div className="flex items-center justify-between text-xs font-medium mb-1">
                 <span className="text-[#0F172A]">1. Potential Excess Volume Weight:</span>
-                <span className="text-[#2563EB] font-mono font-semibold">
+                <span className="text-[#1A64C8] font-mono font-medium">
                   {formSettings.priorityWeights.potentialExcess}%
                 </span>
               </div>
@@ -347,14 +347,14 @@ export const SettingsPage: React.FC = () => {
                     },
                   })
                 }
-                className="w-full accent-[#2563EB] cursor-pointer"
+                className="w-full accent-[#1A64C8] cursor-pointer"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between text-xs font-medium mb-1">
                 <span className="text-[#0F172A]">2. Anomaly Persistence Weight:</span>
-                <span className="text-[#B9822B] font-mono font-semibold">
+                <span className="text-[#B9822B] font-mono font-medium">
                   {formSettings.priorityWeights.persistence}%
                 </span>
               </div>
@@ -379,7 +379,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <div className="flex items-center justify-between text-xs font-medium mb-1">
                 <span className="text-[#0F172A]">3. Pattern Severity Weight:</span>
-                <span className="text-[#B54747] font-mono font-semibold">
+                <span className="text-[#B54747] font-mono font-medium">
                   {formSettings.priorityWeights.severity}%
                 </span>
               </div>
@@ -404,7 +404,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <div className="flex items-center justify-between text-xs font-medium mb-1">
                 <span className="text-[#0F172A]">4. Evidence Strength Weight:</span>
-                <span className="text-[#0F2744] font-mono font-semibold">
+                <span className="text-[#0F2744] font-mono font-medium">
                   {formSettings.priorityWeights.evidenceStrength}%
                 </span>
               </div>
@@ -431,7 +431,7 @@ export const SettingsPage: React.FC = () => {
         {/* Section 4: Supabase Cloud Auth & Database Connection */}
         <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A] flex items-center gap-2">
+            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
               <Database className="w-4 h-4 text-[#2C5B83]" />
               <span>Supabase Cloud Authentication & Persistence</span>
             </h2>
@@ -444,7 +444,7 @@ export const SettingsPage: React.FC = () => {
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  supabaseConfigured ? 'bg-[#2E6F56] animate-pulse' : 'bg-[#B27B2A]'
+                  supabaseConfigured ? 'bg-[#2E6F56]' : 'bg-[#B27B2A]'
                 }`}
               />
               {supabaseConfigured ? 'SUPABASE CONNECTED' : 'SUPABASE UNCONFIGURED'}
@@ -457,7 +457,7 @@ export const SettingsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Supabase Project URL
               </label>
               <input
@@ -470,7 +470,7 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Supabase Anon Public API Key
               </label>
               <div className="relative">

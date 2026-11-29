@@ -93,7 +93,7 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
                   ? 'bg-[#B54747] border-[#8A2E2E]'
                   : alert.severity === 'High'
                   ? 'bg-[#B9822B] border-[#8C621F]'
-                  : 'bg-[#2563EB] border-[#25584A]'
+                  : 'bg-[#1A64C8] border-[#25584A]'
               }`}
             >
               <AlertTriangle className="w-4 h-4" />
@@ -109,7 +109,7 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
                       ? 'bg-[#B54747]/20 text-[#FBECEC] border-[#B54747]'
                       : alert.severity === 'High'
                       ? 'bg-[#B9822B]/20 text-[#FAF3E7] border-[#B9822B]'
-                      : 'bg-[#2563EB]/20 text-[#EFF6FF] border-[#2563EB]'
+                      : 'bg-[#1A64C8]/20 text-[#EFF6FF] border-[#1A64C8]'
                   }`}
                 >
                   {alert.severity} Severity
@@ -118,7 +118,7 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
                   Evidence: {alert.evidenceStrength}
                 </span>
               </div>
-              <h2 className="text-base font-semibold text-white mt-1">
+              <h2 className="text-base font-medium text-white mt-1">
                 {alert.buildingName}
               </h2>
               <p className="text-xs text-[#94A3B8] mt-0.5">
@@ -142,28 +142,28 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 rounded border border-[#E2E8F0] bg-[#F8FAFC]">
               <span className="text-[11px] text-[#64748B] block">Observed Flow</span>
-              <span className="text-lg font-mono tabular-nums font-semibold text-[#0F172A]">
+              <span className="text-lg font-mono tabular-nums font-medium text-[#0F172A]">
                 {Math.round(alert.actualLitres).toLocaleString()}
               </span>
               <span className="text-[10px] text-[#64748B] ml-1">L/hr</span>
             </div>
             <div className="p-3 rounded border border-[#E2E8F0] bg-[#F8FAFC]">
               <span className="text-[11px] text-[#64748B] block">Baseline Expected</span>
-              <span className="text-lg font-mono tabular-nums font-semibold text-[#0F172A]">
+              <span className="text-lg font-mono tabular-nums font-medium text-[#0F172A]">
                 {Math.round(alert.expectedLitres).toLocaleString()}
               </span>
               <span className="text-[10px] text-[#64748B] ml-1">L/hr</span>
             </div>
             <div className="p-3 rounded border border-[#E2E8F0] bg-[#F8FAFC]">
               <span className="text-[11px] text-[#64748B] block">Excess Flow Rate</span>
-              <span className="text-lg font-mono tabular-nums font-semibold text-[#B9822B]">
+              <span className="text-lg font-mono tabular-nums font-medium text-[#B9822B]">
                 +{Math.round(Math.max(0, alert.actualLitres - alert.expectedLitres)).toLocaleString()}
               </span>
               <span className="text-[10px] text-[#64748B] ml-1">L/hr</span>
             </div>
             <div className="p-3 rounded border border-[#E2E8F0] bg-[#F8FAFC]">
               <span className="text-[11px] text-[#64748B] block">Est. Daily Impact</span>
-              <span className="text-lg font-mono tabular-nums font-semibold text-[#B54747]">
+              <span className="text-lg font-mono tabular-nums font-medium text-[#B54747]">
                 +{Math.round(alert.estimatedExcessLitres).toLocaleString()}
               </span>
               <span className="text-[10px] text-[#64748B] ml-1">L/day</span>
@@ -172,8 +172,8 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
 
           {/* Explanation Banner */}
           <div className="p-3.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] space-y-1">
-            <h4 className="font-semibold text-xs text-[#0F172A] flex items-center gap-1.5">
-              <Info className="w-3.5 h-3.5 text-[#2563EB]" />
+            <h4 className="font-medium text-xs text-[#0F172A] flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 text-[#1A64C8]" />
               <span>Telemetry Diagnostic Finding</span>
             </h4>
             <p className="text-xs text-[#64748B] leading-relaxed">
@@ -184,12 +184,12 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
           {/* Time Series Context Chart */}
           <div className="p-4 rounded border border-[#E2E8F0] bg-white space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-xs text-[#0F172A]">
+              <span className="font-medium text-xs text-[#0F172A]">
                 Telemetry Window (±36 Hours Around Event)
               </span>
               <div className="flex items-center gap-3 text-[11px]">
                 <span className="flex items-center gap-1 text-[#0F172A]">
-                  <span className="w-2 h-2 rounded-sm bg-[#2563EB]" />
+                  <span className="w-2 h-2 rounded-sm bg-[#1A64C8]" />
                   Actual
                 </span>
                 <span className="flex items-center gap-1 text-[#64748B]">
@@ -216,7 +216,7 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
                     }}
                   />
                   <Area type="monotone" dataKey="expected" stroke="#94A3B8" strokeWidth={1} strokeDasharray="3 3" fill="#F8FAFC" fillOpacity={0.4} />
-                  <Area type="monotone" dataKey="actual" stroke="#2563EB" strokeWidth={1.5} fill="#EFF6FF" fillOpacity={0.6} />
+                  <Area type="monotone" dataKey="actual" stroke="#1A64C8" strokeWidth={1.5} fill="#EFF6FF" fillOpacity={0.6} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -225,7 +225,7 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
           {/* Forms for False Positive / Resolve if open */}
           {showFalsePositiveForm && (
             <form onSubmit={handleMarkFalsePositive} className="p-3.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
-              <label className="font-semibold text-xs text-[#0F172A] block">
+              <label className="font-medium text-xs text-[#0F172A] block">
                 Provide False Positive Reason (Required for Audit Trail):
               </label>
               <textarea
@@ -256,7 +256,7 @@ export const AlertDetailModal: React.FC<AlertDetailModalProps> = ({
 
           {showResolveForm && (
             <form onSubmit={handleResolve} className="p-3.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
-              <label className="font-semibold text-xs text-[#0F172A] block">
+              <label className="font-medium text-xs text-[#0F172A] block">
                 Resolution Notes & Corrective Action Taken:
               </label>
               <textarea

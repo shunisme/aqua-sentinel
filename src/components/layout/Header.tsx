@@ -55,47 +55,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
   }, []);
 
   const pageTitles: Record<string, { title: string; subtitle: string }> = {
-    overview: {
-      title: 'Overview Dashboard',
-      subtitle: 'Real-time telemetry, campus water consumption, and leak detection',
-    },
-    buildings: {
-      title: 'Campus Buildings',
-      subtitle: 'Facility status, smart meter performance, and anomaly tracking',
-    },
-    monitoring: {
-      title: 'Water Monitoring',
-      subtitle: 'Time-series consumption curves, baselines, and excess water analysis',
-    },
-    alerts: {
-      title: 'Leak Alerts & Anomalies',
-      subtitle: 'Continuous nocturnal flow, volume spikes, and unusual pattern flags',
-    },
-    queue: {
-      title: 'Inspection Queue',
-      subtitle: 'Priority-ranked facilities ordered by multi-factor urgency score',
-    },
-    maintenance: {
-      title: 'Maintenance & Workflows',
-      subtitle: 'Field findings, pipe repair records, and work order audit trail',
-    },
-    settings: {
-      title: 'System Settings',
-      subtitle: 'Detection thresholds, priority formula weights, and Supabase cloud setup',
-    },
-    resident_portal: {
-      title: 'Resident Portal',
-      subtitle: 'Living quarters water status, issue reporting, and repair tracking',
-    },
-    technician_view: {
-      title: 'Repair Worker Workspace',
-      subtitle: 'Assigned inspection tickets, physical findings logger, and verification',
-    },
+    sensors: { title: 'Sensors', subtitle: 'Leak sensors in plant rooms and risers, live' },
+    overview: { title: 'Water usage', subtitle: 'Metered flow against each building baseline' },
+    buildings: { title: 'Buildings', subtitle: 'Meters, sensors and open issues per building' },
+    monitoring: { title: 'Water monitoring', subtitle: 'Hourly flow, baselines and excess water' },
+    alerts: { title: 'Leak alerts', subtitle: 'Overnight flow, spikes and repeated night use' },
+    queue: { title: 'Inspection queue', subtitle: 'Buildings ranked by urgency score' },
+    maintenance: { title: 'Maintenance', subtitle: 'Findings, repairs and the work order trail' },
+    settings: { title: 'Settings', subtitle: 'Detection thresholds, priority weights and Supabase' },
+    resident_portal: { title: 'My building', subtitle: 'Water status, reports and repairs' },
+    technician_view: { title: 'Work orders', subtitle: 'Assigned inspections, findings and verification' },
   };
 
   const currentInfo = pageTitles[currentPage] || {
     title: 'Aqua Sentinel',
-    subtitle: 'Smart Water Leak Detection Platform',
+    subtitle: '',
   };
 
   // Search results
@@ -118,28 +92,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
     : [];
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white px-6 py-3 select-none">
+    <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white px-4 sm:px-6 h-16 flex flex-col justify-center select-none">
       {/* Toast banner if active */}
       {toastMessage && (
-        <div className="fixed top-4 right-6 z-50 bg-[#0F172A] text-white text-xs px-3.5 py-2.5 rounded-lg shadow-sm flex items-center gap-2 border border-[#1E293B] animate-fade-in">
-          <CheckCircle2 className="w-4 h-4 text-[#38BDF8] flex-shrink-0" />
+        <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white text-[13px] px-4 py-3 rounded-lg shadow-[0_8px_24px_rgba(15,23,42,0.16)] flex items-center gap-2 animate-fade-in">
+          <CheckCircle2 className="w-4 h-4 text-[#94A3B8] flex-shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       <div className="flex items-center justify-between gap-4">
-        {/* Left: Page Title & Breadcrumb */}
-        <div>
-          <div className="flex items-center gap-2 text-xs text-[#64748B]">
-            <span>Aqua Sentinel</span>
-            <span>/</span>
-            <span className="text-[#0F172A] font-medium capitalize">
-              {currentPage.replace('_', ' ')}
-            </span>
-          </div>
-          <h1 className="text-lg font-semibold text-[#0F172A] tracking-tight">
-            {currentInfo.title}
-          </h1>
+        <div className="min-w-0">
+          <h1 className="text-lg leading-6 font-medium text-[#0F172A] truncate">{currentInfo.title}</h1>
+          {currentInfo.subtitle && (
+            <p className="text-[13px] text-[#64748B] truncate hidden sm:block">{currentInfo.subtitle}</p>
+          )}
         </div>
 
         {/* Right: Actions, Search, Role Switcher & User Profile */}
@@ -148,33 +115,33 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
           {currentUser.role !== 'resident' && (
             <button
               onClick={onOpenCreateInspection}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
+              className="h-9 flex items-center gap-2 px-4 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded-lg text-[13px] font-medium transition-colors cursor-pointer"
               title="Create new inspection order"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Dispatch Inspection</span>
+              <span className="hidden sm:inline">Dispatch inspection</span>
             </button>
           )}
 
           {/* Search Trigger Button */}
           <button
             onClick={() => setSearchOpen(true)}
-            className="p-2 bg-white hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A] rounded-lg transition-colors border border-[#E2E8F0] cursor-pointer"
+            className="w-9 h-9 flex items-center justify-center bg-white hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A] rounded-lg transition-colors border border-[#E2E8F0] cursor-pointer" aria-label="Search"
             title="Search campus facilities, meters and alerts"
           >
             <Search className="w-4 h-4" />
           </button>
 
           {/* Active Role Switcher */}
-          <div className="relative" ref={roleRef}>
+          <div className="relative hidden sm:block" ref={roleRef}>
             <button
               onClick={() => setRoleMenuOpen(!roleMenuOpen)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              className="h-9 flex items-center gap-2 px-3 rounded-lg text-[13px] border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
               title="Switch active role"
             >
-              {currentUser.role === 'admin' && <Building2 className="w-3.5 h-3.5 text-[#0F172A]" />}
-              {currentUser.role === 'technician' && <Wrench className="w-3.5 h-3.5 text-[#D97706]" />}
-              {currentUser.role === 'resident' && <User className="w-3.5 h-3.5 text-[#16A34A]" />}
+              {currentUser.role === 'admin' && <Building2 className="w-3.5 h-3.5 text-[#64748B]" />}
+              {currentUser.role === 'technician' && <Wrench className="w-3.5 h-3.5 text-[#64748B]" />}
+              {currentUser.role === 'resident' && <User className="w-3.5 h-3.5 text-[#64748B]" />}
 
               <span className="hidden sm:inline">
                 {currentUser.role === 'admin'
@@ -192,7 +159,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
               <div className="absolute right-0 mt-1.5 w-52 bg-white text-[#0F172A] rounded-xl shadow-md border border-[#E2E8F0] p-1.5 z-50 animate-fade-in">
                 <div className="px-2.5 py-1 border-b border-[#F1F5F9] mb-1">
                   <p className="text-[11px] font-medium text-[#64748B]">
-                    Switch role perspective
+                    Switch role
                   </p>
                 </div>
 
@@ -204,12 +171,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                     }}
                     className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
                       currentUser.role === 'admin'
-                        ? 'bg-[#F1F5F9] font-semibold text-[#0F172A]'
+                        ? 'bg-[#F1F5F9] font-medium text-[#0F172A]'
                         : 'hover:bg-[#F8FAFC] text-[#475569]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <Building2 className="w-3.5 h-3.5 text-[#0F172A]" />
+                      <Building2 className="w-3.5 h-3.5 text-[#64748B]" />
                       <span>Facility Admin</span>
                     </div>
                     {currentUser.role === 'admin' && (
@@ -224,16 +191,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                     }}
                     className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
                       currentUser.role === 'technician'
-                        ? 'bg-[#F1F5F9] font-semibold text-[#0F172A]'
+                        ? 'bg-[#F1F5F9] font-medium text-[#0F172A]'
                         : 'hover:bg-[#F8FAFC] text-[#475569]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <Wrench className="w-3.5 h-3.5 text-[#D97706]" />
+                      <Wrench className="w-3.5 h-3.5 text-[#64748B]" />
                       <span>Repair Worker</span>
                     </div>
                     {currentUser.role === 'technician' && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0F172A]" />
                     )}
                   </button>
 
@@ -244,16 +211,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                     }}
                     className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
                       currentUser.role === 'resident'
-                        ? 'bg-[#F1F5F9] font-semibold text-[#0F172A]'
+                        ? 'bg-[#F1F5F9] font-medium text-[#0F172A]'
                         : 'hover:bg-[#F8FAFC] text-[#475569]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <User className="w-3.5 h-3.5 text-[#16A34A]" />
+                      <User className="w-3.5 h-3.5 text-[#64748B]" />
                       <span>Resident</span>
                     </div>
                     {currentUser.role === 'resident' && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0F172A]" />
                     )}
                   </button>
                 </div>
@@ -276,7 +243,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
             {profileOpen && (
               <div className="absolute right-0 mt-1.5 w-60 bg-white text-[#0F172A] rounded-xl shadow-md border border-[#E2E8F0] p-2 z-50 animate-fade-in">
                 <div className="px-2.5 py-1.5 border-b border-[#F1F5F9] mb-1">
-                  <p className="text-xs font-semibold text-[#0F172A]">{currentUser.name}</p>
+                  <p className="text-xs font-medium text-[#0F172A]">{currentUser.name}</p>
                   <p className="text-[11px] text-[#64748B]">{currentUser.email}</p>
                   <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] font-medium">
                     {currentUser.roleTitle}
@@ -292,7 +259,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                     className="w-full text-left px-2.5 py-1.5 text-xs text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg cursor-pointer flex items-center gap-2"
                   >
                     <Settings className="w-3.5 h-3.5 text-[#64748B]" />
-                    <span>System Settings</span>
+                    <span>Settings</span>
                   </button>
                 )}
 
@@ -301,10 +268,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                     logout();
                     setProfileOpen(false);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 text-xs text-[#B2463F] hover:bg-[#FDF2F2] rounded flex items-center gap-2 font-medium mt-1 border-t border-[#F0EFEA] pt-1.5 cursor-pointer"
+                  className="w-full text-left px-2.5 py-1.5 text-xs text-[#DC2626] hover:bg-[#FEF2F2] rounded flex items-center gap-2 font-medium mt-1 border-t border-[#F1F5F9] pt-1.5 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Log Out</span>
+                  <span>Log out</span>
                 </button>
               </div>
             )}
@@ -314,16 +281,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
 
       {/* Global Search Modal */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0B1726]/60 backdrop-blur-xs flex items-start justify-center pt-20 px-4">
-          <div className="bg-white text-[#1A2430] w-full max-w-xl rounded-lg shadow-xl border border-[#E8E6E1] overflow-hidden animate-pop-in">
-            <div className="p-3 border-b border-[#E8E6E1] flex items-center gap-3 bg-[#FAF9F7]">
-              <Search className="w-4 h-4 text-[#2C5B83]" />
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-start justify-center pt-20 px-4">
+          <div className="bg-white text-[#0F172A] w-full max-w-xl rounded-lg shadow-xl border border-[#E2E8F0] overflow-hidden animate-fade-in">
+            <div className="p-3 border-b border-[#E2E8F0] flex items-center gap-3 bg-[#F8FAFC]">
+              <Search className="w-4 h-4 text-[#64748B]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by facility name, ID (e.g. BLD-102), zone, or alert..."
-                className="flex-1 text-xs outline-none text-[#1A2430] placeholder:text-[#94A3B8] bg-transparent"
+                placeholder="Search buildings and alerts"
+                className="flex-1 text-xs outline-none text-[#0F172A] placeholder:text-[#94A3B8] bg-transparent"
                 autoFocus
               />
               <button
@@ -331,7 +298,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                   setSearchOpen(false);
                   setSearchQuery('');
                 }}
-                className="p-1 text-[#707972] hover:text-[#1A2430] rounded cursor-pointer"
+                className="p-1 text-[#64748B] hover:text-[#0F172A] rounded cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -339,14 +306,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
 
             <div className="p-3 max-h-96 overflow-y-auto space-y-4">
               {searchQuery.trim() === '' ? (
-                <div className="p-6 text-center text-xs text-[#707972]">
-                  Type to search across buildings, active alerts, and inspections.
+                <div className="p-6 text-center text-xs text-[#64748B]">
+                  Type a building name, ID or zone
                 </div>
               ) : (
                 <>
                   {filteredBuildings.length > 0 && (
                     <div>
-                      <span className="text-[11px] font-bold text-[#707972] uppercase tracking-wider px-2">
+                      <span className="text-xs text-[#64748B] px-2">
                         Buildings ({filteredBuildings.length})
                       </span>
                       <div className="mt-1 space-y-1">
@@ -358,18 +325,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                               setCurrentPage('buildings');
                               setSearchOpen(false);
                             }}
-                            className="p-2.5 rounded-lg hover:bg-[#FAF9F7] flex items-center justify-between cursor-pointer border border-transparent hover:border-[#E8E6E1] transition-colors"
+                            className="p-2.5 rounded-lg hover:bg-[#F8FAFC] flex items-center justify-between cursor-pointer border border-transparent hover:border-[#E2E8F0] transition-colors"
                           >
                             <div className="flex items-center gap-2.5">
-                              <Building2 className="w-4 h-4 text-[#2C5B83]" />
+                              <Building2 className="w-4 h-4 text-[#64748B]" />
                               <div>
-                                <p className="text-xs font-semibold text-[#1A2430]">{b.name}</p>
-                                <p className="text-[10px] text-[#707972]">
+                                <p className="text-xs font-medium text-[#0F172A]">{b.name}</p>
+                                <p className="text-[10px] text-[#64748B]">
                                   {b.id} • {b.zone} • {b.category}
                                 </p>
                               </div>
                             </div>
-                            <span className="text-xs font-mono font-medium text-[#1A2430]">
+                            <span className="text-xs font-mono font-medium text-[#0F172A]">
                               {b.currentDailyLitres.toLocaleString()} L/day
                             </span>
                           </div>
@@ -380,7 +347,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
 
                   {filteredAlerts.length > 0 && (
                     <div>
-                      <span className="text-[11px] font-bold text-[#707972] uppercase tracking-wider px-2">
+                      <span className="text-xs text-[#64748B] px-2">
                         Alerts ({filteredAlerts.length})
                       </span>
                       <div className="mt-1 space-y-1">
@@ -392,20 +359,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                               setCurrentPage('alerts');
                               setSearchOpen(false);
                             }}
-                            className="p-2.5 rounded-lg hover:bg-[#FAF9F7] flex items-center justify-between cursor-pointer border border-transparent hover:border-[#E8E6E1] transition-colors"
+                            className="p-2.5 rounded-lg hover:bg-[#F8FAFC] flex items-center justify-between cursor-pointer border border-transparent hover:border-[#E2E8F0] transition-colors"
                           >
                             <div className="flex items-center gap-2.5">
-                              <AlertTriangle className="w-4 h-4 text-[#B2463F]" />
+                              <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
                               <div>
-                                <p className="text-xs font-semibold text-[#1A2430]">
+                                <p className="text-xs font-medium text-[#0F172A]">
                                   {a.buildingName} - {a.ruleName}
                                 </p>
-                                <p className="text-[10px] text-[#707972]">
+                                <p className="text-[10px] text-[#64748B]">
                                   {a.id} • {a.severity} Severity
                                 </p>
                               </div>
                             </div>
-                            <span className="text-xs font-mono font-bold text-[#B2463F]">
+                            <span className="text-xs font-mono text-[#DC2626]">
                               +{a.estimatedExcessLitres.toLocaleString()} L excess
                             </span>
                           </div>
@@ -415,7 +382,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection }) => {
                   )}
 
                   {filteredBuildings.length === 0 && filteredAlerts.length === 0 && (
-                    <div className="p-6 text-center text-xs text-[#707972]">
+                    <div className="p-6 text-center text-xs text-[#64748B]">
                       No matching buildings or alerts found for "{searchQuery}".
                     </div>
                   )}

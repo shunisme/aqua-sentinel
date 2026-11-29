@@ -122,7 +122,13 @@ export function calculateBuildingPriorityScore(
     severityScore * wSeverity +
     evidenceScore * wEvidence;
 
-  const finalScore = Math.min(100, Math.max(1, Math.round(weightedSum)));
+  // A wet ESP sensor is direct evidence of a leak with no litres figure, so the
+  // weighted formula would under-rank it. Floor the score at the Critical threshold.
+  const hasWetSensor = bAlerts.some((a) => a.rule === 'SENSOR_WET');
+  const weightedScore = Math.min(100, Math.max(1, Math.round(weightedSum)));
+  const finalScore = hasWetSensor
+    ? Math.max(weightedScore, Math.min(100, settings.priorityThresholds.critical))
+    : weightedScore;
 
   // Determine Tier
   let tier: AlertSeverity = 'Low';
@@ -147,7 +153,10 @@ export function calculateBuildingPriorityScore(
 
   // Determine Urgency Reason and Recommended Action
   let urgencyReason = `Elevated consumption pattern flagged across ${bAlerts.length} active alert(s).`;
-  if (highestSeverity === 'Critical') {
+  if (hasWetSensor) {
+    const devices = Array.from(new Set(bAlerts.filter((a) => a.rule === 'SENSOR_WET').map((a) => a.deviceId || 'unknown')));
+    urgencyReason = `Water sensor${devices.length > 1 ? 's' : ''} ${devices.join(', ')} reported water on site. Physical leak evidence, raised to Critical automatically.`;
+  } else if (highestSeverity === 'Critical') {
     urgencyReason = `Critical spike or massive volume loss flagged (est. ${Math.round(
       dailyExcessLitres
     ).toLocaleString()} L/day excess). Immediate investigation warranted.`;

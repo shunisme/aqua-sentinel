@@ -53,6 +53,33 @@ Aqua Sentinel gives each issue a score from **1 (Minor)** to **100 (Emergency)**
 
 The highest score jumps straight to the top of the list!
 
+### 3. The Wet Sensor (live ESP readings)
+- **What it means:** An ESP water sensor on the floor or under a pipe reports **wet**.
+- **What happens:** That is physical proof of water, so it becomes a **Critical** alert immediately and the building is ranked Critical, no litres needed. Consecutive wet readings from one sensor count as one alert until it reports dry again.
+
+---
+
+## Live Sensor Setup (Supabase)
+
+1. Run `supabase/migrations/20261129000000_sensor_readings.sql` in your Supabase project (SQL editor, or `supabase db push`). It creates `devices` and `sensor_readings`, turns on row level security, adds the table to Realtime, and creates the `ingest_sensor_reading` function.
+2. Register each ESP board with its own secret (the `building_id` must match a building id in the dashboard, e.g. `BLD-102`):
+   ```sql
+   insert into public.devices (device_id, building_id, label, device_key_hash)
+   values ('ESP-001', 'BLD-102', 'Block C level 3 washroom',
+           encode(extensions.digest('a-long-random-secret', 'sha256'), 'hex'));
+   ```
+3. The board posts readings with the public anon key plus its secret:
+   ```
+   POST {SUPABASE_URL}/rest/v1/rpc/ingest_sensor_reading
+   apikey: <anon key>
+   Authorization: Bearer <anon key>
+   {"p_device_id":"ESP-001","p_device_key":"a-long-random-secret","p_wet":true,"p_level":1234}
+   ```
+   `p_level` is the raw analog value (0-4095) or null; `p_timestamp` is optional.
+4. Sign in to the dashboard with a Supabase account. Readings from the last 24 hours load, new ones stream in live, and a wet reading raises a Critical alert. Guest/demo logins keep using demo data.
+
+Security: devices can only write through the function (they cannot read anything or pick their building), and only signed-in users can read readings.
+
 ---
 
 ## Tech Stack

@@ -1,8 +1,8 @@
-import { runAnomalyDetection, calculateSeverity } from './anomalyDetection';
+import { runAnomalyDetection, calculateSeverity, detectSensorWetAlerts } from './anomalyDetection';
 import { calculateBuildingPriorityScore } from './priorityScorer';
 import { verifyRepairOutcome } from './verificationEngine';
 import { DEFAULT_SETTINGS } from './demoData';
-import { MeterReading, Building, AnomalyAlert } from '../types';
+import { MeterReading, Building, AnomalyAlert, SensorReading } from '../types';
 
 export interface TestResultItem {
   id: string;
@@ -260,6 +260,81 @@ export function runAquaSentinelTestSuite(): TestResultItem[] {
       message: passed
         ? `Pass: Verification confirmed 75% reduction and ${verification.result.dailySavedLitres} L/day savings.`
         : `Fail: Verification calculations: ${JSON.stringify(verification.result)}`,
+    };
+  });
+
+  // TEST 8: Live sensor wet -> Critical alert, one per wet episode
+  test('T8', 'Anomaly Detection', 'Wet ESP sensor raises one Critical alert per wet episode', () => {
+    const mk = (id: string, wet: boolean, ts: string, level: number | null = null): SensorReading => ({
+      id,
+      deviceId: 'ESP-T',
+      buildingId: 'BLD-T',
+      wet,
+      level,
+      timestamp: ts,
+    });
+    const sensor: SensorReading[] = [
+      mk('1', false, '2026-11-29T10:00:00.000Z'),
+      mk('2', true, '2026-11-29T10:05:00.000Z', 900),
+      mk('3', true, '2026-11-29T10:35:00.000Z', 1800),
+      mk('4', false, '2026-11-29T11:05:00.000Z'),
+      mk('5', true, '2026-11-29T12:00:00.000Z', 700),
+    ];
+    const wetAlerts = detectSensorWetAlerts(sensor, { 'BLD-T': 'Test Block' });
+    const first = wetAlerts.find((a) => a.detectedAt === '2026-11-29T10:05:00.000Z');
+
+    // Re-running keeps user actions on the alert
+    const acked = wetAlerts.map((a) => ({ ...a, status: 'Acknowledged' as const }));
+    const rerun = runAnomalyDetection([], { 'BLD-T': 'Test Block' }, DEFAULT_SETTINGS, acked, sensor);
+
+    // Dry-only feed raises nothing
+    const dry = detectSensorWetAlerts([mk('9', false, '2026-11-29T10:00:00.000Z')], {});
+
+    const passed =
+      wetAlerts.length === 2 &&
+      wetAlerts.every((a) => a.severity === 'Critical' && a.rule === 'SENSOR_WET' && a.deviceId === 'ESP-T') &&
+      !!first &&
+      first.durationHours === 1 &&
+      rerun.alerts.length === 2 &&
+      rerun.alerts.every((a) => a.status === 'Acknowledged') &&
+      rerun.summary.sensorWetCount === 2 &&
+      dry.length === 0;
+
+    return {
+      passed,
+      message: passed
+        ? 'Pass: 2 wet episodes produced 2 Critical SENSOR_WET alerts; statuses preserved on re-run; dry feed silent.'
+        : `Fail: ${JSON.stringify({ wetAlerts, rerun: rerun.alerts.map((a) => a.status), dry })}`,
+    };
+  });
+
+  // TEST 9: Wet sensor forces building priority to Critical tier
+  test('T9', 'Priority Scoring', 'Building with a wet sensor is ranked Critical despite zero litres', () => {
+    const b: Building = {
+      id: 'BLD-W',
+      name: 'Wet Block',
+      category: 'Hostel',
+      zone: 'North Campus',
+      floors: 3,
+      meterId: 'MTR-W',
+      baselineDailyLitres: 5000,
+      currentDailyLitres: 5000,
+      expectedDailyLitres: 5000,
+      latestReadingTimestamp: '2026-11-29T12:00:00Z',
+      anomalyStatus: 'Normal',
+      openAlertsCount: 0,
+      inspectionStatus: 'None',
+      priorityScore: 0,
+    };
+    const [alert] = detectSensorWetAlerts(
+      [{ id: '1', deviceId: 'ESP-W', buildingId: 'BLD-W', wet: true, level: null, timestamp: '2026-11-29T12:00:00.000Z' }],
+      { 'BLD-W': 'Wet Block' }
+    );
+    const res = calculateBuildingPriorityScore(b, [alert], DEFAULT_SETTINGS);
+    const passed = res.tier === 'Critical' && res.score >= DEFAULT_SETTINGS.priorityThresholds.critical;
+    return {
+      passed,
+      message: passed ? `Pass: score ${res.score}/100 (Critical).` : `Fail: score ${res.score} (${res.tier}).`,
     };
   });
 

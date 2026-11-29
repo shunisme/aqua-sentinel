@@ -1,5 +1,6 @@
 import {
   MeterReading,
+  SensorReading,
   AnomalyAlert,
   AppSettings,
   AlertSeverity,
@@ -21,6 +22,7 @@ export interface AnomalyDetectionResult {
     spikesCount: number;
     continuousFlowCount: number;
     repeatedNightCount: number;
+    sensorWetCount: number;
     totalPotentialExcessLitres: number;
   };
 }
@@ -30,7 +32,8 @@ export interface AnomalyDetectionResult {
  */
 export function generateAlertId(buildingId: string, rule: DetectionRuleType, dateStr: string): string {
   const cleanDate = dateStr.slice(0, 10).replace(/-/g, '');
-  const prefix = rule === 'SPIKE' ? 'SPK' : rule === 'CONTINUOUS_OVERNIGHT' ? 'COF' : 'RNU';
+  const prefix =
+    rule === 'SPIKE' ? 'SPK' : rule === 'CONTINUOUS_OVERNIGHT' ? 'COF' : rule === 'SENSOR_WET' ? 'WET' : 'RNU';
   return `ALT-${cleanDate}-${prefix}-${buildingId.replace(/[^A-Za-z0-9]/g, '')}`;
 }
 
@@ -59,27 +62,139 @@ export function calculateSeverity(
 }
 
 /**
- * Evaluates readings for a building and detects anomalies using 3 deterministic rules:
+ * Rule D: Sensor Detected Water.
+ * An ESP water sensor reporting wet is direct physical evidence of water where
+ * it should not be, so it is always Critical regardless of volume.
+ *
+ * Consecutive wet readings from the same device form one episode (one alert);
+ * a dry reading ends the episode. Alert IDs are keyed on device + episode start
+ * so user actions (Acknowledged, Resolved, ...) survive re-runs.
+ */
+export function detectSensorWetAlerts(
+  sensorReadings: SensorReading[],
+  buildingNames: Record<string, string>,
+  existingAlerts: AnomalyAlert[] = []
+): AnomalyAlert[] {
+  if (!sensorReadings || sensorReadings.length === 0) return [];
+
+  const existingAlertsMap = new Map<string, AnomalyAlert>();
+  for (const ea of existingAlerts) existingAlertsMap.set(ea.id, ea);
+
+  const byDevice = new Map<string, SensorReading[]>();
+  for (const r of sensorReadings) {
+    const list = byDevice.get(r.deviceId) || [];
+    list.push(r);
+    byDevice.set(r.deviceId, list);
+  }
+
+  const alerts: AnomalyAlert[] = [];
+
+  for (const [deviceId, list] of byDevice.entries()) {
+    const sorted = [...list].sort(
+      (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+    );
+
+    let episode: SensorReading[] = [];
+    let endedAt: string | undefined;
+
+    const flush = () => {
+      if (episode.length === 0) return;
+      const first = episode[0];
+      const last = episode[episode.length - 1];
+      const startMs = new Date(first.timestamp).getTime();
+      const endMs = new Date(endedAt || last.timestamp).getTime();
+      const durationHours = Math.max(0, Math.round(((endMs - startMs) / 3600_000) * 100) / 100);
+      const ongoing = !endedAt;
+      const bName = buildingNames[first.buildingId] || first.buildingId;
+      const levels = episode.map((r) => r.level).filter((l): l is number => typeof l === 'number');
+      const peakLevel = levels.length > 0 ? Math.max(...levels) : null;
+
+      const stamp = first.timestamp.slice(11, 19).replace(/:/g, '');
+      const alertId = `${generateAlertId(deviceId, 'SENSOR_WET', first.timestamp)}-${stamp}`;
+      const existing = existingAlertsMap.get(alertId);
+
+      alerts.push({
+        id: alertId,
+        buildingId: first.buildingId,
+        buildingName: bName,
+        detectedAt: first.timestamp,
+        rule: 'SENSOR_WET',
+        ruleName: 'Sensor Detected Water',
+        severity: 'Critical',
+        actualLitres: 0,
+        expectedLitres: 0,
+        estimatedExcessLitres: 0,
+        durationHours,
+        explanation: `Water sensor ${deviceId} in ${bName} reported WET at ${first.timestamp}${
+          ongoing ? ' and is still wet' : `, dry again at ${endedAt}`
+        } (${episode.length} wet reading${episode.length === 1 ? '' : 's'}${
+          peakLevel !== null ? `, peak level ${peakLevel}` : ''
+        }). A wet sensor is direct evidence of a leak, so this is raised as Critical immediately.`,
+        evidenceStrength: 'High',
+        status: existing ? existing.status : 'New',
+        recommendedAction:
+          'Dispatch a technician to the sensor location now. Isolate the nearest supply valve and check for burst pipes, overflowing fixtures, or seepage.',
+        supportingReadings: [],
+        falsePositiveReason: existing?.falsePositiveReason,
+        resolutionNotes: existing?.resolutionNotes,
+        acknowledgedAt: existing?.acknowledgedAt,
+        resolvedAt: existing?.resolvedAt,
+        inspectionId: existing?.inspectionId,
+        deviceId,
+      });
+
+      episode = [];
+      endedAt = undefined;
+    };
+
+    for (const r of sorted) {
+      if (r.wet) {
+        episode.push(r);
+      } else if (episode.length > 0) {
+        endedAt = r.timestamp;
+        flush();
+      }
+    }
+    flush();
+  }
+
+  return alerts.sort((a, b) => new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime());
+}
+
+/**
+ * Evaluates readings for a building and detects anomalies using deterministic rules:
  * Rule A: Unexpected Consumption Spike
  * Rule B: Continuous Overnight Flow
  * Rule C: Repeated Unusual Nighttime Usage
+ * Rule D: Sensor Detected Water (live ESP sensor readings; always Critical)
  */
 export function runAnomalyDetection(
   readings: MeterReading[],
   buildingNames: Record<string, string>,
   settings: AppSettings,
-  existingAlerts: AnomalyAlert[] = []
+  existingAlerts: AnomalyAlert[] = [],
+  sensorReadings: SensorReading[] = []
 ): AnomalyDetectionResult {
+  // Sensor alerts come from a rolling window of live readings, so keep earlier
+  // SENSOR_WET alerts that have scrolled out of that window instead of dropping them.
+  const freshSensorAlerts = detectSensorWetAlerts(sensorReadings, buildingNames, existingAlerts);
+  const freshIds = new Set(freshSensorAlerts.map((a) => a.id));
+  const sensorAlerts = [
+    ...freshSensorAlerts,
+    ...existingAlerts.filter((a) => a.rule === 'SENSOR_WET' && !freshIds.has(a.id)),
+  ];
+
   if (!readings || readings.length === 0) {
     return {
-      alerts: [],
+      alerts: sensorAlerts,
       annotatedReadings: [],
       summary: {
-        totalReadingsEvaluated: 0,
-        anomaliesFound: 0,
+        totalReadingsEvaluated: sensorReadings.length,
+        anomaliesFound: sensorAlerts.length,
         spikesCount: 0,
         continuousFlowCount: 0,
         repeatedNightCount: 0,
+        sensorWetCount: freshSensorAlerts.length,
         totalPotentialExcessLitres: 0,
       },
     };
@@ -414,6 +529,8 @@ export function runAnomalyDetection(
     annotatedReadings.push(...list);
   }
 
+  for (const sa of sensorAlerts) alertIdMap.set(sa.id, sa);
+
   const alerts = Array.from(alertIdMap.values()).sort(
     (a, b) => new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime()
   );
@@ -427,11 +544,12 @@ export function runAnomalyDetection(
     alerts,
     annotatedReadings,
     summary: {
-      totalReadingsEvaluated: readings.length,
+      totalReadingsEvaluated: readings.length + sensorReadings.length,
       anomaliesFound: alerts.length,
       spikesCount: totalSpikes,
       continuousFlowCount: totalContinuous,
       repeatedNightCount: totalRepeatedNight,
+      sensorWetCount: freshSensorAlerts.length,
       totalPotentialExcessLitres,
     },
   };

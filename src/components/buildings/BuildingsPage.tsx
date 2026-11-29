@@ -100,7 +100,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
       {/* Page Header */}
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#0F172A] tracking-tight">
+          <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
             Campus Facilities Directory
           </h1>
           <p className="text-xs text-[#64748B] mt-0.5">
@@ -113,7 +113,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
             setBuildingToEdit(null);
             setIsRegisterOpen(true);
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded text-xs font-medium transition-colors cursor-pointer shadow-2xs"
         >
           <PlusCircle className="w-3.5 h-3.5" />
           <span>Register Facility</span>
@@ -131,7 +131,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search facilities by name, ID, zone..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] focus:bg-white text-[#0F172A]"
+              className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] focus:bg-white text-[#0F172A]"
             />
           </div>
 
@@ -140,7 +140,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
             <div className="flex items-center bg-[#F8FAFC] p-0.5 rounded-md border border-[#E2E8F0]">
               <button
                 onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
+                className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
                   viewMode === 'table' ? 'bg-white text-[#0F172A] shadow-xs' : 'text-[#64748B]'
                 }`}
                 title="Table View"
@@ -149,7 +149,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
               </button>
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
+                className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
                   viewMode === 'grid' ? 'bg-white text-[#0F172A] shadow-xs' : 'text-[#64748B]'
                 }`}
                 title="Grid View"
@@ -177,7 +177,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
             <select
               value={selectedAnomalyStatus}
               onChange={(e) => setSelectedAnomalyStatus(e.target.value)}
-              className="bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded-md text-xs font-medium text-[#0F172A] outline-none cursor-pointer focus:border-[#2563EB]"
+              className="bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded-md text-xs font-medium text-[#0F172A] outline-none cursor-pointer focus:border-[#1A64C8]"
             >
               <option value="ALL">All Statuses</option>
               <option value="Normal">Normal</option>
@@ -194,7 +194,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
         <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold uppercase text-[10px]">
+              <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium text-[10px]">
                 <tr>
                   <th className="py-2.5 px-3.5">Facility ID & Name</th>
                   <th className="py-2.5 px-3.5">Category / Zone</th>
@@ -232,7 +232,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                               <Building2 className="w-3.5 h-3.5" />
                             </div>
                             <div>
-                              <p className="font-semibold text-xs text-[#0F172A] group-hover:text-[#0F2744] transition-colors">
+                              <p className="font-medium text-xs text-[#0F172A] group-hover:text-[#0F2744] transition-colors">
                                 {b.name}
                               </p>
                               <p className="text-[10px] text-[#64748B] font-mono">
@@ -247,7 +247,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                           <p className="text-[10px] text-[#64748B]">{b.zone}</p>
                         </td>
 
-                        <td className="py-3 px-3.5 font-mono font-semibold text-xs text-[#0F172A] tabular-nums">
+                        <td className="py-3 px-3.5 font-mono font-medium text-xs text-[#0F172A] tabular-nums">
                           {Math.round(b.currentDailyLitres).toLocaleString()} L
                         </td>
 
@@ -257,7 +257,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
 
                         <td className="py-3 px-3.5">
                           {excess > 0 ? (
-                            <span className="font-mono font-semibold text-[#B54747] tabular-nums">
+                            <span className="font-mono font-medium text-[#B54747] tabular-nums">
                               +{Math.round(excess).toLocaleString()} L
                             </span>
                           ) : (
@@ -284,7 +284,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                         <td className="py-3 px-3.5">
                           <div className="flex items-center gap-2">
                             <span
-                              className={`font-mono font-semibold tabular-nums ${
+                              className={`font-mono font-medium tabular-nums ${
                                 b.priorityScore >= 80
                                   ? 'text-[#B54747]'
                                   : b.priorityScore >= 60
@@ -341,7 +341,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                   setSelectedBuildingId(b.id);
                   setDetailBuilding(b);
                 }}
-                className="bg-white p-4 rounded-lg border border-[#E2E8F0] hover:border-[#2563EB] transition-all cursor-pointer flex flex-col justify-between group space-y-3"
+                className="bg-white p-4 rounded-lg border border-[#E2E8F0] hover:border-[#1A64C8] transition-colors cursor-pointer flex flex-col justify-between group space-y-3"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2.5">
@@ -350,7 +350,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                         <Building2 className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-xs text-[#0F172A] group-hover:text-[#0F2744] transition-colors">
+                        <h3 className="font-medium text-xs text-[#0F172A] group-hover:text-[#0F2744] transition-colors">
                           {b.name}
                         </h3>
                         <p className="text-[10px] text-[#64748B] font-mono">
@@ -375,7 +375,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                   <div className="grid grid-cols-2 gap-2 p-2.5 bg-[#F8FAFC] rounded-md text-xs mb-2">
                     <div>
                       <span className="text-[10px] text-[#64748B] block">Current Flow</span>
-                      <p className="font-mono font-semibold text-[#0F172A] tabular-nums">
+                      <p className="font-mono font-medium text-[#0F172A] tabular-nums">
                         {Math.round(b.currentDailyLitres).toLocaleString()} L
                       </p>
                     </div>
@@ -388,7 +388,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                   </div>
 
                   {excess > 0 ? (
-                    <div className="text-xs text-[#B54747] font-mono font-semibold flex items-center justify-between">
+                    <div className="text-xs text-[#B54747] font-mono font-medium flex items-center justify-between">
                       <span>Potential Excess:</span>
                       <span className="tabular-nums">+{Math.round(excess).toLocaleString()} L/day</span>
                     </div>
@@ -404,7 +404,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                   <div className="flex items-center gap-1.5">
                     <span className="text-[#64748B] text-[11px]">Score:</span>
                     <span
-                      className={`font-mono font-semibold tabular-nums ${
+                      className={`font-mono font-medium tabular-nums ${
                         b.priorityScore >= 80
                           ? 'text-[#B54747]'
                           : b.priorityScore >= 60

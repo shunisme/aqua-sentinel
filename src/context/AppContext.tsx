@@ -251,7 +251,7 @@ const STORAGE_KEYS = {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState<NavigationPage>('overview');
+  const [currentPage, setCurrentPage] = useState<NavigationPage>('sensors');
   const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(null);
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [selectedInspectionId, setSelectedInspectionId] = useState<string | null>(null);
@@ -350,7 +350,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const configured = isSupabaseConfigured();
     setSupabaseConfigured(configured);
     setSupabaseUrl(url);
-    showToast(configured ? 'Supabase connected successfully!' : 'Supabase configuration saved.');
+    showToast(configured ? 'Supabase connected!' : 'Supabase configuration saved.');
   };
 
   const signInWithSupabaseAuth = async (email: string, password: string) => {
@@ -368,7 +368,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       } else if (res.user.role === 'technician') {
         setCurrentPage('technician_view');
       } else {
-        setCurrentPage('overview');
+        setCurrentPage('sensors');
       }
 
       showToast(`Signed in as ${res.user.name} (${res.user.roleTitle})`);
@@ -402,7 +402,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       } else if (res.user.role === 'technician') {
         setCurrentPage('technician_view');
       } else {
-        setCurrentPage('overview');
+        setCurrentPage('sensors');
       }
 
       showToast(`Account created and signed in as ${res.user.name}`);
@@ -424,7 +424,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else if (role === 'technician') {
       setCurrentPage('technician_view');
     } else {
-      setCurrentPage('overview');
+      setCurrentPage('sensors');
     }
 
     showToast(`Signed in as ${user.name} (${user.roleTitle})`);
@@ -441,7 +441,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else if (role === 'technician') {
       setCurrentPage('technician_view');
     } else {
-      setCurrentPage('overview');
+      setCurrentPage('sensors');
     }
 
     showToast(`Continuing as Guest (${user.roleTitle})`);
@@ -466,7 +466,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else if (newRole === 'technician') {
       setCurrentPage('technician_view');
     } else {
-      setCurrentPage('overview');
+      setCurrentPage('sensors');
     }
 
     showToast(`Switched active view to ${user.roleTitle}`);
@@ -1009,7 +1009,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     setCurrentUser(userProfile);
     localStorage.setItem(STORAGE_KEYS.USER_SESSION, JSON.stringify(userProfile));
-    showToast(`Resident ${newRes.name} registered and activated for ${newRes.roomNumber}!`);
+    showToast(`Resident ${newRes.name} registered and activated for ${newRes.roomNumber}`);
     return newRes;
   };
 

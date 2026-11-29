@@ -200,6 +200,7 @@ export interface AppSettings {
 }
 
 export type NavigationPage =
+  | 'sensors'
   | 'overview'
   | 'buildings'
   | 'monitoring'

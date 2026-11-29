@@ -99,7 +99,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
       {/* Page Header */}
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#0F172A] tracking-tight">
+          <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
             Active Leak Alerts
           </h1>
           <p className="text-xs text-[#64748B] mt-0.5">
@@ -108,7 +108,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-xs font-semibold font-mono">
+          <span className="px-3 py-1 rounded bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-xs font-medium font-mono">
             {activeCount} Active Unresolved
           </span>
         </div>
@@ -122,7 +122,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#0F172A]">
+              <p className="text-xs font-medium text-[#0F172A]">
                 My Residence: {residentBuilding?.name || 'Hostel Block C'}
               </p>
               <p className="text-[11px] text-[#64748B]">
@@ -146,7 +146,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search alerts by ID, facility, or rule..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded outline-none focus:border-[#2563EB] focus:bg-white text-[#0F172A] placeholder:text-[#94A3B8]"
+              className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded outline-none focus:border-[#1A64C8] focus:bg-white text-[#0F172A] placeholder:text-[#94A3B8]"
             />
           </div>
 
@@ -230,7 +230,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
                   >
                     <td>
                       <div>
-                        <p className="font-medium text-[#0F172A] hover:text-[#2563EB] transition-colors">
+                        <p className="font-medium text-[#0F172A] hover:text-[#1A64C8] transition-colors">
                           {a.buildingName}
                         </p>
                         <p className="text-[11px] text-[#64748B] font-mono mt-0.5">
@@ -252,7 +252,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
                               : a.severity === 'High'
                               ? 'bg-[#FAF3E7] text-[#B9822B] border-[#ECD9B7]'
                               : a.severity === 'Medium'
-                              ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
+                              ? 'bg-[#EFF6FF] text-[#1A64C8] border-[#BFDBFE]'
                               : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]'
                           }`}
                         >
@@ -294,7 +294,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
                             : a.status === 'False Positive'
                             ? 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]'
                             : a.status === 'Acknowledged'
-                            ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
+                            ? 'bg-[#EFF6FF] text-[#1A64C8] border-[#BFDBFE]'
                             : a.status === 'Under Investigation' || a.status === 'Inspection Created'
                             ? 'bg-[#FAF3E7] text-[#B9822B] border-[#ECD9B7]'
                             : 'bg-[#FBECEC] text-[#B54747] border-[#EDBEBE]'

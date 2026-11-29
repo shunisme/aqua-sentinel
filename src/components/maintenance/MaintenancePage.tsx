@@ -19,7 +19,6 @@ import {
   LayoutGrid,
   ChevronRight,
   TrendingDown,
-  Sparkles,
   Droplets,
   DollarSign,
   CheckCircle,
@@ -92,7 +91,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
   const kanbanColumns: Array<{ id: InspectionStatus; label: string; borderColor: string }> = [
     { id: 'Open', label: 'Open', borderColor: 'border-l-[#B54747]' },
     { id: 'Assigned', label: 'Assigned', borderColor: 'border-l-[#B9822B]' },
-    { id: 'Inspecting', label: 'Inspecting', borderColor: 'border-l-[#2563EB]' },
+    { id: 'Inspecting', label: 'Inspecting', borderColor: 'border-l-[#1A64C8]' },
     { id: 'Repair Required', label: 'Repair Required', borderColor: 'border-l-[#B9822B]' },
     { id: 'Verified', label: 'Completed', borderColor: 'border-l-[#2D6A4F]' },
   ];
@@ -150,7 +149,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-0.5">
-                    <h1 className="text-xl font-semibold text-[#0F172A]">
+                    <h1 className="text-xl font-medium text-[#0F172A]">
                       {residentBuilding?.name || 'Hostel Block C'}
                     </h1>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2D6A4F] border border-[#BFDBFE] font-medium">
@@ -171,8 +170,8 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
             {/* 4 Summary Metric Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
               <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-md p-3">
-                <span className="text-[10px] text-[#64748B] uppercase font-medium block">Total Water Conserved</span>
-                <p className="text-base font-semibold font-mono text-[#2D6A4F] tabular-nums mt-0.5">
+                <span className="text-[10px] text-[#64748B] font-medium block">Total Water Conserved</span>
+                <p className="text-base font-medium font-mono text-[#2D6A4F] tabular-nums mt-0.5">
                   +{totalWaterSavedLitresDay.toLocaleString()} L/day
                 </p>
                 <p className="text-[10px] text-[#64748B] font-mono">
@@ -181,8 +180,8 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               </div>
 
               <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-md p-3">
-                <span className="text-[10px] text-[#64748B] uppercase font-medium block">Monthly Bill Saved</span>
-                <p className="text-base font-semibold font-mono text-[#0F172A] tabular-nums mt-0.5">
+                <span className="text-[10px] text-[#64748B] font-medium block">Monthly Bill Saved</span>
+                <p className="text-base font-medium font-mono text-[#0F172A] tabular-nums mt-0.5">
                   RM {totalMonthlyMoneySavedRM}
                 </p>
                 <p className="text-[10px] text-[#64748B]">
@@ -191,8 +190,8 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               </div>
 
               <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-md p-3">
-                <span className="text-[10px] text-[#64748B] uppercase font-medium block">Current Ongoing Repairs</span>
-                <p className="text-base font-semibold font-mono text-[#B9822B] tabular-nums mt-0.5">
+                <span className="text-[10px] text-[#64748B] font-medium block">Current Ongoing Repairs</span>
+                <p className="text-base font-medium font-mono text-[#B9822B] tabular-nums mt-0.5">
                   {currentInspections.length} Active
                 </p>
                 <p className="text-[10px] text-[#64748B]">
@@ -201,8 +200,8 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               </div>
 
               <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-md p-3">
-                <span className="text-[10px] text-[#64748B] uppercase font-medium block">Completed & Verified</span>
-                <p className="text-base font-semibold font-mono text-[#2D6A4F] tabular-nums mt-0.5">
+                <span className="text-[10px] text-[#64748B] font-medium block">Completed & Verified</span>
+                <p className="text-base font-medium font-mono text-[#2D6A4F] tabular-nums mt-0.5">
                   {historyInspections.length} Repaired
                 </p>
                 <p className="text-[10px] text-[#64748B]">
@@ -217,7 +216,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setResidentTab('current')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   residentTab === 'current'
                     ? 'bg-[#0F2744] text-white'
                     : 'text-[#64748B] hover:bg-[#F8FAFC]'
@@ -232,7 +231,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
 
               <button
                 onClick={() => setResidentTab('history')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   residentTab === 'history'
                     ? 'bg-[#0F2744] text-white'
                     : 'text-[#64748B] hover:bg-[#F8FAFC]'
@@ -254,7 +253,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search maintenance records..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] focus:bg-white text-[#0F172A]"
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] focus:bg-white text-[#0F172A]"
               />
             </div>
           </div>
@@ -270,7 +269,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               ).length === 0 ? (
                 <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-6 text-center space-y-2">
                   <CheckCircle className="w-6 h-6 text-[#2D6A4F] mx-auto" />
-                  <h4 className="font-semibold text-[#1B4332] text-sm">No Active Maintenance Tickets</h4>
+                  <h4 className="font-medium text-[#1B4332] text-sm">No Active Maintenance Tickets</h4>
                   <p className="text-xs text-[#2D6A4F] max-w-md mx-auto">
                     All plumbing lines and fixtures in your residence are operating normally. No active repairs are pending.
                   </p>
@@ -292,11 +291,11 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                     return (
                       <div
                         key={ins.id}
-                        className="bg-white rounded-lg p-5 border border-[#E2E8F0] space-y-4 hover:border-[#2563EB] transition-colors"
+                        className="bg-white rounded-lg p-5 border border-[#E2E8F0] space-y-4 hover:border-[#1A64C8] transition-colors"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#E2E8F0]">
+                            <span className="font-mono text-xs font-medium text-[#0F172A] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#E2E8F0]">
                               {ins.id}
                             </span>
                             <span
@@ -330,7 +329,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
 
                         {/* 4-Step Progress Tracker */}
                         <div className="bg-[#F8FAFC] p-3 rounded-md border border-[#E2E8F0]">
-                          <span className="text-[10px] font-medium text-[#64748B] uppercase block mb-2">
+                          <span className="text-[10px] font-medium text-[#64748B] block mb-2">
                             Work Order Progression
                           </span>
                           <div className="grid grid-cols-4 gap-2 text-center text-xs">
@@ -391,14 +390,14 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                         {/* Issue Details & Recommended Fix */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                           <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-                            <span className="text-[10px] text-[#64748B] uppercase font-medium block mb-0.5">
+                            <span className="text-[10px] text-[#64748B] font-medium block mb-0.5">
                               Reported Issue & Symptoms
                             </span>
                             <p className="text-[#0F172A] font-medium">{ins.urgencyReason}</p>
                           </div>
 
                           <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-                            <span className="text-[10px] text-[#64748B] uppercase font-medium block mb-0.5">
+                            <span className="text-[10px] text-[#64748B] font-medium block mb-0.5">
                               Recommended Fix Protocol
                             </span>
                             <p className="text-[#0F172A] font-medium">{ins.recommendedAction}</p>
@@ -408,13 +407,13 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                         {/* Assigned Plumber & Estimated Loss */}
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0] text-xs">
                           <div className="flex items-center gap-2 text-[#64748B]">
-                            <Wrench className="w-3.5 h-3.5 text-[#2563EB]" />
+                            <Wrench className="w-3.5 h-3.5 text-[#1A64C8]" />
                             <span>
                               Plumber: <strong className="text-[#0F172A]">{ins.assignedInspector}</strong>
                             </span>
                           </div>
 
-                          <div className="font-mono text-xs font-semibold text-[#B54747] tabular-nums">
+                          <div className="font-mono text-xs font-medium text-[#B54747] tabular-nums">
                             +{Math.round(ins.estimatedExcessLitresDay).toLocaleString()} L/day estimated waste
                           </div>
                         </div>
@@ -459,11 +458,11 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                     return (
                       <div
                         key={ins.id}
-                        className="bg-white rounded-lg p-5 border border-[#E2E8F0] space-y-4 hover:border-[#2563EB] transition-colors"
+                        className="bg-white rounded-lg p-5 border border-[#E2E8F0] space-y-4 hover:border-[#1A64C8] transition-colors"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#E2E8F0]">
+                            <span className="font-mono text-xs font-medium text-[#0F172A] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#E2E8F0]">
                               {ins.id}
                             </span>
                             <span className="text-[10px] font-mono px-2 py-0.5 rounded font-medium bg-[#EFF6FF] text-[#2D6A4F] border border-[#BFDBFE]">
@@ -484,7 +483,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
 
                         {/* Repair details */}
                         <div className="p-3 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] text-xs space-y-1">
-                          <span className="text-[10px] text-[#64748B] uppercase font-medium block">Repairs Executed:</span>
+                          <span className="text-[10px] text-[#64748B] font-medium block">Repairs Executed:</span>
                           <p className="text-[#0F172A] font-medium">
                             {ins.repair?.repairDescription || ins.findings?.causeSuspected || ins.urgencyReason}
                           </p>
@@ -500,8 +499,8 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                         {/* WATER AND MONEY SAVED HIGHLIGHT BOX */}
                         <div className="bg-[#EFF6FF] rounded-md p-4 border border-[#BFDBFE] space-y-3">
                           <div className="flex items-center justify-between border-b border-[#BFDBFE] pb-2">
-                            <div className="flex items-center gap-1.5 text-[#1B4332] font-semibold text-xs">
-                              <Sparkles className="w-3.5 h-3.5 text-[#2D6A4F]" />
+                            <div className="flex items-center gap-1.5 text-[#1B4332] font-medium text-xs">
+                              <CheckCircle className="w-3.5 h-3.5 text-[#2D6A4F]" />
                               <span>Verified Impact: Water & Money Saved After This Maintenance</span>
                             </div>
                             <span className="text-[10px] font-mono font-medium bg-[#2D6A4F] text-white px-2 py-0.5 rounded">
@@ -512,10 +511,10 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
                             {/* Water Saved */}
                             <div className="bg-white rounded-md p-2.5 border border-[#BFDBFE]">
-                              <p className="text-[10px] font-medium uppercase text-[#2D6A4F] mb-0.5">
+                              <p className="text-[10px] font-medium text-[#2D6A4F] mb-0.5">
                                 Water Saved
                               </p>
-                              <p className="text-base font-semibold text-[#1B4332] font-mono tabular-nums">
+                              <p className="text-base font-medium text-[#1B4332] font-mono tabular-nums">
                                 +{dailySavedLitres.toLocaleString()} <span className="text-[10px] font-normal">L/day</span>
                               </p>
                               <p className="text-[10px] text-[#64748B] font-mono">
@@ -525,10 +524,10 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
 
                             {/* Money Saved */}
                             <div className="bg-white rounded-md p-2.5 border border-[#BFDBFE]">
-                              <p className="text-[10px] font-medium uppercase text-[#2D6A4F] mb-0.5">
+                              <p className="text-[10px] font-medium text-[#2D6A4F] mb-0.5">
                                 Money Saved
                               </p>
-                              <p className="text-base font-semibold text-[#0F172A] font-mono tabular-nums">
+                              <p className="text-base font-medium text-[#0F172A] font-mono tabular-nums">
                                 RM {monthlySavedRM} <span className="text-[10px] font-normal">/mo</span>
                               </p>
                               <p className="text-[10px] text-[#64748B] font-mono">
@@ -538,10 +537,10 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
 
                             {/* Flow Reduction */}
                             <div className="bg-white rounded-md p-2.5 border border-[#BFDBFE]">
-                              <p className="text-[10px] font-medium uppercase text-[#64748B] mb-0.5">
+                              <p className="text-[10px] font-medium text-[#64748B] mb-0.5">
                                 Consumption Drop
                               </p>
-                              <p className="text-base font-semibold text-[#0F172A] font-mono tabular-nums">
+                              <p className="text-base font-medium text-[#0F172A] font-mono tabular-nums">
                                 -{reductionPct}%
                               </p>
                               <p className="text-[10px] text-[#64748B]">
@@ -551,10 +550,10 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
 
                             {/* Telemetry Sensor Proof */}
                             <div className="bg-white rounded-md p-2.5 border border-[#BFDBFE]">
-                              <p className="text-[10px] font-medium uppercase text-[#64748B] mb-0.5">
+                              <p className="text-[10px] font-medium text-[#64748B] mb-0.5">
                                 Telemetry Proof
                               </p>
-                              <p className="text-xs font-semibold text-[#0F172A] font-mono tabular-nums">
+                              <p className="text-xs font-medium text-[#0F172A] font-mono tabular-nums">
                                 {preFlow} → {postFlow} <span className="text-[9px] font-normal text-[#64748B]">L/h</span>
                               </p>
                               <p className="text-[10px] text-[#64748B]">
@@ -564,7 +563,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                           </div>
 
                           {ins.verification?.notes && (
-                            <p className="text-[11px] text-[#2D6A4F] bg-white/70 p-2 rounded border border-[#BFDBFE] italic">
+                            <p className="text-[11px] text-[#2D6A4F] bg-white/70 p-2 rounded border border-[#BFDBFE]">
                               "{ins.verification.notes}"
                             </p>
                           )}
@@ -584,7 +583,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
           {/* Page Header */}
           <div className="bg-white p-5 rounded-lg border border-[#E8E4DC] shadow-xs flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl font-semibold font-bold text-[#0F172A] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-medium font-medium text-[#0F172A] tracking-tight">
                 Maintenance & Repair Work Orders
               </h1>
               <p className="text-xs text-[#707972] mt-0.5">
@@ -594,7 +593,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
 
             <button
               onClick={onOpenCreateInspection}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#1A2838] hover:bg-[#2A3C50] text-white rounded-md text-xs font-semibold transition-colors cursor-pointer shadow-xs border border-[#1A2838]"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#1A2838] hover:bg-[#2A3C50] text-white rounded-md text-xs font-medium transition-colors cursor-pointer shadow-xs border border-[#1A2838]"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>+ Create Work Order</span>
@@ -610,7 +609,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search tickets by ID, facility, or technician..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] focus:bg-white text-[#0F172A]"
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] focus:bg-white text-[#0F172A]"
               />
             </div>
 
@@ -619,7 +618,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               <div className="flex items-center bg-[#F8FAFC] p-0.5 rounded-md border border-[#E2E8F0]">
                 <button
                   onClick={() => setViewMode('table')}
-                  className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
+                  className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
                     viewMode === 'table' ? 'bg-white text-[#0F172A] shadow-xs' : 'text-[#64748B]'
                   }`}
                   title="Table View"
@@ -628,7 +627,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                 </button>
                 <button
                   onClick={() => setViewMode('kanban')}
-                  className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
+                  className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
                     viewMode === 'kanban' ? 'bg-white text-[#0F172A] shadow-xs' : 'text-[#64748B]'
                   }`}
                   title="Pipeline Kanban View"
@@ -641,7 +640,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-white px-2.5 py-1.5 rounded-md text-xs font-medium text-[#0F172A] border border-[#E2E8F0] outline-none cursor-pointer focus:border-[#2563EB]"
+                className="bg-white px-2.5 py-1.5 rounded-md text-xs font-medium text-[#0F172A] border border-[#E2E8F0] outline-none cursor-pointer focus:border-[#1A64C8]"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="Open">Open</option>
@@ -656,7 +655,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               <select
                 value={inspectorFilter}
                 onChange={(e) => setInspectorFilter(e.target.value)}
-                className="bg-white px-2.5 py-1.5 rounded-md text-xs font-medium text-[#0F172A] border border-[#E2E8F0] outline-none cursor-pointer focus:border-[#2563EB]"
+                className="bg-white px-2.5 py-1.5 rounded-md text-xs font-medium text-[#0F172A] border border-[#E2E8F0] outline-none cursor-pointer focus:border-[#1A64C8]"
               >
                 <option value="ALL">All Technicians</option>
                 {inspectorsList.map((ins) => (
@@ -681,7 +680,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
             <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold uppercase text-[10px]">
+                  <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium text-[10px]">
                     <tr>
                       <th className="py-2.5 px-3.5">Ticket ID & Facility</th>
                       <th className="py-2.5 px-3.5">Priority Tier</th>
@@ -703,7 +702,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                       filteredInspections.map((ins) => (
                         <tr key={ins.id} className="hover:bg-[#F8FAFC]/60 transition-colors">
                           <td className="py-3 px-3.5">
-                            <span className="font-mono text-xs font-semibold text-[#0F172A] block">
+                            <span className="font-mono text-xs font-medium text-[#0F172A] block">
                               {ins.id}
                             </span>
                             <span className="text-xs text-[#64748B]">{ins.buildingName}</span>
@@ -823,7 +822,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                     className="bg-white rounded-lg p-3 border border-[#E2E8F0] flex flex-col min-w-[200px]"
                   >
                     <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#E2E8F0]">
-                      <span className="font-semibold text-xs text-[#0F172A]">{col.label}</span>
+                      <span className="font-medium text-xs text-[#0F172A]">{col.label}</span>
                       <span className="px-1.5 py-0.5 rounded bg-[#F8FAFC] text-[#64748B] font-mono text-[10px] font-medium border border-[#E2E8F0]">
                         {colItems.length}
                       </span>
@@ -833,13 +832,13 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                       {colItems.map((item) => (
                         <div
                           key={item.id}
-                          className={`p-2.5 rounded-md bg-white border border-[#E2E8F0] border-l-4 ${col.borderColor} hover:border-[#2563EB] transition-colors cursor-pointer space-y-1`}
+                          className={`p-2.5 rounded-md bg-white border border-[#E2E8F0] border-l-4 ${col.borderColor} hover:border-[#1A64C8] transition-colors cursor-pointer space-y-1`}
                           onClick={() => setTimelineInspection(item)}
                         >
                           <span className="text-[10px] font-mono font-medium text-[#64748B] block">
                             {item.id}
                           </span>
-                          <h4 className="font-semibold text-xs text-[#0F172A] line-clamp-1">
+                          <h4 className="font-medium text-xs text-[#0F172A] line-clamp-1">
                             {item.buildingName}
                           </h4>
                           <p className="text-[11px] text-[#64748B] line-clamp-2">
@@ -880,7 +879,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#60A5FA]" />
                 <div>
-                  <h3 className="font-semibold text-sm text-white">Inspection</h3>
+                  <h3 className="font-medium text-sm text-white">Inspection</h3>
                   <p className="text-[11px] text-[#94A3B8]">
                     {timelineInspection.buildingName} ({timelineInspection.id})
                   </p>
@@ -898,16 +897,16 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
               <div className="space-y-4 border-l-2 border-[#E2E8F0] ml-2 pl-4">
                 {timelineInspection.timeline.map((item) => (
                   <div key={item.id} className="relative">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] absolute -left-[21px] top-1" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#1A64C8] absolute -left-[21px] top-1" />
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#0F172A]">{item.actor}</span>
+                      <span className="font-medium text-[#0F172A]">{item.actor}</span>
                       <span className="text-[10px] text-[#64748B] font-mono">
                         {item.timestamp.slice(0, 19).replace('T', ' ')}
                       </span>
                     </div>
                     <p className="text-xs text-[#64748B] mt-0.5">{item.action}</p>
                     {item.note && (
-                      <p className="text-[11px] text-[#0F172A] italic mt-1 bg-[#F8FAFC] p-2 rounded border border-[#E2E8F0]">
+                      <p className="text-[11px] text-[#0F172A] mt-1 bg-[#F8FAFC] p-2 rounded border border-[#E2E8F0]">
                         "{item.note}"
                       </p>
                     )}

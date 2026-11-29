@@ -32,7 +32,7 @@ export const HandcraftedEmptyState: React.FC<HandcraftedEmptyStateProps> = ({
         </svg>
       </div>
 
-      <h3 className="text-sm font-semibold text-[#0F172A] mb-1">
+      <h3 className="text-sm font-medium text-[#0F172A] mb-1">
         {title}
       </h3>
       <p className="text-xs text-[#64748B] max-w-sm mb-4 leading-relaxed">

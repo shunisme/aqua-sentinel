@@ -58,10 +58,10 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-[#0F172A] tracking-tight">
+            <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
               Repair Worker Hub
             </h1>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] font-medium">
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1A64C8] border border-[#BFDBFE] font-medium">
               WORK ORDERS
             </span>
           </div>
@@ -73,16 +73,16 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
         {/* 3 Metric Tiles */}
         <div className="flex items-center gap-3">
           <div className="bg-[#F8FAFC] px-3.5 py-2 rounded-md border border-[#E2E8F0] text-center min-w-[90px]">
-            <span className="text-[10px] text-[#64748B] uppercase font-medium block">Active Jobs</span>
-            <span className="text-lg font-mono font-semibold text-[#0F172A] tabular-nums">{inProgressCount}</span>
+            <span className="text-[10px] text-[#64748B] font-medium block">Active Jobs</span>
+            <span className="text-lg font-mono font-medium text-[#0F172A] tabular-nums">{inProgressCount}</span>
           </div>
           <div className="bg-[#F8FAFC] px-3.5 py-2 rounded-md border border-[#E2E8F0] text-center min-w-[90px]">
-            <span className="text-[10px] text-[#64748B] uppercase font-medium block">Critical Tier</span>
-            <span className="text-lg font-mono font-semibold text-[#DC2626] tabular-nums">{urgentCount}</span>
+            <span className="text-[10px] text-[#64748B] font-medium block">Critical Tier</span>
+            <span className="text-lg font-mono font-medium text-[#DC2626] tabular-nums">{urgentCount}</span>
           </div>
           <div className="bg-[#F8FAFC] px-3.5 py-2 rounded-md border border-[#E2E8F0] text-center min-w-[90px]">
-            <span className="text-[10px] text-[#64748B] uppercase font-medium block">Completed</span>
-            <span className="text-lg font-mono font-semibold text-[#059669] tabular-nums">{completedCount}</span>
+            <span className="text-[10px] text-[#64748B] font-medium block">Completed</span>
+            <span className="text-lg font-mono font-medium text-[#059669] tabular-nums">{completedCount}</span>
           </div>
         </div>
       </div>
@@ -94,7 +94,7 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
             onClick={() => setActiveTab('my_jobs')}
             className={`px-3 py-1.5 rounded transition-colors cursor-pointer ${
               activeTab === 'my_jobs'
-                ? 'bg-white text-[#0F172A] shadow-xs font-semibold'
+                ? 'bg-white text-[#0F172A] shadow-xs font-medium'
                 : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
@@ -104,7 +104,7 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
             onClick={() => setActiveTab('all_jobs')}
             className={`px-3 py-1.5 rounded transition-colors cursor-pointer ${
               activeTab === 'all_jobs'
-                ? 'bg-white text-[#0F172A] shadow-xs font-semibold'
+                ? 'bg-white text-[#0F172A] shadow-xs font-medium'
                 : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
@@ -117,7 +117,7 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs bg-white px-2.5 py-1.5 rounded-md font-medium text-[#0F172A] border border-[#CBD5E1] outline-none cursor-pointer focus:border-[#2563EB]"
+            className="text-xs bg-white px-2.5 py-1.5 rounded-md font-medium text-[#0F172A] border border-[#CBD5E1] outline-none cursor-pointer focus:border-[#1A64C8]"
           >
             <option value="ALL">All Statuses</option>
             <option value="Assigned">Assigned</option>
@@ -139,15 +139,15 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
             myJobs.map((job) => (
               <div
                 key={job.id}
-                className="bg-white p-5 rounded-lg border border-[#E2E8F0] hover:border-[#2563EB]/40 transition-all space-y-4"
+                className="bg-white p-5 rounded-lg border border-[#E2E8F0] hover:border-[#1A64C8]/40 transition-colors space-y-4"
               >
                 {/* Header Row */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F5F9] pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]">
+                    <span className="font-mono text-xs font-medium px-2 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]">
                       {job.id}
                     </span>
-                    <h2 className="text-sm font-semibold text-[#0F172A]">
+                    <h2 className="text-sm font-medium text-[#0F172A]">
                       {job.buildingName}
                     </h2>
                     <span
@@ -187,7 +187,7 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
                 {/* Problem & Urgency Details */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="p-3 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] space-y-1">
-                    <span className="text-[10px] font-semibold text-[#64748B] uppercase block">
+                    <span className="text-[10px] font-medium text-[#64748B] block">
                       Current Reported Problem
                     </span>
                     <p className="text-[#0F172A] font-medium leading-relaxed">
@@ -196,7 +196,7 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
                   </div>
 
                   <div className="p-3 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] space-y-1">
-                    <span className="text-[10px] font-semibold text-[#64748B] uppercase block">
+                    <span className="text-[10px] font-medium text-[#64748B] block">
                       Recommended Engineering Action
                     </span>
                     <p className="text-[#0F172A] font-medium leading-relaxed">
@@ -208,14 +208,14 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
                 {/* Findings If Logged */}
                 {job.findings && (
                   <div className="p-3 bg-[#EFF6FF] rounded-md border border-[#BFDBFE] text-xs space-y-1">
-                    <span className="font-semibold text-[#1E40AF] block">
+                    <span className="font-medium text-[#1E40AF] block">
                       Field Diagnostics Logged by {job.findings.inspector}:
                     </span>
                     <p className="text-[#1E3A5F]">
                       <strong>Confirmed:</strong> {job.findings.leakConfirmed} • <strong>Cause:</strong> {job.findings.causeSuspected}
                     </p>
                     {job.findings.notes && (
-                      <p className="text-[#1E3A5F] italic">"{job.findings.notes}"</p>
+                      <p className="text-[#1E3A5F]">"{job.findings.notes}"</p>
                     )}
                   </div>
                 )}
@@ -223,7 +223,7 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
                 {/* Repair Summary If Completed */}
                 {job.repair && (
                   <div className="p-3 bg-[#F0FDF4] rounded-md border border-[#BBF7D0] text-xs space-y-1">
-                    <span className="font-semibold text-[#166534] flex items-center gap-1.5">
+                    <span className="font-medium text-[#166534] flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
                       <span>Repair Completed & Reported to Admin by {job.repair.technician}</span>
                     </span>
@@ -253,7 +253,7 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
                         onClick={() => setSelectedInspectionForFindings(job)}
                         className="px-3 py-1.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] text-xs font-medium rounded transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                       >
-                        <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
+                        <FileText className="w-3.5 h-3.5 text-[#1A64C8]" />
                         <span>Update Diagnostic Notes</span>
                       </button>
 

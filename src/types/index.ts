@@ -34,7 +34,8 @@ export type AlertSeverity = 'Critical' | 'High' | 'Medium' | 'Low';
 export type DetectionRuleType =
   | 'SPIKE'
   | 'CONTINUOUS_OVERNIGHT'
-  | 'REPEATED_NIGHTTIME';
+  | 'REPEATED_NIGHTTIME'
+  | 'SENSOR_WET';
 
 export type EvidenceStrength = 'High' | 'Moderate' | 'Preliminary';
 
@@ -76,6 +77,20 @@ export interface MeterReading {
   anomalyRule?: DetectionRuleType;
 }
 
+/**
+ * A live reading from an ESP water sensor (Supabase table public.sensor_readings).
+ * Unlike MeterReading (hourly litres from a flow meter), this is a wet/dry
+ * contact sensor with an optional raw analog level.
+ */
+export interface SensorReading {
+  id: string;
+  deviceId: string;
+  buildingId: string;
+  wet: boolean;
+  level: number | null; // raw analog value (ESP32 ADC 0-4095), null for digital-only sensors
+  timestamp: string; // ISO 8601
+}
+
 export interface AnomalyAlert {
   id: string;
   buildingId: string;
@@ -102,6 +117,7 @@ export interface AnomalyAlert {
   acknowledgedAt?: string;
   resolvedAt?: string;
   inspectionId?: string;
+  deviceId?: string; // set for SENSOR_WET alerts
 }
 
 export interface ScoreBreakdown {

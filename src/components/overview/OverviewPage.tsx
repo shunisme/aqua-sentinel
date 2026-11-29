@@ -800,7 +800,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onOpenCreateInspecti
                           <span className="text-[#D97706] font-medium">
                             +{Math.round(bActiveAlert.estimatedExcessLitres).toLocaleString()} L/day{' '}
                             <span className="text-[10px] text-[#64748B] font-sans font-normal">
-                              ({bActiveAlert.rule === 'SPIKE' ? 'Spike' : 'Overnight'})
+                              ({bActiveAlert.rule === 'SPIKE' ? 'Spike' : bActiveAlert.rule === 'SENSOR_WET' ? 'Sensor wet' : 'Overnight'})
                             </span>
                           </span>
                         ) : (

@@ -14,9 +14,15 @@ import {
   ResidentReport,
   RegisteredResident,
   ThemeMode,
+  SensorReading,
 } from '../types';
 import { generateDemoDataset, DEFAULT_SETTINGS } from '../services/demoData';
-import { runAnomalyDetection } from '../services/anomalyDetection';
+import { runAnomalyDetection, detectSensorWetAlerts } from '../services/anomalyDetection';
+import {
+  fetchRecentSensorReadings,
+  subscribeToSensorReadings,
+  SensorSubscriptionStatus,
+} from '../services/sensorReadings';
 import { calculateBuildingPriorityScore } from '../services/priorityScorer';
 import { verifyRepairOutcome } from '../services/verificationEngine';
 import {
@@ -161,6 +167,10 @@ interface AppContextType {
   buildings: Building[];
   readings: MeterReading[];
   alerts: AnomalyAlert[];
+  /** Live ESP water-sensor readings from Supabase (last 24h, oldest first). Empty in guest/demo mode. */
+  sensorReadings: SensorReading[];
+  /** 'closed' when there is no signed-in Supabase session. */
+  sensorFeedStatus: SensorSubscriptionStatus;
   inspections: Inspection[];
   settings: AppSettings;
   currentPage: NavigationPage;
@@ -330,10 +340,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Supabase Configuration State
   const [supabaseConfigured, setSupabaseConfigured] = useState<boolean>(() => isSupabaseConfigured());
   const [supabaseUrl, setSupabaseUrl] = useState<string>(() => getSupabaseConfig().url);
+  const [hasSupabaseSession, setHasSupabaseSession] = useState<boolean>(false);
 
   // Listen to Supabase auth changes
   useEffect(() => {
     const unsubscribe = onSupabaseAuthStateChange((_event, session, profile) => {
+      setHasSupabaseSession(Boolean(session));
       if (session && profile) {
         setCurrentUser(profile);
         setIsAuthenticated(true);
@@ -451,6 +463,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       await signOutSupabase();
     } catch (e) {}
+    setHasSupabaseSession(false);
     setIsAuthenticated(false);
     localStorage.removeItem(STORAGE_KEYS.USER_SESSION);
     showToast('Signed out of Aqua Sentinel session.');
@@ -530,6 +543,100 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return demoInits;
   });
+
+  // ---------------------------------------------------------------------------
+  // Live ESP sensor feed (Supabase sensor_readings + realtime)
+  // ---------------------------------------------------------------------------
+  const MAX_SENSOR_READINGS = 2000;
+  const [sensorReadings, setSensorReadings] = useState<SensorReading[]>([]);
+  const [sensorFeedStatus, setSensorFeedStatus] = useState<SensorSubscriptionStatus>('closed');
+
+  useEffect(() => {
+    if (!supabaseConfigured || !hasSupabaseSession) {
+      setSensorReadings([]);
+      setSensorFeedStatus('closed');
+      return;
+    }
+
+    let cancelled = false;
+    const mergeReadings = (incoming: SensorReading[]) => {
+      setSensorReadings((prev) => {
+        const byId = new Map(prev.map((r) => [r.id, r]));
+        incoming.forEach((r) => byId.set(r.id, r));
+        return Array.from(byId.values())
+          .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+          .slice(-MAX_SENSOR_READINGS);
+      });
+    };
+
+    // Subscribe first so nothing inserted during the initial fetch is missed.
+    const unsubscribe = subscribeToSensorReadings((r) => mergeReadings([r]), {
+      onStatus: (status, err) => {
+        if (cancelled) return;
+        setSensorFeedStatus(status);
+        if (status === 'error') console.warn('Sensor feed error:', err);
+      },
+    });
+
+    fetchRecentSensorReadings({ sinceHours: 24 }).then(({ readings: initial, error }) => {
+      if (cancelled) return;
+      if (error) console.warn('Could not load sensor readings:', error);
+      else mergeReadings(initial);
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [supabaseConfigured, hasSupabaseSession]);
+
+  // Raise / update "Sensor Detected Water" alerts whenever the feed changes.
+  useEffect(() => {
+    if (sensorReadings.length === 0) return;
+
+    const names: Record<string, string> = {};
+    buildings.forEach((b) => {
+      names[b.id] = b.name;
+    });
+
+    // `alerts` is current for the render in which sensorReadings changed.
+    const fresh = detectSensorWetAlerts(sensorReadings, names, alerts);
+    const prevIds = new Set(alerts.map((a) => a.id));
+    const newWetAlerts = fresh.filter((a) => !prevIds.has(a.id));
+    const freshById = new Map(fresh.map((a) => [a.id, a]));
+    const changed = alerts.some((a) => {
+      const f = freshById.get(a.id);
+      return f && (f.durationHours !== a.durationHours || f.explanation !== a.explanation);
+    });
+    if (newWetAlerts.length === 0 && !changed) return;
+
+    const nextAlerts = [...newWetAlerts, ...alerts.map((a) => freshById.get(a.id) || a)].sort(
+      (a, b) => new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime()
+    );
+    setAlerts(nextAlerts);
+
+    if (newWetAlerts.length > 0) {
+      setBuildings((prev) =>
+        prev.map((b) => {
+          if (!newWetAlerts.some((a) => a.buildingId === b.id)) return b;
+          const scoreRes = calculateBuildingPriorityScore(b, nextAlerts, settings);
+          const bAlerts = nextAlerts.filter((a) => a.buildingId === b.id && a.status !== 'Resolved');
+          return {
+            ...b,
+            anomalyStatus: 'Suspected Leak',
+            openAlertsCount: bAlerts.length,
+            priorityScore: scoreRes.score,
+          };
+        })
+      );
+      const first = newWetAlerts[0];
+      showToast(
+        `CRITICAL: water detected by sensor ${first.deviceId} in ${first.buildingName}` +
+          (newWetAlerts.length > 1 ? ` (+${newWetAlerts.length - 1} more)` : '')
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sensorReadings]);
 
   // Save to localStorage on state changes
   useEffect(() => {
@@ -909,7 +1016,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       names[b.id] = b.name;
     });
 
-    const detectionRes = runAnomalyDetection(combined, names, settings, alerts);
+    const detectionRes = runAnomalyDetection(combined, names, settings, alerts, sensorReadings);
     setAlerts(detectionRes.alerts);
 
     setBuildings((prev) =>
@@ -944,7 +1051,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       names[b.id] = b.name;
     });
 
-    const res = runAnomalyDetection(readings, names, settings, alerts);
+    const res = runAnomalyDetection(readings, names, settings, alerts, sensorReadings);
     setAlerts(res.alerts);
 
     setBuildings((prev) =>
@@ -1062,6 +1169,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         buildings,
         readings,
         alerts,
+        sensorReadings,
+        sensorFeedStatus,
         inspections,
         settings,
         currentPage,

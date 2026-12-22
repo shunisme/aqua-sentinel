@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { LeakSimulation, LeakSize, POST_TRAVEL_S, TRAY_MAX } from './leakSimulation';
+import { brushed, contactShadow, oak, paintedPanel, roomLight, stone, tarnish, tiles } from './sceneTextures';
+import { SPECULAR_ALPHA, TrayWater } from './trayWater';
+import { GRAVITY, WaterJet } from './waterJet';
 
 /**
  * The under-sink prototype as a cutaway: a copper riser with a leaking joint,
@@ -16,7 +18,7 @@ export type LabelName = 'joint' | 'sensor' | 'board' | 'dashboard';
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 const VIEWS: Record<ViewName, { from: THREE.Vector3; at: THREE.Vector3 }> = {
-  all: { from: V(6.6, 6.5, 16.4), at: V(0.25, 3.4, 0) },
+  all: { from: V(7, 6.9, 17.6), at: V(0.25, 3.45, 0) },
   joint: { from: V(3.2, 3.9, 5.2), at: V(0.7, 2.7, 0) },
   sensor: { from: V(3.4, 3.1, 4.9), at: V(1.6, 0.35, 0.4) },
   board: { from: V(3.6, 3.1, 4.2), at: V(2.75, 2.45, -1.6) },
@@ -24,36 +26,27 @@ const VIEWS: Record<ViewName, { from: THREE.Vector3; at: THREE.Vector3 }> = {
 };
 
 const JOINT = V(0.6, 3.1, -0.4);
-const GRAVITY = 14;
 const TRAY = { x: 0.35, z: 0.1, w: 5.6, d: 3, h: 0.5, y: 0.1 };
 const SENSOR = V(2.05, 0.2, 0.55);
 const BOARD = V(2.9, 2.75, -1.78);
 
+/** How each leak leaves the joint: speed, stream width, and loose drops a second. A drip has no stream. */
 const JET: Record<LeakSize, { v: THREE.Vector3; radius: number; rate: number }> = {
-  drip: { v: V(0.12, 0, 0.75), radius: 0, rate: 5 },
-  steady: { v: V(0.42, 0.5, 1.15), radius: 0.07, rate: 60 },
-  burst: { v: V(0.5, 1.1, 1.6), radius: 0.1, rate: 190 },
+  drip: { v: V(0.02, 0, 0.36), radius: 0, rate: 0 },
+  steady: { v: V(0.42, 0.5, 1.15), radius: 0.072, rate: 34 },
+  burst: { v: V(0.5, 1.1, 1.6), radius: 0.108, rate: 130 },
 };
+/** Seconds a drip hangs from the joint before it lets go. */
+const DRIP_EVERY = 0.62;
 
 const WATER_Y0 = TRAY.y + 0.05;
 const waterY = (volume: number) => WATER_Y0 + 0.02 + (volume / TRAY_MAX) * 0.3;
-
-function fallTime(v: THREE.Vector3) {
-  const drop = JOINT.y - WATER_Y0 - 0.1;
-  return (v.y + Math.sqrt(v.y * v.y + 2 * GRAVITY * drop)) / GRAVITY;
-}
 const jetStart = JOINT.clone().add(V(0.03, 0, 0.17));
-const jetPoint = (v: THREE.Vector3, t: number) =>
-  V(jetStart.x + v.x * t, jetStart.y + v.y * t - 0.5 * GRAVITY * t * t, jetStart.z + v.z * t);
 
-class PathCurve extends THREE.Curve<THREE.Vector3> {
-  constructor(private f: (u: number) => THREE.Vector3) {
-    super();
-  }
-  getPoint(u: number) {
-    return this.f(u);
-  }
-}
+/** Slow start and slow finish, for things with weight. */
+const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+/** Moves a value towards its target at the same pace on fast and slow screens. */
+const ease = (from: number, to: number, dt: number, perSecond: number) => from + (to - from) * (1 - Math.exp(-dt * perSecond));
 
 /** Straight runs joined by rounded elbows, the way pipe is laid. */
 function pipePath(points: THREE.Vector3[], bend: number) {
@@ -71,6 +64,11 @@ function pipePath(points: THREE.Vector3[], bend: number) {
   return path;
 }
 
+interface Pose {
+  from: THREE.Vector3;
+  at: THREE.Vector3;
+}
+
 interface Drop {
   p: THREE.Vector3;
   v: THREE.Vector3;
@@ -81,6 +79,7 @@ interface Drop {
 
 const MAX_DROPS = 420;
 const BEADS = 90;
+const UP = V(0, 1, 0);
 
 export class LeakScene {
   readonly ready = true;
@@ -90,18 +89,15 @@ export class LeakScene {
   private controls: OrbitControls;
   private disposables: Array<{ dispose(): void }> = [];
 
-  private jets = {} as Record<LeakSize, THREE.Mesh | null>;
-  private jetUniforms = { uTime: { value: 0 }, uHead: { value: 0 }, uTail: { value: 0 } };
+  private jet = new WaterJet(jetStart);
+  private pool = new TrayWater({ x: TRAY.x, z: TRAY.z, w: TRAY.w - 0.07, d: TRAY.d - 0.07 }, WATER_Y0 - 0.025);
+  /** Pressure at the joint, 0 with the valve shut and 1 with the leak at full size. */
+  private pressure = 0;
   private drops: Drop[] = [];
   private dropMesh!: THREE.InstancedMesh;
+  private hanging!: THREE.Mesh;
+  private hangingFor = 0;
   private dropDebt = 0;
-  private water!: THREE.Mesh;
-  private waterUniforms = {
-    uTime: { value: 0 },
-    uImpact: { value: new THREE.Vector2(1, 0.5) },
-    uRadius: { value: 0 },
-    uAgitation: { value: 0 },
-  };
   private pipeMaterial!: THREE.MeshPhysicalMaterial;
   private supply!: THREE.CurvePath<THREE.Vector3>;
   private beads!: THREE.InstancedMesh;
@@ -109,13 +105,15 @@ export class LeakScene {
   private valveHandle = new THREE.Group();
   private led!: THREE.MeshStandardMaterial;
   private ledLight = new THREE.PointLight('#4aa8ff', 0, 2.4);
-  private signal!: THREE.InstancedMesh;
-  private signalCurve!: THREE.CatmullRomCurve3;
+  private signal!: THREE.Mesh;
+  private signalUniforms = { uFront: { value: 0 } };
   private screenCanvas = document.createElement('canvas');
   private screenTexture!: THREE.CanvasTexture;
   private screenKey = '';
-  private tween: { from: THREE.Vector3; at: THREE.Vector3; t: number; from0: THREE.Vector3; at0: THREE.Vector3 } | null = null;
-  private wasLeaking = false;
+  /** What the tablet shows, easing towards what the dashboard knows. */
+  private shown = { wet: 0, level: 0 };
+  private tween: { from: Pose; to: Pose; t: number; seconds: number } | null = null;
+  private slowFrames = 0;
   private narrow = false;
   private view: ViewName = 'all';
   xray = false;
@@ -127,24 +125,24 @@ export class LeakScene {
     dashboard: V(3.35, 6.5, 0.1),
   };
 
-  constructor(private host: HTMLElement, private sim: LeakSimulation) {
+  constructor(private host: HTMLElement, private sim: LeakSimulation, private calm = false) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.94;
+    this.renderer.toneMappingExposure = 1.02;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false; // only the valve moves
+    this.renderer.shadowMap.needsUpdate = true;
     const el = this.renderer.domElement;
     el.style.display = 'block';
     el.setAttribute('aria-hidden', 'true');
     host.appendChild(el);
 
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const env = roomLight(this.renderer);
     this.scene.environment = env.texture;
-    this.scene.environmentIntensity = 0.55;
-    pmrem.dispose();
-    this.disposables.push(env);
+    this.scene.environmentIntensity = 0.62;
+    this.disposables.push(env, this.pool);
 
     this.controls = new OrbitControls(this.camera, el);
     this.controls.enablePan = false;
@@ -168,8 +166,15 @@ export class LeakScene {
     this.buildWater();
 
     this.resize();
-    this.camera.position.copy(this.viewPose('all').from);
-    this.controls.target.copy(this.viewPose('all').at);
+    const { from, at } = this.viewPose('all');
+    this.controls.target.copy(at);
+    this.camera.position.copy(from);
+    if (!calm) {
+      // Opens a little further round and back, then settles
+      const start = { from: at.clone().add(from.clone().sub(at).multiplyScalar(1.22).applyAxisAngle(UP, 0.42)), at: at.clone().add(V(0, 0.3, 0)) };
+      this.camera.position.copy(start.from);
+      this.tween = { from: start, to: { from, at }, t: 0, seconds: 2.6 };
+    }
     this.controls.update();
   }
 
@@ -201,80 +206,100 @@ export class LeakScene {
 
   /* ---------- the set ---------- */
 
-  private buildLights() {
-    const key = new THREE.DirectionalLight('#fff6ea', 2.5);
-    key.position.set(5, 10, 9);
-    key.target.position.set(0, 2, 0);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.radius = 5;
-    key.shadow.bias = -0.0004;
-    key.shadow.normalBias = 0.03;
-    Object.assign(key.shadow.camera, { left: -7, right: 7, top: 8, bottom: -5, near: 1, far: 30 });
-    this.scene.add(key, key.target);
-    const fill = new THREE.DirectionalLight('#cfe6f2', 0.7);
-    fill.position.set(-6, 4, 8);
-    this.scene.add(fill);
-
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.16 }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.62;
-    this.add(floor, false, true);
+  /** Keeps a texture for clean-up and hands it back. */
+  private tex<T extends THREE.Texture>(texture: T, repeatX = 1, repeatY = 1) {
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeatX, repeatY);
+    this.disposables.push(texture);
+    return texture;
   }
 
-  private buildCabinet() {
-    const panel = new THREE.MeshStandardMaterial({ color: '#d3dcdc', roughness: 0.75 });
-    const inside = new THREE.MeshStandardMaterial({ color: '#a9b9bb', roughness: 0.85 });
-    const counter = new THREE.MeshStandardMaterial({ color: '#39444a', roughness: 0.42 });
+  private buildLights() {
+    // Low window light from the left, so the pipe and the tray throw long shadows
+    const key = new THREE.DirectionalLight('#fff1dd', 3.3);
+    key.position.set(-5.2, 8.6, 11);
+    key.target.position.set(0.4, 2, -0.5);
+    key.castShadow = true;
+    const size = this.renderer.capabilities.maxTextureSize >= 8192 && window.innerWidth > 900 ? 4096 : 2048;
+    key.shadow.mapSize.set(size, size);
+    key.shadow.radius = 4;
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.025;
+    Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -6, near: 1, far: 30 });
+    this.scene.add(key, key.target);
+    const fill = new THREE.DirectionalLight('#c4def0', 0.55);
+    fill.position.set(8, 4, 7);
+    this.scene.add(fill);
 
-    this.box(8.4, 0.16, 4.2, panel, 0, 0, 0); // base
-    this.box(8, 0.5, 3.6, inside, 0, -0.33, -0.15); // plinth
-    this.box(0.16, 5, 4.2, panel, -4.12, 2.5, 0); // left side
-    this.box(8.4, 5, 0.12, inside, 0, 2.5, -2.04); // back
-    this.cylinder(0.07, 0.07, 5, new THREE.MeshStandardMaterial({ color: '#8d979b', metalness: 0.9, roughness: 0.35 }), V(4.05, 2.5, 1.85));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.08 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.59;
+    this.add(floor, false, true);
+    this.contact(0, -0.585, 0, 11.5, 6.6, 0.75);
+  }
+
+  /** Soft shade where something stands on a surface. */
+  private contact(x: number, y: number, z: number, w: number, d: number, opacity: number, onWall = false) {
+    this.contactMap ??= this.tex(contactShadow());
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, d),
+      new THREE.MeshBasicMaterial({ map: this.contactMap, transparent: true, opacity, depthWrite: false }),
+    );
+    if (!onWall) mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, y, z);
+    mesh.renderOrder = 1;
+    this.scene.add(mesh);
+  }
+  private contactMap?: THREE.Texture;
+
+  private buildCabinet() {
+    const wood = (edges = {}, repeatX = 1, repeatY = 1) => new THREE.MeshPhysicalMaterial({ map: this.tex(oak(edges), repeatX, repeatY), roughness: 0.62, clearcoat: 0.16, clearcoatRoughness: 0.45 });
+    const back = new THREE.MeshStandardMaterial({ map: this.tex(paintedPanel('#54706f', { left: 0.16, right: 0.1, top: 0.34, bottom: 0.2 })), roughness: 0.8 });
+    const side = wood({ right: 0.3, top: 0.24, bottom: 0.1 });
+    const plinth = new THREE.MeshStandardMaterial({ color: '#2f3a3c', roughness: 0.8 });
+    const slab = this.tex(stone());
+
+    this.box(8.4, 0.16, 4.2, wood({ top: 0.42, left: 0.12, right: 0.05 }), 0, 0, 0, 0.02); // base
+    this.box(8, 0.5, 3.6, plinth, 0, -0.33, -0.15);
+    this.box(0.16, 5, 4.2, side, -4.12, 2.5, 0, 0.02); // left side
+    this.box(8.4, 5, 0.12, back, 0, 2.5, -2.04, 0.01);
+    this.cylinder(0.06, 0.06, 5, new THREE.MeshStandardMaterial({ color: '#c2c8ca', metalness: 1, roughness: 0.3 }), V(4.05, 2.5, 1.85));
 
     // Counter, built around the basin opening (x -3..0.0, z -1.2..1.3)
     const y = 5.12;
     const h = 0.24;
-    this.box(1.3, h, 4.4, counter, -3.6, y, 0.05);
-    this.box(4.35, h, 4.4, counter, 2.13, y, 0.05);
-    this.box(3.2, h, 0.92, counter, -1.45, y, -1.69);
-    this.box(3.2, h, 0.9, counter, -1.45, y, 1.8);
+    const counter = (w: number, d: number, x: number, z: number) => {
+      const map = slab.clone();
+      map.repeat.set(w / 3.2, d / 3.2);
+      map.offset.set(x / 3.2, z / 3.2);
+      this.disposables.push(map);
+      this.box(w, h, d, new THREE.MeshPhysicalMaterial({ map, roughness: 0.34, clearcoat: 0.35, clearcoatRoughness: 0.25 }), x, y, z, 0.035);
+    };
+    counter(1.3, 4.4, -3.6, 0.05);
+    counter(4.35, 4.4, 2.13, 0.05);
+    counter(3.2, 0.92, -1.45, -1.69);
+    counter(3.2, 0.9, -1.45, 1.8);
 
     // Tiled splashback
-    const c = document.createElement('canvas');
-    c.width = 1024;
-    c.height = 256;
-    const g = c.getContext('2d')!;
-    g.fillStyle = '#b9c4c4';
-    g.fillRect(0, 0, 1024, 256);
-    const tones = ['#e9efed', '#e4ebea', '#edf1ef', '#e1e9e8'];
-    for (let row = 0; row < 4; row++) {
-      for (let col = -1; col < 11; col++) {
-        g.fillStyle = tones[(row * 7 + col * 3 + 40) % 4];
-        g.fillRect(col * 102.4 + (row % 2) * 51.2 + 2, row * 64 + 2, 98.4, 60);
-      }
-    }
-    const tiles = new THREE.CanvasTexture(c);
-    tiles.colorSpace = THREE.SRGBColorSpace;
-    tiles.anisotropy = 8;
-    this.disposables.push(tiles);
+    const tile = tiles();
     const splash = new THREE.Mesh(
       new THREE.BoxGeometry(8.4, 2.3, 0.12),
-      new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.28 })
+      new THREE.MeshPhysicalMaterial({ map: this.tex(tile.color), bumpMap: this.tex(tile.height), bumpScale: 2.2, roughness: 0.26, clearcoat: 0.7, clearcoatRoughness: 0.12 }),
     );
     splash.position.set(0, 6.39, -2.04);
     this.add(splash);
+    this.contact(-0.4, 5.245, -1.98, 9, 0.9, 0.34);
   }
 
   private buildSink() {
-    const steel = new THREE.MeshStandardMaterial({ color: '#c3cbce', metalness: 0.95, roughness: 0.28, side: THREE.DoubleSide });
-    const chrome = new THREE.MeshStandardMaterial({ color: '#e6eaec', metalness: 1, roughness: 0.12 });
-    const pvc = new THREE.MeshStandardMaterial({ color: '#f3f4f1', roughness: 0.45 });
+    const scratches = this.tex(brushed(), 2, 2);
+    const steel = new THREE.MeshPhysicalMaterial({ color: '#cdd3d5', metalness: 1, roughness: 0.52, roughnessMap: scratches, bumpMap: scratches, bumpScale: 0.12, side: THREE.DoubleSide });
+    const chrome = new THREE.MeshStandardMaterial({ color: '#eef1f2', metalness: 1, roughness: 0.07 });
+    const pvc = new THREE.MeshPhysicalMaterial({ color: '#eef0ec', roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.3 });
 
     const cx = -1.45;
     const cz = 0.05;
-    this.box(3, 0.05, 2.5, steel, cx, 4.0, cz);
+    this.box(3.1, 0.1, 2.64, steel, cx, 4.0, cz);
     this.box(0.05, 1.22, 2.5, steel, cx - 1.5, 4.62, cz);
     this.box(0.05, 1.22, 2.5, steel, cx + 1.5, 4.62, cz);
     this.box(3, 1.22, 0.05, steel, cx, 4.62, cz - 1.27);
@@ -291,6 +316,7 @@ export class LeakScene {
     ]);
     this.tube(neck, 0.105, chrome, 70);
     this.box(0.62, 0.09, 0.12, chrome, cx + 0.36, 5.62, -1.55, 0.04);
+    this.contact(cx, 5.246, -1.52, 0.9, 0.8, 0.6);
 
     // Waste and trap
     this.cylinder(0.3, 0.3, 0.18, pvc, V(cx, 3.9, cz));
@@ -300,10 +326,10 @@ export class LeakScene {
 
   private buildPipes() {
     this.pipeMaterial = new THREE.MeshPhysicalMaterial({
-      color: '#c4703f', metalness: 1, roughness: 0.24, transparent: true, opacity: 1, clearcoat: 0.2,
+      color: '#d47c4a', metalness: 1, roughness: 0.62, roughnessMap: this.tex(tarnish(), 14, 1), transparent: true, opacity: 1, clearcoat: 0.25, clearcoatRoughness: 0.2,
     });
-    const brass = new THREE.MeshStandardMaterial({ color: '#cda24f', metalness: 1, roughness: 0.3 });
-    const red = new THREE.MeshStandardMaterial({ color: '#b3372a', roughness: 0.45 });
+    const brass = new THREE.MeshStandardMaterial({ color: '#dcb25c', metalness: 1, roughness: 0.24 });
+    const red = new THREE.MeshPhysicalMaterial({ color: '#c23a28', roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.2 });
 
     this.supply = pipePath([V(JOINT.x, 1.25, -2), V(JOINT.x, 1.25, JOINT.z), V(JOINT.x, 4.55, JOINT.z), V(JOINT.x - 0.9, 4.55, -1.55), V(-1.35, 4.62, -1.55), V(-1.45, 5.2, -1.55)], 0.32);
     this.tube(this.supply, 0.14, this.pipeMaterial, 260, 28);
@@ -322,6 +348,7 @@ export class LeakScene {
     stem.rotation.z = Math.PI / 2;
     this.valveHandle.position.set(JOINT.x - 0.46, vy, JOINT.z);
     this.box(0.07, 0.84, 0.15, red, 0, 0.2, 0, 0.03, this.valveHandle);
+    this.valveHandle.rotation.x = Math.PI / 2;
     this.scene.add(this.valveHandle);
 
     // Water inside the pipe, shown when the pipe is see-through
@@ -336,13 +363,21 @@ export class LeakScene {
   }
 
   private buildTray() {
-    const mat = new THREE.MeshStandardMaterial({ color: '#f6f8f7', roughness: 0.5 });
     const { x, z, w, d, h, y } = TRAY;
-    this.box(w, 0.05, d, mat, x, y, z);
-    this.box(w, h, 0.07, mat, x, y + h / 2, z - d / 2);
-    this.box(w, h * 0.72, 0.07, mat, x, y + h * 0.36, z + d / 2);
-    this.box(0.07, h, d, mat, x - w / 2, y + h / 2, z);
-    this.box(0.07, h, d, mat, x + w / 2, y + h / 2, z);
+    const floor = new THREE.MeshPhysicalMaterial({ color: '#f4f6f4', roughness: 0.46, clearcoat: 0.25, clearcoatRoughness: 0.3 });
+    const wall = floor.clone();
+    // The front is clear, so the water behind it shows
+    const clear = new THREE.MeshPhysicalMaterial({ color: '#e8f2f3', roughness: 0.08, transparent: true, opacity: 0.2, clearcoat: 1, depthWrite: false });
+    this.pool.lightBelow(floor);
+    this.contact(x, 0.083, z + 0.06, w + 1.1, d + 1, 0.85);
+    this.box(w, 0.05, d, floor, x, y, z);
+    this.box(w, h, 0.07, wall, x, y + h / 2, z - d / 2);
+    const front = this.box(w, h * 0.72, 0.05, clear, x, y + h * 0.36, z + d / 2);
+    front.castShadow = false;
+    front.renderOrder = 5;
+    this.box(w, 0.045, 0.08, wall, x, y + h * 0.72, z + d / 2, 0.02);
+    this.box(0.07, h, d, wall, x - w / 2, y + h / 2, z);
+    this.box(0.07, h, d, wall, x + w / 2, y + h / 2, z);
   }
 
   private wire(points: THREE.Vector3[], color: string) {
@@ -376,20 +411,22 @@ export class LeakScene {
     padMap.anisotropy = 8;
     this.disposables.push(padMap);
     const redPcb = new THREE.MeshStandardMaterial({ color: '#8f211b', roughness: 0.5 });
-    const top = new THREE.MeshStandardMaterial({ map: padMap, roughness: 0.38, metalness: 0.1 });
+    const top = new THREE.MeshPhysicalMaterial({ map: padMap, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.15 });
+    this.pool.lightBelow(top);
     const pad = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.9), [redPcb, redPcb, top, redPcb, redPcb, redPcb]);
     pad.position.copy(SENSOR);
     pad.rotation.y = -0.08;
     this.add(pad);
 
     const metal = new THREE.MeshStandardMaterial({ color: '#c9ced0', metalness: 0.9, roughness: 0.35 });
-    const black = new THREE.MeshStandardMaterial({ color: '#15181a', roughness: 0.5 });
+    const black = new THREE.MeshPhysicalMaterial({ color: '#15181a', roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.25 });
     const gold = new THREE.MeshStandardMaterial({ color: '#d8b25a', metalness: 1, roughness: 0.3 });
 
     // ESP32 DevKit on the back wall
     const b = new THREE.Group();
     b.position.copy(BOARD);
     this.scene.add(b);
+    this.contact(BOARD.x + 0.06, BOARD.y - 0.42, -1.975, 2.5, 3.9, 0.7, true);
     const plate = new THREE.MeshStandardMaterial({ color: '#f3f5f4', roughness: 0.6 });
     this.box(1.7, 3, 0.08, plate, 0, -0.35, -0.16, 0.04, b);
     this.box(1.02, 1.95, 0.06, black, 0, 0.1, 0, 0.03, b);
@@ -435,7 +472,8 @@ export class LeakScene {
   }
 
   private buildDashboard() {
-    const shell = new THREE.MeshStandardMaterial({ color: '#1c2124', roughness: 0.35, metalness: 0.4 });
+    const shell = new THREE.MeshPhysicalMaterial({ color: '#23292c', roughness: 0.32, metalness: 0.6, clearcoat: 0.4 });
+    this.contact(2.5, 5.246, -0.05, 3.6, 1.7, 0.7);
     const g = new THREE.Group();
     g.position.set(2.45, 6.12, 0.1);
     g.rotation.set(-0.16, 0.16, 0);
@@ -457,129 +495,103 @@ export class LeakScene {
     leg.rotation.x = 0.42;
 
     // The post travelling from the board to the dashboard
-    this.signalCurve = new THREE.CatmullRomCurve3([BOARD.clone().add(V(0.1, 1, 0.2)), V(3.9, 4.3, 0.6), V(4.55, 5.1, 2.1), V(4.1, 6, 1.6), V(3.3, 6.2, 0.35)]);
-    this.signal = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 12, 10), new THREE.MeshBasicMaterial({ color: '#0b6b8f', toneMapped: false }), 22);
-    this.signal.frustumCulled = false;
+    const signalCurve = new THREE.CatmullRomCurve3([BOARD.clone().add(V(0.1, 1, 0.2)), V(3.9, 4.3, 0.6), V(4.55, 5.1, 2.1), V(4.1, 6, 1.6), V(3.3, 6.2, 0.35)]);
+    this.signal = new THREE.Mesh(
+      new THREE.TubeGeometry(signalCurve, 140, 0.045, 10),
+      new THREE.ShaderMaterial({
+        uniforms: this.signalUniforms,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `
+          uniform float uFront; varying float vGlow;
+          void main(){
+            float behind = uFront-uv.x;
+            vGlow = behind<0. ? 0. : exp(-behind*7.)*smoothstep(0.,.012,behind);
+            gl_Position = projectionMatrix*modelViewMatrix*vec4(position-normal*.045*(1.-vGlow),1.);
+          }`,
+        fragmentShader: `
+          varying float vGlow;
+          void main(){
+            if(vGlow<.02) discard;
+            gl_FragColor = vec4(mix(vec3(.02,.36,.55),vec3(.55,.90,1.),vGlow*vGlow), smoothstep(.02,.3,vGlow));
+            #include <colorspace_fragment>
+          }`,
+      }),
+    );
     this.signal.visible = false;
     this.scene.add(this.signal);
   }
 
   private buildWater() {
-    // Jet
-    (Object.keys(JET) as LeakSize[]).forEach((size) => {
-      const { v, radius } = JET[size];
-      if (!radius) {
-        this.jets[size] = null;
-        return;
-      }
-      const T = fallTime(v);
-      const mat = new THREE.ShaderMaterial({
-        uniforms: this.jetUniforms,
-        transparent: true,
-        depthWrite: false,
-        vertexShader: `
-          uniform float uTime; varying float vU; varying float vA; varying vec3 vN; varying vec3 vE;
-          void main(){
-            vU = uv.x; vA = uv.y;
-            float w = sin(uv.x*46. - uTime*26. + uv.y*6.283)*.16 + sin(uv.x*23. - uTime*19.)*.14;
-            vec3 p = position + normal * ${radius.toFixed(3)} * w * smoothstep(.02,.3,uv.x);
-            vec4 mv = modelViewMatrix*vec4(p,1.); vN = normalize(normalMatrix*normal); vE = normalize(-mv.xyz);
-            gl_Position = projectionMatrix*mv;
-          }`,
-        fragmentShader: `
-          uniform float uTime,uHead,uTail; varying float vU; varying float vA; varying vec3 vN; varying vec3 vE;
-          void main(){
-            if(vU>uHead||vU<uTail) discard;
-            float f = pow(1.-abs(dot(vN,vE)),1.6);
-            float s = sin(vU*34.-uTime*24.+sin(vA*12.566)*1.3)*.5+.5;
-            vec3 c = mix(vec3(.10,.42,.60), vec3(.93,.98,1.), clamp(f*.75+s*s*.34,0.,1.));
-            gl_FragColor = vec4(c, .62+f*.3);
-            #include <colorspace_fragment>
-          }`,
-      });
-      const jet = new THREE.Mesh(new THREE.TubeGeometry(new PathCurve((u) => jetPoint(v, u * T)), 60, radius, 14), mat);
-      jet.visible = false;
-      jet.renderOrder = 3;
-      this.scene.add(jet);
-      this.jets[size] = jet;
-    });
+    this.scene.add(this.jet.mesh, this.pool.mesh, this.pool.side);
 
-    // Drops and splashes
-    this.dropMesh = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(1, 10, 8),
-      new THREE.MeshPhysicalMaterial({ color: '#5bb4d8', roughness: 0.06, metalness: 0, transparent: true, opacity: 0.85, clearcoat: 1 }),
-      MAX_DROPS
-    );
+    // Loose drops and splashes
+    const drop = new THREE.MeshPhysicalMaterial({ color: '#a9dcec', roughness: 0.04, ior: 1.33, transparent: true, opacity: 0.45, envMapIntensity: 1.7 });
+    drop.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `diffuseColor.a = mix(diffuseColor.a,.9,pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.));${SPECULAR_ALPHA}
+        #include <opaque_fragment>`,
+      );
+    };
+    const ball = new THREE.SphereGeometry(1, 14, 12);
+    this.dropMesh = new THREE.InstancedMesh(ball, drop, MAX_DROPS);
     this.dropMesh.frustumCulled = false;
     this.dropMesh.renderOrder = 4;
     this.scene.add(this.dropMesh);
     for (let i = 0; i < MAX_DROPS; i++) this.drops.push({ p: V(0, 0, 0), v: V(0, 0, 0), size: 0, alive: false, splash: false });
 
-    // Standing water: a puddle that spreads from the impact, then fills the tray
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: '#0f7aa8', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.7, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.8,
-    });
-    mat.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, this.waterUniforms);
-      const wave = `
-        uniform float uTime,uRadius,uAgitation; uniform vec2 uImpact;
-        float waterH(vec2 p){
-          float d = distance(p,uImpact);
-          return uAgitation*.020*sin(d*15.-uTime*11.)*exp(-d*.9)
-            + .0035*sin(p.x*4.1+uTime*1.3)*sin(p.y*5.3-uTime*1.1);
-        }`;
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\n${wave}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvec3 wp=(modelMatrix*vec4(position,1.)).xyz; transformed.y+=waterH(wp.xz); vWP=wp;`);
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\n${wave}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          vec2 q = vWP.xz-uImpact; float a = atan(q.y,q.x);
-          float edge = uRadius*(1.+.07*sin(a*3.+.6)+.05*sin(a*5.+2.)+.03*sin(a*8.));
-          float rim = edge-length(q);
-          if(rim<0.) discard;
-          diffuseColor.a *= .55+.45*smoothstep(0.,.25,rim);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72,.9,.97), (1.-smoothstep(0.,.07,rim))*.7);
-          float crest = waterH(vWP.xz)*28.; diffuseColor.rgb += vec3(.5,.62,.68)*max(crest,0.)*.55;`)
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          float e=.02; vec2 gd = vec2(waterH(vWP.xz+vec2(e,0.))-waterH(vWP.xz-vec2(e,0.)), waterH(vWP.xz+vec2(0.,e))-waterH(vWP.xz-vec2(0.,e)))/(2.*e);
-          normal = normalize((viewMatrix*vec4(normalize(vec3(-gd.x,1.,-gd.y)),0.)).xyz);`);
-    };
-    const geo = new THREE.PlaneGeometry(TRAY.w - 0.08, TRAY.d - 0.08, 90, 50);
-    geo.rotateX(-Math.PI / 2);
-    this.water = new THREE.Mesh(geo, mat);
-    this.water.position.set(TRAY.x, WATER_Y0, TRAY.z);
-    this.water.renderOrder = 2;
-    this.water.visible = false;
-    this.water.receiveShadow = true;
-    this.scene.add(this.water);
+    // The drip that is still growing on the joint
+    this.hanging = new THREE.Mesh(ball, drop);
+    this.hanging.renderOrder = 4;
+    this.hanging.visible = false;
+    this.scene.add(this.hanging);
   }
 
   /* ---------- the dashboard on the tablet ---------- */
 
   private drawScreen() {
-    const { dashboardWet: wet, dashboardLevel } = this.sim;
-    const level = Math.round(dashboardLevel);
-    const key = `${wet}-${level}-${document.fonts?.status}`;
+    const { wet: mix, level: exact } = this.shown;
+    const level = Math.round(exact);
+    const wet = this.sim.dashboardWet;
+    const key = `${wet}-${mix.toFixed(2)}-${exact.toFixed(1)}-${document.fonts?.status}`;
     if (key === this.screenKey) return;
     this.screenKey = key;
     const g = this.screenCanvas.getContext('2d')!;
     const face = '"Archivo Variable", system-ui, sans-serif';
+    const blend = (dry: string, alarm: string) => `#${new THREE.Color(dry).lerp(new THREE.Color(alarm), mix).getHexString()}`;
     g.fillStyle = '#f3f5f5';
     g.fillRect(0, 0, 960, 640);
+
+    // The logo: a drop cut by the sensor's tracks
+    g.save();
+    g.translate(44, 36);
+    g.scale(1.6, 1.6);
+    g.fillStyle = '#0b6b8f';
+    g.fill(new Path2D('M16 1C20.6 7.2 27.2 13.4 27.2 19.8a11.2 11.2 0 0 1-22.4 0C4.8 13.4 11.4 7.2 16 1Z'));
+    g.strokeStyle = '#f3f5f5';
+    g.lineWidth = 2.2;
+    g.stroke(new Path2D('M0 12.5H20M12 17.5H32M0 22.5H20M12 27.5H32'));
+    g.restore();
     g.fillStyle = '#14191b';
     g.font = `600 38px ${face}`;
-    g.fillText('Aqua Sentinel', 48, 74);
-    g.fillStyle = wet ? '#c2301c' : '#ffffff';
+    g.fillText('Aqua Sentinel', 108, 74);
+
+    g.fillStyle = blend('#ffffff', '#c2301c');
     g.beginPath();
     g.roundRect(40, 116, 880, 290, 24);
     g.fill();
-    g.fillStyle = wet ? '#ffffff' : '#14191b';
+    // The words change halfway through the colour
+    g.globalAlpha = Math.min(1, Math.abs(mix - 0.5) * 2 + (mix === 0 || mix === 1 ? 1 : 0));
+    const alarm = mix >= 0.5;
+    g.fillStyle = alarm ? '#ffffff' : '#14191b';
     g.font = `600 92px ${face}`;
-    g.fillText(wet ? 'Water detected' : 'Dry', 84, 262);
+    g.fillText(alarm ? 'Water detected' : 'Dry', 84, 262);
     g.font = `400 40px ${face}`;
-    g.fillStyle = wet ? '#ffe3de' : '#5d686d';
-    g.fillText(wet ? 'Critical alert, send someone now' : 'Under the kitchen sink', 84, 344);
+    g.fillStyle = alarm ? '#ffe3de' : '#5d686d';
+    g.fillText(alarm ? 'Critical alert, send someone now' : 'Under the kitchen sink', 84, 344);
+    g.globalAlpha = 1;
+
     g.fillStyle = '#5d686d';
     g.font = `400 34px ${face}`;
     g.fillText('Water level', 48, 486);
@@ -591,10 +603,10 @@ export class LeakScene {
     g.beginPath();
     g.roundRect(48, 520, 864, 28, 14);
     g.fill();
-    if (level > 0) {
-      g.fillStyle = wet ? '#c2301c' : '#0b6b8f';
+    if (exact > 0.5) {
+      g.fillStyle = blend('#0b6b8f', '#c2301c');
       g.beginPath();
-      g.roundRect(48, 520, Math.max(28, 8.64 * level), 28, 14);
+      g.roundRect(48, 520, Math.max(28, 8.64 * exact), 28, 14);
       g.fill();
     }
     this.screenTexture.needsUpdate = true;
@@ -612,126 +624,186 @@ export class LeakScene {
     d.alive = true;
   }
 
-  private updateDrops(dt: number) {
-    const { sim } = this;
-    const jet = JET[sim.size];
-    if (sim.leaking) {
-      this.dropDebt += jet.rate * dt;
+  private updateDrops(dt: number, surface: number) {
+    const { sim, jet } = this;
+    const { rate } = JET[sim.size];
+    const between = (a: number, b: number) => a + Math.random() * (b - a);
+
+    // Spray that leaves the joint next to the stream
+    if (rate && this.pressure > 0.1 && jet.tail < 0) {
+      this.dropDebt += rate * this.pressure * dt;
+      const spread = sim.size === 'steady' ? 0.14 : 0.42;
       while (this.dropDebt >= 1) {
         this.dropDebt--;
-        const spread = sim.size === 'drip' ? 0.03 : sim.size === 'steady' ? 0.16 : 0.42;
-        const r = () => (Math.random() - 0.5) * 2 * spread;
-        this.spawn(jetStart, V(jet.v.x + r(), jet.v.y + r(), jet.v.z + r()), sim.size === 'drip' ? 0.06 : 0.012 + Math.random() * 0.02, false);
+        const { x, y, z } = jet.velocity;
+        this.spawn(jetStart, V(x + between(-spread, spread), y + between(-spread, spread), z + between(-spread, spread)), between(0.01, 0.028), false);
       }
     }
-    const surface = Math.max(WATER_Y0, waterY(sim.volume) - 0.02);
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const up = V(0, 1, 0);
+
+    // A drip swells, hangs, then lets go. A closing valve leaves a last few of them.
+    const dripping = this.pressure > 0.02 && (!rate || (!sim.leaking && this.pressure < 0.5));
+    if (dripping) {
+      this.hangingFor += dt * (rate ? 1.4 : 0.35 + 0.65 * this.pressure);
+      if (this.hangingFor >= DRIP_EVERY) {
+        this.hangingFor = 0;
+        this.spawn(V(jetStart.x, jetStart.y - 0.17, jetStart.z + 0.03), V(0.02, -0.15, 0.3), 0.056, false);
+      }
+    } else this.hangingFor = 0;
+    const grown = this.hangingFor / DRIP_EVERY;
+    this.hanging.visible = grown > 0.03;
+    const g = 0.056 * Math.cbrt(grown);
+    this.hanging.scale.set(g, g * (1 + 0.75 * grown ** 4), g);
+    this.hanging.position.set(jetStart.x, jetStart.y - 0.03 - 0.13 * grown ** 2.6, jetStart.z + 0.02);
+
+    // Where the stream lands it keeps pushing the surface and throws up a crown
+    if (jet.landed && jet.radius > 0.01) {
+      const hit = jet.landing(surface, this.hit);
+      const force = jet.radius / 0.072;
+      const t = sim.t;
+      this.pool.disturb(hit.x + Math.sin(t * 31) * 0.03, hit.z + Math.cos(t * 27) * 0.03, 0.13 * Math.sqrt(force), (0.75 + 0.55 * Math.sin(t * 43)) * force * dt * 60 * 0.34);
+      this.crownDebt += dt * 85 * force;
+      while (this.crownDebt >= 1) {
+        this.crownDebt--;
+        const a = Math.random() * Math.PI * 2;
+        const out = between(0.35, 1.15) * Math.sqrt(force);
+        this.spawn(
+          V(hit.x + Math.cos(a) * 0.07, surface + 0.02, hit.z + Math.sin(a) * 0.07),
+          V(Math.cos(a) * out + jet.velocity.x * 0.35, between(0.9, 2.3) * Math.sqrt(force), Math.sin(a) * out + jet.velocity.z * 0.3),
+          between(0.006, 0.02),
+          true,
+        );
+      }
+    }
+
+    const { matrix: m, turn: q, along } = this;
     this.drops.forEach((d, i) => {
       if (d.alive) {
         d.v.y -= GRAVITY * dt;
         d.p.addScaledVector(d.v, dt);
         if (d.p.y < surface && d.v.y < 0) {
           d.alive = false;
-          if (!d.splash) {
-            const n = sim.size === 'drip' ? 5 : Math.random() < 0.55 ? 1 : 0;
-            for (let k = 0; k < n; k++) {
-              const a = Math.random() * Math.PI * 2;
-              const s = 0.4 + Math.random() * 0.9;
-              this.spawn(V(d.p.x, surface + 0.02, d.p.z), V(Math.cos(a) * s, 1 + Math.random() * 1.7, Math.sin(a) * s), 0.012 + Math.random() * 0.018, true);
-            }
+          const heavy = d.size > 0.04;
+          this.pool.disturb(d.p.x, d.p.z, d.size * 1.8, heavy ? 1.8 : d.size * (d.splash ? 9 : 22));
+          const n = d.splash ? 0 : heavy ? 7 : 1;
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * Math.PI * 2 + Math.random();
+            const s = between(0.45, 0.8);
+            this.spawn(V(d.p.x, surface + 0.02, d.p.z), V(Math.cos(a) * s, between(1.2, 2.1), Math.sin(a) * s), between(0.01, 0.02), true);
           }
         }
       }
       if (d.alive) {
-        const speed = d.v.length();
-        q.setFromUnitVectors(up, d.v.clone().normalize());
-        m.compose(d.p, q, V(d.size, d.size * (1 + Math.min(1.4, speed * 0.16)), d.size));
+        // Fast drops stretch along their path and keep their volume
+        const long = 1 + Math.min(1.1, d.v.length() * 0.13);
+        const thin = 1 / Math.sqrt(long);
+        q.setFromUnitVectors(UP, along.copy(d.v).normalize());
+        m.compose(d.p, q, this.size.set(d.size * thin, d.size * long, d.size * thin));
       } else m.makeScale(0, 0, 0);
       this.dropMesh.setMatrixAt(i, m);
     });
     this.dropMesh.instanceMatrix.needsUpdate = true;
   }
+  private crownDebt = 0;
+  private hit = V(0, 0, 0);
+  private matrix = new THREE.Matrix4();
+  private turn = new THREE.Quaternion();
+  private along = V(0, 0, 0);
+  private size = V(1, 1, 1);
 
   /** Advance the simulation and everything that moves by dt seconds. */
   step(dt: number) {
-    const { sim } = this;
+    const { sim, jet } = this;
     sim.step(dt);
-    const jet = JET[sim.size];
-    const T = fallTime(jet.v);
 
-    // Jet: the head falls when the leak starts, the tail follows when it stops
-    const u = this.jetUniforms;
-    u.uTime.value = this.waterUniforms.uTime.value = sim.t;
-    if (sim.leaking && !this.wasLeaking) {
-      u.uHead.value = 0;
-      u.uTail.value = 0;
-    }
-    this.wasLeaking = sim.leaking;
-    if (sim.leaking) u.uHead.value = Math.min(1, u.uHead.value + dt / T);
-    else u.uTail.value = Math.min(1, u.uTail.value + dt / T);
-    (Object.keys(this.jets) as LeakSize[]).forEach((s) => {
-      const mesh = this.jets[s];
-      if (mesh) mesh.visible = s === sim.size && u.uTail.value < 1 && u.uHead.value > 0;
-    });
-    this.updateDrops(dt);
-
-    const hit = jetPoint(jet.v, T);
-    const w = this.waterUniforms;
-    if (sim.leaking) w.uImpact.value.lerp(new THREE.Vector2(hit.x, hit.z), Math.min(1, dt * 6));
-    w.uAgitation.value += ((sim.leaking ? (sim.size === 'burst' ? 1.5 : sim.size === 'steady' ? 1 : 0.5) : 0) - w.uAgitation.value) * Math.min(1, dt * 2.2);
-    w.uRadius.value = 0.72 * Math.sqrt(sim.volume) + Math.max(0, sim.volume - 3) * 0.75;
-    this.water.visible = sim.volume > 0.02;
-    this.water.position.y = waterY(sim.volume);
-
-    // Valve, x-ray pipe
+    // The handle turns first, then the pressure at the joint follows it
     const angle = sim.leaking ? 0 : Math.PI / 2;
-    this.valveHandle.rotation.x += (angle - this.valveHandle.rotation.x) * Math.min(1, dt * 7);
-    this.pipeMaterial.opacity += ((this.xray ? 0.26 : 1) - this.pipeMaterial.opacity) * Math.min(1, dt * 6);
+    const handle = this.valveHandle.rotation;
+    if (Math.abs(angle - handle.x) > 0.001) {
+      handle.x = ease(handle.x, angle, dt, 6.5);
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    const open = Math.max(0, Math.cos(handle.x));
+    this.pressure = ease(this.pressure, sim.leaking ? open : 0, dt, sim.leaking ? 5 : 3.4);
+
+    const target = JET[sim.size];
+    const surface = Math.max(WATER_Y0, waterY(sim.volume) - 0.02);
+    // Outflow speed follows the root of the pressure, so a weak stream falls close to the pipe
+    const push = Math.sqrt(this.pressure);
+    this.speed.copy(target.v).multiplyScalar(0.25 + 0.75 * push);
+    jet.velocity.lerp(this.speed, 1 - Math.exp(-dt * 7));
+    jet.radius = ease(jet.radius, target.radius * push, dt, 7);
+    jet.step(dt, sim.t, sim.leaking || this.pressure > 0.16, surface);
+    this.updateDrops(dt, surface);
+
+    // Standing water: a puddle that spreads from where the water lands, then fills the tray
+    if (sim.leaking) {
+      const hit = jet.landing(surface, this.hit);
+      const at = this.pool.uniforms.uImpact.value as THREE.Vector2;
+      if (sim.volume < 0.05) at.set(hit.x, hit.z);
+      else {
+        at.x = ease(at.x, hit.x, dt, 0.8);
+        at.y = ease(at.y, hit.z, dt, 0.8);
+      }
+    }
+    const radius = 0.72 * Math.sqrt(sim.volume) + Math.max(0, sim.volume - 3) * 0.75;
+    this.pool.step(dt, sim.t, waterY(sim.volume), Math.min(1, sim.volume / TRAY_MAX), radius);
+
+    // X-ray pipe
+    this.pipeMaterial.opacity = ease(this.pipeMaterial.opacity, this.xray ? 0.26 : 1, dt, 6);
     this.pipeMaterial.depthWrite = this.pipeMaterial.opacity > 0.9;
     this.beads.visible = this.pipeMaterial.opacity < 0.95;
     if (this.beads.visible) {
-      if (sim.leaking) this.beadPhase = (this.beadPhase + dt * (sim.size === 'burst' ? 0.16 : sim.size === 'steady' ? 0.09 : 0.03)) % 1;
-      const m = new THREE.Matrix4();
+      this.beadPhase = (this.beadPhase + dt * this.pressure * (sim.size === 'burst' ? 0.16 : sim.size === 'steady' ? 0.09 : 0.03)) % 1;
       const end = 0.47; // the joint, where this water leaves the pipe
       for (let i = 0; i < BEADS; i++) {
         const f = (i / BEADS + this.beadPhase) % 1;
         const s = 0.85 + 0.3 * Math.sin(i * 2.4);
-        const p = this.supply.getPointAt(f * end);
-        this.beads.setMatrixAt(i, m.compose(p, new THREE.Quaternion(), V(s, s, s)));
+        this.beads.setMatrixAt(i, this.matrix.compose(this.supply.getPointAt(f * end), this.turn.identity(), this.size.set(s, s, s)));
       }
       this.beads.instanceMatrix.needsUpdate = true;
     }
 
     // Status LED, on while wet, like GPIO 2 on the real board
-    const lit = sim.wet ? 1 : 0;
-    this.led.emissiveIntensity += (lit * 5 - this.led.emissiveIntensity) * Math.min(1, dt * 12);
+    this.led.emissiveIntensity = ease(this.led.emissiveIntensity, sim.wet ? 5 : 0, dt, 9);
     this.ledLight.intensity = this.led.emissiveIntensity * 0.45;
 
-    // Post travelling to the dashboard
+    // Post travelling to the dashboard, then the screen changes over
     const post = sim.live ? null : sim.posts[sim.posts.length - 1];
     const k = post ? (sim.t - post.sentAt) / POST_TRAVEL_S : 2;
-    this.signal.visible = k >= 0 && k < 1.35 && !!post && post.event !== 'boot';
-    if (this.signal.visible) {
-      const m = new THREE.Matrix4();
-      for (let i = 0; i < this.signal.count; i++) {
-        const f = k - i * 0.016;
-        const s = f < 0 || f > 1 ? 0 : 1.25 - i / 20;
-        const p = this.signalCurve.getPointAt(Math.max(0, Math.min(1, f)));
-        this.signal.setMatrixAt(i, m.compose(p, new THREE.Quaternion(), V(s, s, s)));
-      }
-      this.signal.instanceMatrix.needsUpdate = true;
-    }
+    this.signal.visible = k >= 0 && k < 1.6 && !!post && post.event !== 'boot';
+    this.signalUniforms.uFront.value = k < 1 ? easeInOut(k) * 0.35 + k * 0.65 : k;
+    const { shown } = this;
+    const wet = sim.dashboardWet ? 1 : 0;
+    shown.wet += Math.max(-dt / 0.45, Math.min(dt / 0.45, wet - shown.wet));
+    shown.level = Math.abs(sim.dashboardLevel - shown.level) < 0.2 ? sim.dashboardLevel : ease(shown.level, sim.dashboardLevel, dt, 6);
 
     if (this.tween) {
       const tw = this.tween;
-      tw.t = Math.min(1, tw.t + dt / 0.9);
-      const e = 1 - Math.pow(1 - tw.t, 3);
-      this.camera.position.lerpVectors(tw.from0, tw.from, e);
-      this.controls.target.lerpVectors(tw.at0, tw.at, e);
+      tw.t = Math.min(1, tw.t + dt / tw.seconds);
+      this.fly(tw.from, tw.to, easeInOut(tw.t));
       if (tw.t === 1) this.tween = null;
     }
+  }
+  private speed = V(0, 0, 0);
+
+  /** Moves the camera on an arc around what it looks at, so it never cuts through the cabinet. */
+  private fly(a: Pose, b: Pose, k: number) {
+    const { target } = this.controls;
+    target.lerpVectors(a.at, b.at, k);
+    const from = new THREE.Spherical().setFromVector3(a.from.clone().sub(a.at));
+    const to = new THREE.Spherical().setFromVector3(b.from.clone().sub(b.at));
+    const mix = (x: number, y: number) => x + (y - x) * k;
+    this.camera.position.setFromSpherical(new THREE.Spherical(mix(from.radius, to.radius), mix(from.phi, to.phi), mix(from.theta, to.theta))).add(target);
+  }
+
+  /** Lowers the sharpness when a device can't keep up. */
+  keepUp(dt: number) {
+    this.slowFrames = dt > 0.03 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 1);
+    const ratio = this.renderer.getPixelRatio();
+    if (this.slowFrames < 45 || ratio <= 1) return;
+    this.slowFrames = 0;
+    this.renderer.setPixelRatio(Math.max(1, ratio - 0.5));
+    this.resize();
   }
 
   render() {
@@ -750,7 +822,9 @@ export class LeakScene {
 
   look(name: ViewName) {
     this.view = name;
-    this.tween = { ...this.viewPose(name), t: 0, from0: this.camera.position.clone(), at0: this.controls.target.clone() };
+    const from = { from: this.camera.position.clone(), at: this.controls.target.clone() };
+    const to = this.viewPose(name);
+    this.tween = { from, to, t: 0, seconds: this.calm ? 0.01 : 0.9 + Math.min(0.7, from.from.distanceTo(to.from) * 0.05) };
   }
 
   resize() {
@@ -763,8 +837,11 @@ export class LeakScene {
     if (narrow !== this.narrow) {
       this.narrow = narrow;
       const pose = this.viewPose(this.view);
-      this.camera.position.copy(pose.from);
-      this.controls.target.copy(pose.at);
+      if (this.tween) this.tween.to = pose;
+      else {
+        this.camera.position.copy(pose.from);
+        this.controls.target.copy(pose.at);
+      }
     }
   }
 

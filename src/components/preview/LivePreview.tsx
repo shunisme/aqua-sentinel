@@ -16,18 +16,18 @@ const SIZES: Array<[LeakSize, string]> = [
 ];
 
 const VIEW_NAMES: Array<[ViewName, string]> = [
-  ['all', 'Whole setup'],
-  ['joint', 'Pipe joint'],
+  ['all', 'All'],
+  ['joint', 'Pipe'],
   ['sensor', 'Sensor'],
   ['board', 'ESP32'],
   ['dashboard', 'Dashboard'],
 ];
 
-const LABELS: Array<{ id: LabelName; title: string; note: string; dx: number; dy: number }> = [
-  { id: 'joint', title: 'Pipe joint', note: '', dx: -150, dy: -34 },
-  { id: 'sensor', title: 'Water sensor', note: 'DO, AO', dx: 40, dy: 56 },
-  { id: 'board', title: 'ESP32', note: '', dx: 44, dy: 40 },
-  { id: 'dashboard', title: 'Dashboard', note: '', dx: 64, dy: -54 },
+const LABELS: Array<{ id: LabelName; title: string; dx: number; dy: number }> = [
+  { id: 'joint', title: 'Pipe joint', dx: -150, dy: -34 },
+  { id: 'sensor', title: 'Water sensor', dx: 40, dy: 56 },
+  { id: 'board', title: 'ESP32', dx: 44, dy: 40 },
+  { id: 'dashboard', title: 'Dashboard', dx: 64, dy: -54 },
 ];
 
 export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName, className = '' }) => {
@@ -87,13 +87,15 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
 
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      const passed = (now - last) / 1000 || 0;
+      const dt = Math.min(0.05, passed);
       last = now;
       if (!sceneRef.current && !failed) return;
-      if (!autoStarted && !calm && sim.t > 1.2) {
+      if (!autoStarted && !calm && sim.t > 2.4) {
         autoStarted = true;
         if (!sim.live && sim.volume === 0) sim.start();
       }
+      sceneRef.current?.keepUp(passed);
       advance(dt);
       draw();
     };
@@ -110,7 +112,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
       import('./LeakScene')
         .then(({ LeakScene }) => {
           if (cancelled) return;
-          const s = new LeakScene(stage, sim);
+          const s = new LeakScene(stage, sim, calm);
           sceneRef.current = s;
           setScene('ready');
           if (import.meta.env.DEV) {
@@ -190,7 +192,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
     <div ref={rootRef} className={`overflow-hidden rounded-xl border border-line bg-white ${className}`}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
-        <div className="relative bg-[#D9E1E2]">
+        <div className="relative bg-gradient-to-b from-[#E9EDED] to-[#CFD8D9]">
           <div ref={stageRef} className="h-[380px] w-full cursor-grab active:cursor-grabbing sm:h-[540px] lg:h-[640px]" />
           <span className="sr-only">
             3D model of a sink cabinet. A copper pipe can leak into a tray holding a water sensor, which is wired to an ESP32 that updates a dashboard.
@@ -213,7 +215,6 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
                     style={{ left: l.dx, top: l.dy, transform: `translate(${l.dx < 0 ? '-100%' : '0'}, -50%)` }}
                   >
                     {l.title}
-                    {l.note && <span className="ml-2 font-mono text-xs text-white/70">{l.note}</span>}
                   </div>
                 </div>
               ))}
@@ -248,9 +249,9 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
           ) : (
             <>
               {snap.leaking ? (
-                <button className="btn-primary min-w-[132px]" onClick={act(() => sim.closeValve())}>Close the valve</button>
+                <button className="btn-primary" onClick={act(() => sim.closeValve())}>Close the valve</button>
               ) : (
-                <button className="btn-primary min-w-[132px]" onClick={act(() => sim.start())}>Start the leak</button>
+                <button className="btn-primary" onClick={act(() => sim.start())}>Start the leak</button>
               )}
               <button className="btn-quiet" disabled={snap.volume === 0} onClick={act(() => sim.wipe())}>Dry the tray</button>
               <div className="segmented" role="group" aria-label="Leak size">
@@ -305,16 +306,9 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
             <Trace snap={snap} />
           </div>
 
-          <div className="border-t border-line px-5 py-4">
-            <p className="text-sm font-medium">{following ? 'Following a real board' : 'Last message from the board'}</p>
-            {following ? (
-              <p className="mt-1 text-[13px] leading-5 text-ink-3">{liveName}. The water in the model matches its latest reading.</p>
-            ) : (
-              <pre className="mt-2 overflow-x-auto font-mono text-xs leading-5 text-ink-2">
-                {`{ "p_device_id": "ESP-001",\n  "p_wet": ${snap.lastPost?.wet ?? false},\n  "p_level": ${snap.lastPost?.raw ?? 4095} }`}
-              </pre>
-            )}
-          </div>
+          {following && (
+            <p className="border-t border-line px-5 py-4 text-[13px] leading-5 text-ink-2">Following {liveName}. The water in the model matches its latest reading.</p>
+          )}
         </div>
       </div>
 
@@ -333,7 +327,7 @@ const Trace: React.FC<{ snap: PreviewSnapshot }> = ({ snap }) => {
   }, [snap]);
   const wetY = H - 2 - (PREVIEW_WET_AT / 100) * (H - 4);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mt-3 h-[72px] w-full lg:h-auto lg:min-h-[72px] lg:flex-1 lg:basis-0" role="img" aria-label="Water level over the last 40 seconds">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mt-3 h-[72px] w-full lg:h-auto lg:min-h-[72px] lg:max-h-60 lg:flex-1 lg:basis-0" role="img" aria-label="Water level over the last 40 seconds">
       <line x1="0" x2={W} y1={H - 1} y2={H - 1} className="stroke-line" vectorEffect="non-scaling-stroke" />
       <line x1="0" x2={W} y1={wetY} y2={wetY} className="stroke-ink-3" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
       <path d={d} fill="none" className={snap.wet ? 'stroke-wet' : 'stroke-water'} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />

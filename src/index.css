@@ -95,6 +95,13 @@
   .simple-table th {
     @apply px-5 py-3;
   }
+  /* On phones the name takes the room that the short columns leave. */
+  .simple-table th:first-child {
+    @apply max-sm:w-full;
+  }
+  .simple-table :is(th, td) {
+    @apply max-sm:px-4;
+  }
   .simple-table tbody tr:last-child td {
     @apply border-b-0;
   }

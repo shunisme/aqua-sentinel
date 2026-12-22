@@ -45,7 +45,7 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
           <div className="flex items-center gap-2">
             <Wrench className="w-4 h-4 text-[#60A5FA]" />
             <div>
-              <h3 className="font-semibold text-sm text-white">Record Completed Plumbing Repair</h3>
+              <h3 className="font-medium text-sm text-white">Record Completed Plumbing Repair</h3>
               <p className="text-[11px] text-[#94A3B8]">
                 {inspection.buildingName} ({inspection.id})
               </p>
@@ -63,14 +63,14 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {/* Diagnostic Context */}
           <div className="p-3 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] text-xs space-y-1">
-            <span className="font-medium text-[#64748B] uppercase text-[10px] block">Diagnosed Problem:</span>
-            <p className="text-[#0F172A] font-semibold">
+            <span className="font-medium text-[#64748B] text-[10px] block">Diagnosed Problem:</span>
+            <p className="text-[#0F172A] font-medium">
               {inspection.findings?.causeSuspected || inspection.urgencyReason}
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1">
               Plumbing Work Executed *
             </label>
             <textarea
@@ -79,12 +79,12 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
               value={repairDescription}
               onChange={(e) => setRepairDescription(e.target.value)}
               placeholder="e.g. Replaced leaking cistern flapper valves and calibrated float arm on Level 2 & 3 washrooms."
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1">
               Parts Replaced / Materials Consumed
             </label>
             <input
@@ -92,13 +92,13 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
               value={partsReplaced}
               onChange={(e) => setPartsReplaced(e.target.value)}
               placeholder="e.g. 2x Fluidmaster 2-inch flapper, 1x 15mm isolation ball valve"
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Field Plumber / Contractor
               </label>
               <input
@@ -106,12 +106,12 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
                 required
                 value={technician}
                 onChange={(e) => setTechnician(e.target.value)}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Direct Repair Cost (RM)
               </label>
               <input
@@ -120,7 +120,7 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
                 step="10"
                 value={costRM}
                 onChange={(e) => setCostRM(parseFloat(e.target.value) || 0)}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
               />
             </div>
           </div>

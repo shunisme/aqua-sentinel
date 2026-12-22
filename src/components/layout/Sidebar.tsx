@@ -12,7 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   User,
-  ShieldCheck,
+  Radio,
 } from 'lucide-react';
 import { AquaSentinelLogo } from '../common/AquaSentinelLogo';
 
@@ -63,19 +63,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
     navItems.push(
       {
         id: 'resident_portal',
-        label: 'Resident Portal',
+        label: 'My building',
         icon: User,
         badge: residentTicketsCount > 0 ? residentTicketsCount : undefined,
       },
       {
         id: 'monitoring',
-        label: 'Water Monitoring',
+        label: 'Water monitoring',
         icon: LineChart,
         badge: activeAlertsCount > 0 ? activeAlertsCount : undefined,
       },
       {
         id: 'maintenance',
-        label: 'Maintenance & Repairs',
+        label: 'Maintenance and repairs',
         icon: Wrench,
         badge: openInspectionsCount > 0 ? openInspectionsCount : undefined,
       }
@@ -84,29 +84,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
     navItems.push(
       {
         id: 'technician_view',
-        label: 'Repair Work Orders',
+        label: 'Work orders',
         icon: Wrench,
         badge: openInspectionsCount > 0 ? openInspectionsCount : undefined,
       },
-      { id: 'maintenance', label: 'Maintenance History', icon: ClipboardList },
-      { id: 'monitoring', label: 'Water Monitoring', icon: LineChart },
+      { id: 'sensors', label: 'Sensors', icon: Radio },
+      { id: 'maintenance', label: 'Maintenance history', icon: ClipboardList },
+      { id: 'monitoring', label: 'Water monitoring', icon: LineChart },
       { id: 'buildings', label: 'Buildings', icon: Building2 }
     );
   } else {
     // Admin: Full campus overview and management
     navItems.push(
-      { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+      { id: 'sensors', label: 'Sensors', icon: Radio },
+      { id: 'overview', label: 'Water usage', icon: LayoutDashboard },
       { id: 'buildings', label: 'Buildings', icon: Building2 },
-      { id: 'monitoring', label: 'Water Monitoring', icon: LineChart },
+      { id: 'monitoring', label: 'Water monitoring', icon: LineChart },
       {
         id: 'alerts',
-        label: 'Leak Alerts',
+        label: 'Leak alerts',
         icon: AlertTriangle,
         badge: activeAlertsCount > 0 ? activeAlertsCount : undefined,
       },
       {
         id: 'queue',
-        label: 'Inspection Queue',
+        label: 'Inspection queue',
         icon: ClipboardList,
         badge: openInspectionsCount > 0 ? openInspectionsCount : undefined,
       },
@@ -117,45 +119,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-30 h-screen transition-[width] duration-200 bg-[#0F172A] text-white flex flex-col border-r border-[#1E293B] select-none ${
+      className={`fixed top-0 left-0 z-30 h-screen transition-[width] duration-200 bg-white text-[#0F172A] flex flex-col border-r border-[#E2E8F0] select-none ${
         collapsed ? 'w-16' : 'w-60'
       }`}
     >
-      {/* Brand Header */}
-      <div className="h-14 flex items-center justify-between px-3.5 border-b border-[#1E293B]">
-        <div
-          className="flex items-center gap-2.5 cursor-pointer overflow-hidden"
-          onClick={() => setCurrentPage(currentUser.role === 'resident' ? 'resident_portal' : 'overview')}
-          title="Return to Dashboard"
-        >
-          <AquaSentinelLogo size="sm" showText={false} />
-          {!collapsed && (
-            <div className="flex flex-col leading-none min-w-0">
-              <span className="font-semibold text-sm text-[#F8FAFC] tracking-tight truncate">
-                Aqua Sentinel
-              </span>
-              <span className="text-[10px] text-[#94A3B8] font-mono mt-1 truncate">
-                {currentUser.role === 'admin'
-                  ? 'Facility Admin'
-                  : currentUser.role === 'technician'
-                  ? 'Repair Worker'
-                  : 'Resident'}
-              </span>
-            </div>
-          )}
-        </div>
-
+      {/* Brand */}
+      <div className={`h-16 flex items-center ${collapsed ? 'justify-center' : 'justify-between'} px-4`}>
+        {!collapsed && (
+          <button
+            className="flex items-center gap-3 min-w-0 cursor-pointer"
+            onClick={() => setCurrentPage(currentUser.role === 'resident' ? 'resident_portal' : currentUser.role === 'technician' ? 'technician_view' : 'sensors')}
+            title="Home"
+          >
+            <AquaSentinelLogo size="sm" showText={false} />
+            <span className="text-[15px] font-medium text-[#0F172A] truncate">Aqua Sentinel</span>
+          </button>
+        )}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="p-1 rounded-md text-[#94A3B8] hover:text-white hover:bg-[#1E293B] transition-colors cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto px-3 pt-2 space-y-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentPage === item.id;
@@ -164,54 +155,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               key={item.id}
               onClick={() => setCurrentPage(item.id)}
-              className={`w-full h-9 flex items-center gap-2.5 px-2.5 rounded-lg text-xs transition-colors cursor-pointer ${
+              className={`w-full h-9 flex items-center gap-3 px-3 rounded-lg text-sm transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-[#1E293B] text-white font-medium'
-                  : 'text-[#94A3B8] hover:text-white hover:bg-[#1E293B]/50'
-              }`}
+                  ? 'bg-[#F1F5F9] text-[#0F172A] font-medium'
+                  : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              } ${collapsed ? 'justify-center px-0' : ''}`}
               title={collapsed ? item.label : undefined}
             >
-              <div className="w-4 h-4 flex-shrink-0 flex items-center justify-center">
-                <Icon
-                  className={`w-4 h-4 ${
-                    isActive ? 'text-white' : 'text-[#94A3B8]'
-                  }`}
-                />
-              </div>
-
-              {!collapsed && (
-                <span className="flex-1 text-left truncate">
-                  {item.label}
-                </span>
-              )}
-
-              {/* Dynamic Badges */}
-              {item.badge !== undefined && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full flex-shrink-0 tabular-nums bg-[#1E293B] text-[#CBD5E1] border border-[#334155]">
-                  {item.badge}
-                </span>
+              <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#0F172A]' : 'text-[#64748B]'}`} />
+              {!collapsed && <span className="flex-1 text-left truncate">{item.label}</span>}
+              {!collapsed && item.badge !== undefined && (
+                <span className="font-mono text-xs text-[#64748B] tabular-nums">{item.badge}</span>
               )}
             </button>
           );
         })}
       </nav>
 
-      {/* Footer / System Status */}
-      <div className="p-3 border-t border-[#1E293B]">
-        {!collapsed ? (
-          <div className="px-1 flex items-center justify-between text-[11px] text-[#94A3B8] font-mono">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#64748B]" />
-              <span>Telemetry</span>
-            </span>
-            <span className="flex items-center gap-1.5 text-[#16A34A] text-[10px] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-              Active
-            </span>
-          </div>
+      {/* Signed in as */}
+      <div className={`border-t border-[#E2E8F0] ${collapsed ? 'py-4 flex justify-center' : 'px-4 py-4'}`}>
+        {collapsed ? (
+          <span className="w-8 h-8 rounded-full bg-[#F1F5F9] text-[#0F172A] text-xs font-medium flex items-center justify-center">
+            {currentUser.avatarInitials}
+          </span>
         ) : (
-          <div className="flex justify-center py-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" title="Telemetry active" />
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-8 h-8 rounded-full bg-[#F1F5F9] text-[#0F172A] text-xs font-medium flex items-center justify-center flex-shrink-0">
+              {currentUser.avatarInitials}
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13px] text-[#0F172A] truncate">{currentUser.name}</p>
+              <p className="text-xs text-[#64748B] truncate">{currentUser.roleTitle}</p>
+            </div>
           </div>
         )}
       </div>

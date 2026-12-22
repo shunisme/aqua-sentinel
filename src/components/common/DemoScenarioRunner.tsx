@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
-  Sparkles,
+  PlayCircle,
   Play,
   CheckCircle2,
   AlertTriangle,
@@ -63,7 +63,7 @@ export const DemoScenarioRunner: React.FC = () => {
       setActiveStep(1);
       setSelectedBuildingId('BLD-102');
       setCurrentPage('alerts');
-      showToast('Nocturnal Continuous Flow Alert Triggered on BLD-102 (+185 L/hr)!');
+      showToast('Nocturnal Continuous Flow Alert Triggered on BLD-102 (+185 L/hr)');
     }, 400);
   };
 
@@ -88,7 +88,7 @@ export const DemoScenarioRunner: React.FC = () => {
       setIsSimulating(false);
       setActiveStep(2);
       setCurrentPage('maintenance');
-      showToast(`Work Order ${newInspection.id} dispatched to Plumber Ahmad Faiz!`);
+      showToast(`Work Order ${newInspection.id} dispatched to Plumber Ahmad Faiz`);
     }, 400);
   };
 
@@ -131,7 +131,7 @@ export const DemoScenarioRunner: React.FC = () => {
     setTimeout(() => {
       setIsSimulating(false);
       setActiveStep(3);
-      showToast('Repair Verified! Flow restored to 14 L/hr. +3,840 L/day saved!');
+      showToast('Repair verified. Flow restored to 14 L/hr. +3,840 L/day saved');
     }, 400);
   };
 
@@ -147,24 +147,24 @@ export const DemoScenarioRunner: React.FC = () => {
       {!isExpanded ? (
         <button
           onClick={() => setIsExpanded(true)}
-          className="flex items-center gap-2 px-3 py-2 bg-[#0F2744] hover:bg-[#1E3A5F] text-white rounded-md shadow-md border border-[#2563EB] text-xs font-medium transition-all cursor-pointer"
+          className="h-9 flex items-center gap-2 px-3 bg-white hover:bg-[#F8FAFC] text-[#0F172A] rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] border border-[#E2E8F0] text-[13px] transition-colors cursor-pointer"
           title="Open Pitch Demo Scenario Controller"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#60A5FA]" />
-          <span>Demo Controller</span>
+          <PlayCircle className="w-3.5 h-3.5 text-[#64748B]" />
+          <span>Demo scenario</span>
           <ChevronUp className="w-3.5 h-3.5 text-[#94A3B8] ml-0.5" />
         </button>
       ) : (
         <div className="bg-white rounded-lg shadow-xl border border-[#E2E8F0] w-80 sm:w-92 overflow-hidden">
           {/* Header */}
-          <div className="px-4 py-3 bg-[#0F2744] text-white flex items-center justify-between border-b border-[#1E3A5F]">
+          <div className="px-4 py-3 bg-white text-[#0F172A] flex items-center justify-between border-b border-[#E2E8F0]">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#60A5FA]" />
-              <span className="font-semibold text-xs text-white">Live Presentation Controller</span>
+              <PlayCircle className="w-3.5 h-3.5 text-[#94A3B8]" />
+              <span className="font-medium text-[13px] text-[#0F172A]">Demo scenario</span>
             </div>
             <button
               onClick={() => setIsExpanded(false)}
-              className="text-[#94A3B8] hover:text-white p-0.5 rounded transition-colors cursor-pointer"
+              className="text-[#64748B] hover:text-[#0F172A] p-0.5 rounded transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -178,7 +178,7 @@ export const DemoScenarioRunner: React.FC = () => {
 
             {/* Scenario 1: Step-by-Step Flow */}
             <div className="space-y-2 border border-[#E2E8F0] rounded-md p-3 bg-[#F8FAFC]">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0F2744] block">
+              <span className="text-[10px] font-medium text-[#64748B] block">
                 Scenario: Hostel Cistern Leak (BLD-102)
               </span>
 
@@ -186,7 +186,7 @@ export const DemoScenarioRunner: React.FC = () => {
               <button
                 onClick={handleTriggerHostelLeak}
                 disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-all cursor-pointer ${
+                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
                   activeStep === 0
                     ? 'bg-[#B54747] text-white shadow-xs'
                     : 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]'
@@ -203,7 +203,7 @@ export const DemoScenarioRunner: React.FC = () => {
               <button
                 onClick={handleDispatchPlumber}
                 disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-all cursor-pointer ${
+                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
                   activeStep === 1
                     ? 'bg-[#B9822B] text-white shadow-xs'
                     : 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]'
@@ -220,7 +220,7 @@ export const DemoScenarioRunner: React.FC = () => {
               <button
                 onClick={handleCompleteRepairAndVerify}
                 disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-all cursor-pointer ${
+                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
                   activeStep === 2
                     ? 'bg-[#2D6A4F] text-white shadow-xs'
                     : 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]'

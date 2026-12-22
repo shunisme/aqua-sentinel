@@ -84,11 +84,11 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({
       {/* Header Card */}
       <div className="p-4 sm:p-5 rounded-lg bg-white border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#2563EB] flex-shrink-0">
+          <div className="w-9 h-9 rounded bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1A64C8] flex-shrink-0">
             <ClipboardList className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-semibold text-base text-[#0F172A]">
+            <h2 className="font-medium text-base text-[#0F172A]">
               Repair Priority Queue (Ranked 1 to 100)
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5">
@@ -107,7 +107,7 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search queue by facility name, ID or zone..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded outline-none focus:border-[#2563EB] focus:bg-white text-[#0F172A] placeholder:text-[#94A3B8]"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded outline-none focus:border-[#1A64C8] focus:bg-white text-[#0F172A] placeholder:text-[#94A3B8]"
           />
         </div>
 
@@ -173,7 +173,7 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({
                             setSelectedBuildingId(item.building.id);
                             setCurrentPage('buildings');
                           }}
-                          className="font-medium text-[#0F172A] hover:text-[#2563EB] text-left cursor-pointer"
+                          className="font-medium text-[#0F172A] hover:text-[#1A64C8] text-left cursor-pointer"
                         >
                           {item.building.name}
                         </button>
@@ -194,7 +194,7 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({
                                 priorityScore: item.score,
                               })
                             }
-                            className={`font-mono tabular-nums text-xs font-semibold hover:underline flex items-center gap-1 ${
+                            className={`font-mono tabular-nums text-xs font-medium hover:underline flex items-center gap-1 ${
                               item.score >= 80
                                 ? 'text-[#B54747]'
                                 : item.score >= 60
@@ -214,7 +214,7 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({
                                 : item.tier === 'High'
                                 ? 'bg-[#FAF3E7] text-[#B9822B] border-[#ECD9B7]'
                                 : item.tier === 'Medium'
-                                ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
+                                ? 'bg-[#EFF6FF] text-[#1A64C8] border-[#BFDBFE]'
                                 : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]'
                             }`}
                           >
@@ -261,7 +261,7 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({
                             item.status === 'Verified'
                               ? 'bg-[#EFF6FF] text-[#2D6A4F] border-[#BFDBFE]'
                               : item.status.includes('Repair')
-                              ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
+                              ? 'bg-[#EFF6FF] text-[#1A64C8] border-[#BFDBFE]'
                               : item.status === 'Inspecting'
                               ? 'bg-[#FAF3E7] text-[#B9822B] border-[#ECD9B7]'
                               : item.status === 'Assigned' || item.status === 'Open'
@@ -287,7 +287,7 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({
                           className="px-2.5 py-1 text-[#64748B] hover:text-[#0F172A] bg-white hover:bg-[#F8FAFC] rounded border border-[#E2E8F0] text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           title="Audit Score Breakdown"
                         >
-                          <Calculator className="w-3.5 h-3.5 text-[#2563EB]" />
+                          <Calculator className="w-3.5 h-3.5 text-[#1A64C8]" />
                           <span>Score Breakdown</span>
                         </button>
                       </td>

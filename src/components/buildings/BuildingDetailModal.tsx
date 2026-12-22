@@ -73,12 +73,12 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
         {/* Header */}
         <div className="px-5 py-4 bg-[#0F2744] text-white flex items-start justify-between border-b border-[#1E3A5F]">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-md bg-[#1E3A5F] border border-[#2563EB] flex items-center justify-center text-[#60A5FA] mt-0.5">
+            <div className="w-10 h-10 rounded-md bg-[#1E3A5F] border border-[#1A64C8] flex items-center justify-center text-[#60A5FA] mt-0.5">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-[#1E3A5F] text-[#60A5FA] border border-[#2563EB]">
+                <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-[#1E3A5F] text-[#60A5FA] border border-[#1A64C8]">
                   {building.id}
                 </span>
                 <span className="text-[11px] px-2 py-0.5 rounded bg-[#1E3A5F] text-white/80">
@@ -96,7 +96,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
                   {building.anomalyStatus}
                 </span>
               </div>
-              <h2 className="text-lg font-semibold text-white mt-1">{building.name}</h2>
+              <h2 className="text-lg font-medium text-white mt-1">{building.name}</h2>
               <p className="text-xs text-[#94A3B8] flex items-center gap-2 mt-0.5">
                 <MapPin className="w-3.5 h-3.5 text-[#60A5FA]" />
                 <span>{building.zone}</span>
@@ -110,7 +110,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => onEditBuilding(building)}
-              className="px-3 py-1.5 bg-[#1E3A5F] hover:bg-[#2563EB] text-white rounded-md text-xs font-medium transition-colors cursor-pointer"
+              className="px-3 py-1.5 bg-[#1E3A5F] hover:bg-[#1A64C8] text-white rounded-md text-xs font-medium transition-colors cursor-pointer"
             >
               Edit Details
             </button>
@@ -128,8 +128,8 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
           {/* Key Metrics Banner */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] text-[#64748B] uppercase font-medium block">Daily Inflow</span>
-              <p className="text-base font-semibold font-mono text-[#0F172A] tabular-nums mt-0.5">
+              <span className="text-[10px] text-[#64748B] font-medium block">Daily Inflow</span>
+              <p className="text-base font-medium font-mono text-[#0F172A] tabular-nums mt-0.5">
                 {Math.round(building.currentDailyLitres).toLocaleString()} L/day
               </p>
               <span className="text-[10px] text-[#64748B] font-mono">
@@ -138,9 +138,9 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
             </div>
 
             <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] text-[#64748B] uppercase font-medium block">Potential Waste Delta</span>
+              <span className="text-[10px] text-[#64748B] font-medium block">Potential Waste Delta</span>
               <p
-                className={`text-base font-semibold font-mono tabular-nums mt-0.5 ${
+                className={`text-base font-medium font-mono tabular-nums mt-0.5 ${
                   potentialExcessDaily > 0 ? 'text-[#B54747]' : 'text-[#2D6A4F]'
                 }`}
               >
@@ -154,9 +154,9 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
             </div>
 
             <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] text-[#64748B] uppercase font-medium block">Priority Score</span>
+              <span className="text-[10px] text-[#64748B] font-medium block">Priority Score</span>
               <p
-                className={`text-base font-semibold font-mono tabular-nums mt-0.5 ${
+                className={`text-base font-medium font-mono tabular-nums mt-0.5 ${
                   building.priorityScore >= 80
                     ? 'text-[#B54747]'
                     : building.priorityScore >= 60
@@ -172,8 +172,8 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
             </div>
 
             <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] text-[#64748B] uppercase font-medium block">Active Alerts</span>
-              <p className="text-base font-semibold font-mono text-[#0F172A] tabular-nums mt-0.5">
+              <span className="text-[10px] text-[#64748B] font-medium block">Active Alerts</span>
+              <p className="text-base font-medium font-mono text-[#0F172A] tabular-nums mt-0.5">
                 {buildingAlerts.filter((a) => a.status !== 'Resolved').length}{' '}
                 <span className="text-xs font-normal text-[#64748B]">unresolved</span>
               </p>
@@ -187,7 +187,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
           <div className="p-4 rounded-md border border-[#E2E8F0] bg-white">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="text-xs font-semibold text-[#0F172A] uppercase tracking-wider">
+                <h3 className="text-xs font-medium text-[#0F172A]">
                   48-Hour Hourly Telemetry Profile
                 </h3>
                 <p className="text-[11px] text-[#64748B]">
@@ -195,8 +195,8 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
                 </p>
               </div>
               <div className="flex items-center gap-3 text-xs">
-                <span className="flex items-center gap-1.5 text-[#2563EB] font-medium">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#2563EB]" />
+                <span className="flex items-center gap-1.5 text-[#1A64C8] font-medium">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#1A64C8]" />
                   Actual Flow
                 </span>
                 <span className="flex items-center gap-1.5 text-[#64748B]">
@@ -216,7 +216,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
                     formatter={(val: any) => [`${Math.round(Number(val) || 0)} L/hr`, '']}
                     contentStyle={{
                       backgroundColor: '#0F2744',
-                      border: '1px solid #2563EB',
+                      border: '1px solid #1A64C8',
                       borderRadius: '6px',
                       color: '#fff',
                       fontSize: '11px',
@@ -234,7 +234,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
                   <Area
                     type="monotone"
                     dataKey="actual"
-                    stroke="#2563EB"
+                    stroke="#1A64C8"
                     strokeWidth={2}
                     fill="#EFF6FF"
                     fillOpacity={0.6}
@@ -248,7 +248,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
           {/* Active Alerts List */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A] flex items-center gap-1.5">
+              <h3 className="text-xs font-medium text-[#0F172A] flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 text-[#B9822B]" />
                 <span>Detection Alerts ({buildingAlerts.length})</span>
               </h3>
@@ -278,7 +278,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
                         >
                           {alert.severity}
                         </span>
-                        <span className="text-xs font-semibold text-[#0F172A]">
+                        <span className="text-xs font-medium text-[#0F172A]">
                           {alert.ruleName}
                         </span>
                         <span className="text-[11px] text-[#64748B] font-mono">
@@ -320,13 +320,13 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
           {/* Associated Inspection Tickets */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A] flex items-center gap-1.5">
-                <ClipboardList className="w-3.5 h-3.5 text-[#2563EB]" />
+              <h3 className="text-xs font-medium text-[#0F172A] flex items-center gap-1.5">
+                <ClipboardList className="w-3.5 h-3.5 text-[#1A64C8]" />
                 <span>Inspection & Repair History ({buildingInspections.length})</span>
               </h3>
               <button
                 onClick={() => onOpenCreateInspection(building.id)}
-                className="text-xs font-medium text-[#0F2744] hover:text-[#2563EB] flex items-center gap-1 cursor-pointer"
+                className="text-xs font-medium text-[#0F2744] hover:text-[#1A64C8] flex items-center gap-1 cursor-pointer"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>+ Create Inspection</span>
@@ -346,7 +346,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#0F172A]">
+                        <span className="font-mono text-xs font-medium text-[#0F172A]">
                           {ins.id}
                         </span>
                         <span className="text-xs text-[#64748B]">
@@ -382,7 +382,7 @@ export const BuildingDetailModal: React.FC<BuildingDetailModalProps> = ({
                       <div className="p-2 bg-[#EFF6FF] rounded border border-[#BFDBFE] text-xs text-[#1B4332]">
                         <span className="font-medium">Repair Executed: </span>
                         <span>{ins.repair.repairDescription}</span>
-                        <span className="font-mono font-semibold ml-2">
+                        <span className="font-mono font-medium ml-2">
                           (Cost: RM {ins.repair.costRM})
                         </span>
                       </div>

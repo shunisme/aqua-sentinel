@@ -221,7 +221,7 @@ export const LoginPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <AquaSentinelLogo size="md" showText={false} />
             <div>
-              <h1 className="text-lg font-semibold text-[#0F172A] tracking-tight">
+              <h1 className="text-lg font-medium text-[#0F172A] tracking-tight">
                 Aqua Sentinel
               </h1>
             </div>
@@ -253,8 +253,8 @@ export const LoginPage: React.FC = () => {
           <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 space-y-3 shadow-2xs">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
               <div className="flex items-center gap-2">
-                <Database className="w-4 h-4 text-[#2563EB]" />
-                <h3 className="text-xs font-semibold text-[#0F172A]">
+                <Database className="w-4 h-4 text-[#1A64C8]" />
+                <h3 className="text-xs font-medium text-[#0F172A]">
                   Supabase Project Configuration
                 </h3>
               </div>
@@ -281,7 +281,7 @@ export const LoginPage: React.FC = () => {
                   placeholder="https://xyzcompany.supabase.co"
                   value={customUrl}
                   onChange={(e) => setCustomUrl(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#2563EB] text-[#0F172A]"
+                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#1A64C8] text-[#0F172A]"
                 />
               </div>
 
@@ -294,7 +294,7 @@ export const LoginPage: React.FC = () => {
                   placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                   value={customKey}
                   onChange={(e) => setCustomKey(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#2563EB] text-[#0F172A]"
+                  className="w-full px-3 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#1A64C8] text-[#0F172A]"
                 />
               </div>
 
@@ -321,20 +321,20 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-base font-semibold text-[#0F172A]">
+              <h3 className="text-base font-medium text-[#0F172A]">
                 Authentication Successful
               </h3>
               <p className="text-xs text-[#64748B]">
-                Welcome, <span className="font-semibold text-[#0F172A]">{successProfile?.name}</span>
+                Welcome, <span className="font-medium text-[#0F172A]">{successProfile?.name}</span>
               </p>
-              <span className="inline-block mt-1 text-[11px] px-2.5 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] font-medium">
+              <span className="inline-block mt-1 text-[11px] px-2.5 py-0.5 rounded bg-[#EFF6FF] text-[#1A64C8] border border-[#BFDBFE] font-medium">
                 {successProfile?.roleTitle}
               </span>
             </div>
 
             <div className="space-y-1.5 pt-2">
               <div className="w-full bg-[#F1F5F9] h-1.5 rounded-full overflow-hidden">
-                <div className="h-full bg-[#059669] animate-pulse rounded-full" style={{ width: '85%' }} />
+                <div className="h-full bg-[#059669] rounded-full" style={{ width: '85%' }} />
               </div>
               <p className="text-[10px] text-[#64748B] font-mono">
                 Launching telemetry workspace...
@@ -347,7 +347,7 @@ export const LoginPage: React.FC = () => {
         {step === 1 && !isSuccessAnimating && (
           <div className="bg-white rounded-lg border border-[#E2E8F0] p-6 space-y-4 shadow-2xs">
             <div>
-              <h2 className="text-sm font-semibold text-[#0F172A]">
+              <h2 className="text-sm font-medium text-[#0F172A]">
                 Select user role
               </h2>
             </div>
@@ -364,7 +364,7 @@ export const LoginPage: React.FC = () => {
                     onClick={() => handleRoleSelect(item.role)}
                     className={`p-3.5 rounded-lg border transition-colors cursor-pointer flex items-center justify-between ${
                       isSelected
-                        ? 'border-[#2563EB] bg-[#EFF6FF] shadow-2xs'
+                        ? 'border-[#1A64C8] bg-[#EFF6FF] shadow-2xs'
                         : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]'
                     }`}
                   >
@@ -378,7 +378,7 @@ export const LoginPage: React.FC = () => {
                       >
                         <Icon className="w-4 h-4" />
                       </div>
-                      <span className={`text-xs font-semibold ${isSelected ? 'text-[#2563EB]' : 'text-[#0F172A]'}`}>
+                      <span className={`text-xs font-medium ${isSelected ? 'text-[#1A64C8]' : 'text-[#0F172A]'}`}>
                         {item.title}
                       </span>
                     </div>
@@ -386,7 +386,7 @@ export const LoginPage: React.FC = () => {
                     <div
                       className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 transition-colors ${
                         isSelected
-                          ? 'border-[#2563EB] bg-[#2563EB]'
+                          ? 'border-[#1A64C8] bg-[#1A64C8]'
                           : 'border-[#CBD5E1] bg-white'
                       }`}
                     >
@@ -402,7 +402,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleContinueToLogin}
-                className="flex-1 py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                className="flex-1 py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded text-xs font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <span>Continue as {currentRoleInfo.title}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -434,8 +434,8 @@ export const LoginPage: React.FC = () => {
               </button>
 
               <div className="flex items-center gap-2 px-2.5 py-1 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
-                <currentRoleInfo.icon className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span className="text-xs font-semibold text-[#0F172A]">
+                <currentRoleInfo.icon className="w-3.5 h-3.5 text-[#1A64C8]" />
+                <span className="text-xs font-medium text-[#0F172A]">
                   {currentRoleInfo.title}
                 </span>
               </div>
@@ -449,7 +449,7 @@ export const LoginPage: React.FC = () => {
                   setAuthMode('signin');
                   setErrorMessage(null);
                 }}
-                className={`flex-1 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                className={`flex-1 py-1.5 text-xs font-medium rounded transition-colors cursor-pointer ${
                   authMode === 'signin'
                     ? 'bg-white text-[#0F172A] shadow-xs'
                     : 'text-[#64748B] hover:text-[#0F172A]'
@@ -463,7 +463,7 @@ export const LoginPage: React.FC = () => {
                   setAuthMode('signup');
                   setErrorMessage(null);
                 }}
-                className={`flex-1 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                className={`flex-1 py-1.5 text-xs font-medium rounded transition-colors cursor-pointer ${
                   authMode === 'signup'
                     ? 'bg-white text-[#0F172A] shadow-xs'
                     : 'text-[#64748B] hover:text-[#0F172A]'
@@ -501,7 +501,7 @@ export const LoginPage: React.FC = () => {
                     placeholder="e.g. Dr. Faizul Rahman"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#2563EB] text-[#0F172A]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#1A64C8] text-[#0F172A]"
                   />
                 </div>
               )}
@@ -518,7 +518,7 @@ export const LoginPage: React.FC = () => {
                     placeholder={currentRoleInfo.defaultEmail}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#2563EB] text-[#0F172A]"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#1A64C8] text-[#0F172A]"
                   />
                 </div>
               </div>
@@ -535,7 +535,7 @@ export const LoginPage: React.FC = () => {
                     placeholder="Enter account password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-9 pr-9 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#2563EB] text-[#0F172A]"
+                    className="w-full pl-9 pr-9 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#1A64C8] text-[#0F172A]"
                   />
                   <button
                     type="button"
@@ -558,7 +558,7 @@ export const LoginPage: React.FC = () => {
                     placeholder="Repeat password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#2563EB] text-[#0F172A]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#1A64C8] text-[#0F172A]"
                   />
                 </div>
               )}
@@ -571,7 +571,7 @@ export const LoginPage: React.FC = () => {
                   <select
                     value={assignedBuildingId}
                     onChange={(e) => setAssignedBuildingId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#2563EB] text-[#0F172A] cursor-pointer"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded focus:outline-none focus:border-[#1A64C8] text-[#0F172A] cursor-pointer"
                   >
                     {buildings.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -587,7 +587,7 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs disabled:opacity-70"
+                  className="w-full py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded text-xs font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs disabled:opacity-70"
                 >
                   {isLoading ? (
                     <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -609,7 +609,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleQuickDemoSignIn}
-                className="text-xs text-[#2563EB] hover:underline font-medium cursor-pointer flex items-center gap-1.5"
+                className="text-xs text-[#1A64C8] hover:underline font-medium cursor-pointer flex items-center gap-1.5"
               >
                 <span>Instant Demo Access →</span>
               </button>

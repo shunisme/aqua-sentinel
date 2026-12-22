@@ -121,7 +121,7 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
         <div className="px-5 py-3.5 bg-[#0F2744] text-white flex items-center justify-between border-b border-[#1E3A5F]">
           <div className="flex items-center gap-2">
             <Building2 className="w-4 h-4 text-[#60A5FA]" />
-            <h3 className="font-semibold text-sm text-white">
+            <h3 className="font-medium text-sm text-white">
               {buildingToEdit ? 'Edit Facility Details' : 'Register New Campus Facility'}
             </h3>
           </div>
@@ -137,7 +137,7 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Facility ID *
               </label>
               <input
@@ -145,27 +145,27 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
                 disabled={!!buildingToEdit}
                 value={formData.id}
                 onChange={(e) => setFormData({ ...formData, id: e.target.value })}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono text-[#0F172A] disabled:bg-[#F8FAFC] disabled:text-[#64748B]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono text-[#0F172A] disabled:bg-[#F8FAFC] disabled:text-[#64748B]"
               />
               {errors.id && <p className="text-[10px] text-[#B54747] mt-0.5">{errors.id}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Meter Identifier *
               </label>
               <input
                 type="text"
                 value={formData.meterId}
                 onChange={(e) => setFormData({ ...formData, meterId: e.target.value })}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono text-[#0F172A]"
               />
               {errors.meterId && <p className="text-[10px] text-[#B54747] mt-0.5">{errors.meterId}</p>}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1">
               Facility Name *
             </label>
             <input
@@ -174,20 +174,20 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="e.g. Faculty of Engineering Block E"
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
             />
             {errors.name && <p className="text-[10px] text-[#B54747] mt-0.5">{errors.name}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Asset Classification *
               </label>
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value as BuildingCategory })}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] bg-white text-[#0F172A] cursor-pointer"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] bg-white text-[#0F172A] cursor-pointer"
               >
                 {categories.map((c) => (
                   <option key={c} value={c}>
@@ -198,13 +198,13 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Campus Zone *
               </label>
               <select
                 value={formData.zone}
                 onChange={(e) => setFormData({ ...formData, zone: e.target.value as CampusZone })}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] bg-white text-[#0F172A] cursor-pointer"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] bg-white text-[#0F172A] cursor-pointer"
               >
                 {zones.map((z) => (
                   <option key={z} value={z}>
@@ -217,7 +217,7 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Floors / Levels
               </label>
               <input
@@ -226,12 +226,12 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
                 max="30"
                 value={formData.floors}
                 onChange={(e) => setFormData({ ...formData, floors: parseInt(e.target.value) || 1 })}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-medium text-[#0F172A] mb-1">
                 Daily Baseline Flow (Litres) *
               </label>
               <input
@@ -246,7 +246,7 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
                     expectedDailyLitres: parseFloat(e.target.value) || 0,
                   })
                 }
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] font-mono tabular-nums text-[#0F172A]"
+                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
               />
               {errors.baselineDailyLitres && (
                 <p className="text-[10px] text-[#B54747] mt-0.5">{errors.baselineDailyLitres}</p>
@@ -255,7 +255,7 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-medium text-[#0F172A] mb-1">
               Description / Notes
             </label>
             <textarea
@@ -263,7 +263,7 @@ export const RegisterBuildingModal: React.FC<RegisterBuildingModalProps> = ({
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="e.g. Primary academic complex housing chemical engineering labs and student washrooms."
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2563EB] text-[#0F172A]"
+              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
             />
           </div>
 

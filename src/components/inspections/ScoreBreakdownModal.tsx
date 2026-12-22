@@ -36,7 +36,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
               <Calculator className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-semibold text-sm text-white">Priority Score Audit</h3>
+              <h3 className="font-medium text-sm text-white">Priority Score Audit</h3>
               <p className="text-xs text-[#94A3B8] font-mono">
                 {buildingName} ({buildingId})
               </p>
@@ -55,12 +55,12 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
           {/* Big Score Card */}
           <div className="p-4 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
             <div>
-              <span className="text-xs font-medium text-[#64748B] uppercase tracking-wide">
+              <span className="text-xs font-medium text-[#64748B]">
                 Computed Urgency Score
               </span>
               <div className="flex items-baseline gap-2 mt-1">
                 <span
-                  className={`text-3xl font-mono tabular-nums font-semibold ${
+                  className={`text-3xl font-mono tabular-nums font-medium ${
                     priorityScore >= 80
                       ? 'text-[#B54747]'
                       : priorityScore >= 60
@@ -97,8 +97,8 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
 
           {/* Contributing Factors Grid */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5 uppercase tracking-wide">
-              <Scale className="w-3.5 h-3.5 text-[#2563EB]" />
+            <h4 className="text-xs font-medium text-[#0F172A] flex items-center gap-1.5">
+              <Scale className="w-3.5 h-3.5 text-[#1A64C8]" />
               <span>Factor Contributions</span>
             </h4>
 
@@ -109,7 +109,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   <span className="font-medium text-[#0F172A]">
                     Excess Consumption Volume (Weight: {Math.round(breakdown.excessWeight * 100)}%)
                   </span>
-                  <span className="font-mono tabular-nums font-semibold text-[#0F172A]">
+                  <span className="font-mono tabular-nums font-medium text-[#0F172A]">
                     +{excessContribution} pts
                   </span>
                 </div>
@@ -130,13 +130,13 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   <span className="font-medium text-[#0F172A]">
                     Anomaly Persistence & Duration (Weight: {Math.round(breakdown.persistenceWeight * 100)}%)
                   </span>
-                  <span className="font-mono tabular-nums font-semibold text-[#0F172A]">
+                  <span className="font-mono tabular-nums font-medium text-[#0F172A]">
                     +{persistenceContribution} pts
                   </span>
                 </div>
                 <div className="w-full bg-[#F8FAFC] rounded h-1.5 overflow-hidden border border-[#E2E8F0]">
                   <div
-                    className="bg-[#2563EB] h-full"
+                    className="bg-[#1A64C8] h-full"
                     style={{ width: `${breakdown.persistenceScore}%` }}
                   />
                 </div>
@@ -151,7 +151,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   <span className="font-medium text-[#0F172A]">
                     Alert Severity Level (Weight: {Math.round(breakdown.severityWeight * 100)}%)
                   </span>
-                  <span className="font-mono tabular-nums font-semibold text-[#0F172A]">
+                  <span className="font-mono tabular-nums font-medium text-[#0F172A]">
                     +{severityContribution} pts
                   </span>
                 </div>
@@ -172,7 +172,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   <span className="font-medium text-[#0F172A]">
                     Evidence Strength (Weight: {Math.round(breakdown.evidenceWeight * 100)}%)
                   </span>
-                  <span className="font-mono tabular-nums font-semibold text-[#0F172A]">
+                  <span className="font-mono tabular-nums font-medium text-[#0F172A]">
                     +{evidenceContribution} pts
                   </span>
                 </div>
@@ -191,7 +191,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
 
           {/* Explanation Text */}
           <div className="p-3 rounded bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2 text-xs text-[#64748B]">
-            <Info className="w-3.5 h-3.5 text-[#2563EB] flex-shrink-0 mt-0.5" />
+            <Info className="w-3.5 h-3.5 text-[#1A64C8] flex-shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               {breakdown.explanation}
             </p>

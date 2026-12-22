@@ -230,7 +230,7 @@ export const WaterMonitoringPage: React.FC = () => {
       {/* Page Header */}
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#0F172A] tracking-tight">
+          <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
             Water Telemetry & Monitoring
           </h1>
           <p className="text-xs text-[#64748B] mt-0.5">
@@ -240,9 +240,9 @@ export const WaterMonitoringPage: React.FC = () => {
 
         <button
           onClick={handleExportCSV}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] rounded text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] rounded text-xs font-medium transition-colors cursor-pointer shadow-2xs"
         >
-          <Download className="w-3.5 h-3.5 text-[#2563EB]" />
+          <Download className="w-3.5 h-3.5 text-[#1A64C8]" />
           <span>Export CSV</span>
         </button>
       </div>
@@ -285,7 +285,7 @@ export const WaterMonitoringPage: React.FC = () => {
             <button
               onClick={() => setTimeRange('24h')}
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                timeRange === '24h' ? 'bg-white text-[#0F172A] font-semibold border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
+                timeRange === '24h' ? 'bg-white text-[#0F172A] font-medium border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               24h
@@ -293,7 +293,7 @@ export const WaterMonitoringPage: React.FC = () => {
             <button
               onClick={() => setTimeRange('7d')}
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                timeRange === '7d' ? 'bg-white text-[#0F172A] font-semibold border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
+                timeRange === '7d' ? 'bg-white text-[#0F172A] font-medium border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               7d
@@ -301,7 +301,7 @@ export const WaterMonitoringPage: React.FC = () => {
             <button
               onClick={() => setTimeRange('30d')}
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                timeRange === '30d' ? 'bg-white text-[#0F172A] font-semibold border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
+                timeRange === '30d' ? 'bg-white text-[#0F172A] font-medium border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               30d
@@ -313,7 +313,7 @@ export const WaterMonitoringPage: React.FC = () => {
             <button
               onClick={() => setGranularity('hourly')}
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                granularity === 'hourly' ? 'bg-white text-[#0F172A] font-semibold border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
+                granularity === 'hourly' ? 'bg-white text-[#0F172A] font-medium border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               Hourly
@@ -321,7 +321,7 @@ export const WaterMonitoringPage: React.FC = () => {
             <button
               onClick={() => setGranularity('daily')}
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                granularity === 'daily' ? 'bg-white text-[#0F172A] font-semibold border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
+                granularity === 'daily' ? 'bg-white text-[#0F172A] font-medium border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               Daily
@@ -335,7 +335,7 @@ export const WaterMonitoringPage: React.FC = () => {
             <button
               onClick={() => setUnit('litres')}
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                unit === 'litres' ? 'bg-white text-[#0F172A] font-semibold border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
+                unit === 'litres' ? 'bg-white text-[#0F172A] font-medium border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               Litres (L)
@@ -343,7 +343,7 @@ export const WaterMonitoringPage: React.FC = () => {
             <button
               onClick={() => setUnit('m3')}
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                unit === 'm3' ? 'bg-white text-[#0F172A] font-semibold border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
+                unit === 'm3' ? 'bg-white text-[#0F172A] font-medium border border-[#E2E8F0]' : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               m³
@@ -365,7 +365,7 @@ export const WaterMonitoringPage: React.FC = () => {
         <div className="bg-white p-4 rounded-md border border-[#E2E8F0]">
           <span className="text-xs text-[#64748B] font-medium block">Total Water Consumed</span>
           <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-2xl font-mono tabular-nums font-semibold text-[#0F172A]">
+            <span className="text-2xl font-mono tabular-nums font-medium text-[#0F172A]">
               {Math.round(totalConsumed).toLocaleString()}
             </span>
             <span className="text-xs text-[#64748B] font-mono">{unitLabel}</span>
@@ -375,7 +375,7 @@ export const WaterMonitoringPage: React.FC = () => {
         <div className="bg-white p-4 rounded-md border border-[#E2E8F0]">
           <span className="text-xs text-[#64748B] font-medium block">Expected Baseline Demand</span>
           <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-2xl font-mono tabular-nums font-semibold text-[#64748B]">
+            <span className="text-2xl font-mono tabular-nums font-medium text-[#64748B]">
               {Math.round(totalExpected).toLocaleString()}
             </span>
             <span className="text-xs text-[#64748B] font-mono">{unitLabel}</span>
@@ -386,7 +386,7 @@ export const WaterMonitoringPage: React.FC = () => {
           <span className="text-xs text-[#64748B] font-medium block">Potential Excess Flow</span>
           <div className="mt-2 flex items-baseline gap-1">
             <span
-              className={`text-2xl font-mono tabular-nums font-semibold ${
+              className={`text-2xl font-mono tabular-nums font-medium ${
                 totalExcess > 0 ? 'text-[#D97706]' : 'text-[#059669]'
               }`}
             >
@@ -402,7 +402,7 @@ export const WaterMonitoringPage: React.FC = () => {
         <div className="bg-white p-4 rounded-md border border-[#E2E8F0]">
           <span className="text-xs text-[#64748B] font-medium block">Flagged Anomaly Points</span>
           <div className="mt-2 flex items-baseline gap-1">
-            <span className="text-2xl font-mono tabular-nums font-semibold text-[#DC2626]">
+            <span className="text-2xl font-mono tabular-nums font-medium text-[#DC2626]">
               {anomalousPointsCount}
             </span>
             <span className="text-xs text-[#64748B]">hours</span>
@@ -422,7 +422,7 @@ export const WaterMonitoringPage: React.FC = () => {
       <div className="bg-white p-5 rounded-md border border-[#E2E8F0]">
         <div className="flex flex-wrap items-center justify-between mb-4 gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#0F172A]">
+            <h2 className="text-sm font-medium text-[#0F172A]">
               Continuous Flow & Baseline Telemetry
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5">
@@ -431,7 +431,7 @@ export const WaterMonitoringPage: React.FC = () => {
           </div>
           <div className="flex items-center gap-3 text-xs">
             <span className="flex items-center gap-1.5 text-[#0F172A] font-medium">
-              <span className="w-2.5 h-1 rounded-full bg-[#2563EB]" />
+              <span className="w-2.5 h-1 rounded-full bg-[#1A64C8]" />
               Actual Metered Flow
             </span>
             <span className="flex items-center gap-1.5 text-[#64748B]">
@@ -478,7 +478,7 @@ export const WaterMonitoringPage: React.FC = () => {
               <Area
                 type="monotone"
                 dataKey="actual"
-                stroke="#2563EB"
+                stroke="#1A64C8"
                 strokeWidth={2}
                 fill="#EFF6FF"
                 fillOpacity={0.4}
@@ -504,7 +504,7 @@ export const WaterMonitoringPage: React.FC = () => {
       <div className="bg-white rounded-md border border-[#E2E8F0] overflow-hidden">
         <div className="p-3.5 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC]">
           <div>
-            <h3 className="text-sm font-semibold text-[#0F172A]">Log Entries</h3>
+            <h3 className="text-sm font-medium text-[#0F172A]">Log Entries</h3>
             <p className="text-xs text-[#64748B] mt-0.5">
               Individual meter readings from telemetry cache ({tableRows.length} total)
             </p>

@@ -10,7 +10,7 @@ import {
   AlertTriangle,
   Wrench,
   Clock,
-  Sparkles,
+  CheckCircle,
   Info,
   Building2,
   Printer,
@@ -193,11 +193,11 @@ export const ImpactReportsPage: React.FC = () => {
       {isResident && (
         <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-md bg-[#2D6A4F] text-white flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-md bg-[#2D6A4F] text-white flex items-center justify-center font-medium">
               <TrendingDown className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#1B4332]">
+              <p className="text-xs font-medium text-[#1B4332]">
                 Residence Water Conservation Audit: {residentBuilding?.name || 'Hostel Block C'}
               </p>
               <p className="text-[11px] text-[#2D6A4F]">
@@ -215,7 +215,7 @@ export const ImpactReportsPage: React.FC = () => {
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-medium text-[#0F172A] tracking-tight">
               Water Conservation & Verified Impact Audit
             </h1>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2D6A4F] border border-[#BFDBFE] font-medium">
@@ -242,25 +242,25 @@ export const ImpactReportsPage: React.FC = () => {
           <div className="flex items-center bg-[#F8FAFC] p-0.5 rounded-md border border-[#E2E8F0] text-xs">
             <button
               onClick={exportAlertsCSV}
-              className="px-2.5 py-1 text-[#64748B] hover:text-[#0F172A] rounded hover:bg-white transition-all cursor-pointer"
+              className="px-2.5 py-1 text-[#64748B] hover:text-[#0F172A] rounded hover:bg-white transition-colors cursor-pointer"
             >
               Alerts
             </button>
             <button
               onClick={exportInspectionsCSV}
-              className="px-2.5 py-1 text-[#64748B] hover:text-[#0F172A] rounded hover:bg-white transition-all cursor-pointer"
+              className="px-2.5 py-1 text-[#64748B] hover:text-[#0F172A] rounded hover:bg-white transition-colors cursor-pointer"
             >
               Work Orders
             </button>
             <button
               onClick={exportRepairOutcomesCSV}
-              className="px-2.5 py-1 text-[#2D6A4F] font-semibold hover:bg-white rounded transition-all cursor-pointer"
+              className="px-2.5 py-1 text-[#2D6A4F] font-medium hover:bg-white rounded transition-colors cursor-pointer"
             >
               Repair Outcomes
             </button>
             <button
               onClick={exportConsumptionSummaryCSV}
-              className="px-2.5 py-1 text-[#64748B] hover:text-[#0F172A] rounded hover:bg-white transition-all cursor-pointer"
+              className="px-2.5 py-1 text-[#64748B] hover:text-[#0F172A] rounded hover:bg-white transition-colors cursor-pointer"
             >
               Consumption
             </button>
@@ -273,7 +273,7 @@ export const ImpactReportsPage: React.FC = () => {
         {/* Metric 1: Verified Water Saved per Day */}
         <div className="bg-white p-4 rounded-lg border border-[#E2E8F0]">
           <div className="flex items-center justify-between text-[#64748B] mb-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#2D6A4F]">
+            <span className="text-[10px] font-medium text-[#2D6A4F]">
               Verified Daily Savings
             </span>
             <div className="w-7 h-7 rounded-md bg-[#EFF6FF] text-[#2D6A4F] flex items-center justify-center">
@@ -281,7 +281,7 @@ export const ImpactReportsPage: React.FC = () => {
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold font-mono text-[#2D6A4F] tabular-nums tracking-tight">
+            <span className="text-2xl font-medium font-mono text-[#2D6A4F] tabular-nums tracking-tight">
               {Math.round(dailySavedLitres).toLocaleString()}
             </span>
             <span className="text-xs text-[#64748B]">L / day</span>
@@ -294,7 +294,7 @@ export const ImpactReportsPage: React.FC = () => {
         {/* Metric 2: Cumulative Water Saved */}
         <div className="bg-white p-4 rounded-lg border border-[#E2E8F0]">
           <div className="flex items-center justify-between text-[#64748B] mb-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0F172A]">
+            <span className="text-[10px] font-medium text-[#0F172A]">
               Cumulative Saved
             </span>
             <div className="w-7 h-7 rounded-md bg-[#F8FAFC] text-[#0F2744] flex items-center justify-center">
@@ -302,7 +302,7 @@ export const ImpactReportsPage: React.FC = () => {
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold font-mono text-[#0F172A] tabular-nums tracking-tight">
+            <span className="text-2xl font-medium font-mono text-[#0F172A] tabular-nums tracking-tight">
               {Math.round(cumulativeSavedLitres).toLocaleString()}
             </span>
             <span className="text-xs text-[#64748B]">Litres</span>
@@ -315,7 +315,7 @@ export const ImpactReportsPage: React.FC = () => {
         {/* Metric 3: Estimated Financial Savings */}
         <div className="bg-white p-4 rounded-lg border border-[#E2E8F0]">
           <div className="flex items-center justify-between text-[#64748B] mb-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0F172A]">
+            <span className="text-[10px] font-medium text-[#0F172A]">
               Financial Savings
             </span>
             <div className="w-7 h-7 rounded-md bg-[#F8FAFC] text-[#0F172A] flex items-center justify-center">
@@ -324,7 +324,7 @@ export const ImpactReportsPage: React.FC = () => {
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xs font-medium text-[#64748B]">RM</span>
-            <span className="text-2xl font-bold font-mono text-[#0F172A] tabular-nums tracking-tight">
+            <span className="text-2xl font-medium font-mono text-[#0F172A] tabular-nums tracking-tight">
               {cumulativeFinancialSavingsRM.toLocaleString()}
             </span>
           </div>
@@ -336,15 +336,15 @@ export const ImpactReportsPage: React.FC = () => {
         {/* Metric 4: Average Flow Reduction */}
         <div className="bg-white p-4 rounded-lg border border-[#E2E8F0]">
           <div className="flex items-center justify-between text-[#64748B] mb-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0F172A]">
+            <span className="text-[10px] font-medium text-[#0F172A]">
               Flow Rate Reduction
             </span>
             <div className="w-7 h-7 rounded-md bg-[#EFF6FF] text-[#2D6A4F] flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5" />
+              <CheckCircle className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold font-mono text-[#2D6A4F] tabular-nums tracking-tight">
+            <span className="text-2xl font-medium font-mono text-[#2D6A4F] tabular-nums tracking-tight">
               -{avgReductionPercent}%
             </span>
             <span className="text-xs text-[#2D6A4F]">Restored</span>
@@ -359,7 +359,7 @@ export const ImpactReportsPage: React.FC = () => {
       <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">
+            <h3 className="text-xs font-medium text-[#0F172A]">
               Pre-Repair vs. Post-Repair Hourly Flow Rates (Empirical Verification)
             </h3>
             <p className="text-[11px] text-[#64748B]">
@@ -372,8 +372,8 @@ export const ImpactReportsPage: React.FC = () => {
               <span className="w-2.5 h-2.5 rounded-sm bg-[#B54747]" />
               Pre-Repair Flow (L/hr)
             </span>
-            <span className="flex items-center gap-1.5 text-[#2563EB]">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#2563EB]" />
+            <span className="flex items-center gap-1.5 text-[#1A64C8]">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#1A64C8]" />
               Post-Repair Flow (L/hr)
             </span>
           </div>
@@ -394,14 +394,14 @@ export const ImpactReportsPage: React.FC = () => {
                   formatter={(val: any) => [`${Math.round(Number(val) || 0)} L/hr`, '']}
                   contentStyle={{
                     backgroundColor: '#0F2744',
-                    border: '1px solid #2563EB',
+                    border: '1px solid #1A64C8',
                     borderRadius: '6px',
                     color: '#fff',
                     fontSize: '11px',
                   }}
                 />
                 <Bar dataKey="preRepair" fill="#B54747" name="Pre-Repair Flow" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="postRepair" fill="#2563EB" name="Post-Repair Flow" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="postRepair" fill="#1A64C8" name="Post-Repair Flow" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -412,10 +412,10 @@ export const ImpactReportsPage: React.FC = () => {
       <div className="p-5 rounded-lg bg-white border border-[#E2E8F0] space-y-4">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
           <div className="flex items-center gap-2.5">
-            <span className="px-2 py-0.5 rounded bg-[#F8FAFC] text-[#0F2744] text-[10px] font-mono font-semibold border border-[#E2E8F0]">
+            <span className="px-2 py-0.5 rounded bg-[#F8FAFC] text-[#0F2744] text-[10px] font-mono font-medium border border-[#E2E8F0]">
               CASE AUDIT • SCENARIO E
             </span>
-            <h3 className="font-semibold text-sm text-[#0F172A]">
+            <h3 className="font-medium text-sm text-[#0F172A]">
               Faculty of Engineering Block E: Cistern Flapper Valve Overhaul
             </h3>
           </div>
@@ -426,10 +426,10 @@ export const ImpactReportsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-            <span className="text-[#64748B] font-medium uppercase text-[10px] block">
+            <span className="text-[#64748B] font-medium text-[10px] block">
               Pre-Repair Telemetry Anomaly
             </span>
-            <p className="text-sm font-semibold font-mono text-[#B54747] tabular-nums mt-0.5">
+            <p className="text-sm font-medium font-mono text-[#B54747] tabular-nums mt-0.5">
               445 L/hr Continuous Flow
             </p>
             <p className="text-[#64748B] text-[11px] mt-1">
@@ -438,10 +438,10 @@ export const ImpactReportsPage: React.FC = () => {
           </div>
 
           <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-            <span className="text-[#64748B] font-medium uppercase text-[10px] block">
+            <span className="text-[#64748B] font-medium text-[10px] block">
               Plumbing Intervention
             </span>
-            <p className="text-sm font-semibold text-[#0F172A] mt-0.5">
+            <p className="text-sm font-medium text-[#0F172A] mt-0.5">
               Replaced 8 Flappers & Floats
             </p>
             <p className="text-[#64748B] text-[11px] mt-1">
@@ -450,10 +450,10 @@ export const ImpactReportsPage: React.FC = () => {
           </div>
 
           <div className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-            <span className="text-[#64748B] font-medium uppercase text-[10px] block">
+            <span className="text-[#64748B] font-medium text-[10px] block">
               Verified Telemetry Outcome
             </span>
-            <p className="text-sm font-semibold font-mono text-[#2D6A4F] tabular-nums mt-0.5">
+            <p className="text-sm font-medium font-mono text-[#2D6A4F] tabular-nums mt-0.5">
               -70% Flow (310 L/hr Saved)
             </p>
             <p className="text-[#64748B] text-[11px] mt-1">
@@ -465,8 +465,8 @@ export const ImpactReportsPage: React.FC = () => {
 
       {/* Honest Scientific Methodology Card */}
       <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs space-y-1.5">
-        <h4 className="font-semibold flex items-center gap-1.5 text-[#0F172A]">
-          <Info className="w-3.5 h-3.5 text-[#2563EB]" />
+        <h4 className="font-medium flex items-center gap-1.5 text-[#0F172A]">
+          <Info className="w-3.5 h-3.5 text-[#1A64C8]" />
           <span>Verification Methodology & Governance Disclosure</span>
         </h4>
         <p className="text-[#64748B] leading-relaxed">

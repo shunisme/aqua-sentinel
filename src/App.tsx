@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { LoginPage } from './components/auth/LoginPage';
+import { SensorsPage } from './components/sensors/SensorsPage';
 import { OverviewPage } from './components/overview/OverviewPage';
 import { BuildingsPage } from './components/buildings/BuildingsPage';
 import { WaterMonitoringPage } from './components/monitoring/WaterMonitoringPage';
@@ -20,7 +21,7 @@ import { Lock } from 'lucide-react';
 
 const MainLayout: React.FC = () => {
   const { currentPage, isAuthenticated, currentUser, themeMode } = useApp();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
   const [isCreateInspectionOpen, setIsCreateInspectionOpen] = useState(false);
   const [targetBuildingId, setTargetBuildingId] = useState<string | null>(null);
   const [targetAlertId, setTargetAlertId] = useState<string | null>(null);
@@ -46,13 +47,16 @@ const MainLayout: React.FC = () => {
 
       {/* Main Content Area */}
       <div
-        className={`flex-1 flex flex-col min-h-screen transition-[margin] duration-200 ${
+        className={`flex-1 min-w-0 flex flex-col min-h-screen transition-[margin] duration-200 ${
           sidebarCollapsed ? 'ml-16' : 'ml-60'
         }`}
       >
         <Header onOpenCreateInspection={() => handleOpenCreateInspection()} />
 
-        <main className="flex-1 p-6 w-full max-w-[1536px] animate-fade-in">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 w-full max-w-[1600px] animate-fade-in">
+          {currentPage === 'sensors' && (
+            <SensorsPage onOpenCreateInspection={(bId, aId) => handleOpenCreateInspection(bId, aId)} />
+          )}
           {currentPage === 'overview' && (
             currentUser.role === 'resident' ? (
               <ResidentPortalPage />
@@ -98,10 +102,8 @@ const MainLayout: React.FC = () => {
                 <div className="w-12 h-12 rounded-full bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center mx-auto text-[#DC2626]">
                   <Lock className="w-6 h-6" />
                 </div>
-                <h2 className="text-base font-semibold text-[#0F172A]">Access Restricted</h2>
-                <p className="text-xs text-[#64748B]">
-                  Platform settings and system configuration are restricted to Facility Administrators only.
-                </p>
+                <h2 className="text-base font-medium text-[#0F172A]">Only facility admins can change settings</h2>
+
               </div>
             )
           )}
@@ -113,21 +115,9 @@ const MainLayout: React.FC = () => {
           )}
         </main>
 
-        {/* Enterprise Global Footer */}
-        <footer className="px-6 py-4 bg-white border-t border-[#E2E8F0] text-xs text-[#64748B] flex flex-wrap items-center justify-between gap-4 mt-auto">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-[#0F172A]">Aqua Sentinel</span>
-            <span className="text-[#94A3B8]">—</span>
-            <span className="text-[#64748B]">Water telemetry and priority dispatch</span>
-          </div>
-          <div className="flex items-center gap-3 text-[#64748B] tabular-nums font-mono text-[11px]">
-            <span>Deterministic engine</span>
-            <span className="text-[#CBD5E1]">•</span>
-            <span className="inline-flex items-center gap-1.5 text-[#16A34A] font-sans font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-              Telemetry synchronized
-            </span>
-          </div>
+        <footer className="px-6 py-4 border-t border-[#E2E8F0] text-xs text-[#64748B] flex flex-wrap items-center justify-between gap-4 mt-auto">
+          <span>Aqua Sentinel, leak detection for campus buildings</span>
+          <span className="font-mono">v1.0</span>
         </footer>
       </div>
 

@@ -119,7 +119,7 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
                   onOpenCreateInspection(open.buildingId);
                 }}
               >
-                Dispatch inspection
+                Send a plumber
               </button>
             )
           }

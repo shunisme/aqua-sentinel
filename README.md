@@ -24,7 +24,7 @@ You can switch between 3 different perspectives anytime:
 1.  **Facility Admin 
    - Oversee the buildings, total water used today and active leak alerts.
    - Looks at a list of buildings sorted from critical to low so they know where to send plumbers first.
-   - Dispatches repair tickets .
+   - Follows each leak on one page, **Leaks and repairs**: needs a plumber, plumber sent, needs repair, closed.
 
 2.  **Repair Worker 
    - Visits the building and fix the problem.
@@ -67,7 +67,7 @@ No Wi-Fi or account needed. Works in browsers that can read USB serial ports, su
 2. Upload `firmware/usb_test/usb_test.ino`, or use the full firmware.
 3. Open **Live preview**, press **Connect your ESP32** and pick the port. Close the Serial Monitor first.
 
-The model follows the sensor, and a wet sensor also shows up under Sensors and Leak alerts in that browser.
+The model follows the sensor, and a wet sensor also shows up under Sensors and Leaks and repairs in that browser.
 
 ---
 

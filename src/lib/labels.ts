@@ -1,4 +1,4 @@
-import type { AlertSeverity, AlertStatus, AnomalyAlert, AnomalyStatus, Building, DetectionRuleType, Inspection, InspectionStatus } from '../types';
+import type { AlertSeverity, AnomalyAlert, AnomalyStatus, Building, DetectionRuleType, Inspection, InspectionStatus } from '../types';
 
 export type Tone = 'wet' | 'amber' | 'water' | 'ok' | 'none';
 
@@ -21,15 +21,6 @@ export const JOB_STATUS: Record<InspectionStatus, { label: string; tone: Tone }>
   Verified: { label: 'Done', tone: 'ok' },
   'False Positive': { label: 'False alarm', tone: 'none' },
   'Closed Without Repair': { label: 'Closed', tone: 'none' },
-};
-
-export const ALERT_STATUS: Record<AlertStatus, { label: string; tone: Tone }> = {
-  New: { label: 'New', tone: 'wet' },
-  Acknowledged: { label: 'Seen', tone: 'amber' },
-  'Under Investigation': { label: 'Being checked', tone: 'water' },
-  'Inspection Created': { label: 'Inspection sent', tone: 'water' },
-  Resolved: { label: 'Fixed', tone: 'ok' },
-  'False Positive': { label: 'False alarm', tone: 'none' },
 };
 
 export const URGENCY_TONE: Record<AlertSeverity, Tone> = { Critical: 'wet', High: 'amber', Medium: 'water', Low: 'none' };

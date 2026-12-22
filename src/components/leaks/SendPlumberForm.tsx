@@ -11,13 +11,13 @@ const PLUMBERS = [
   'Nurul Huda (Facility Auditor)',
 ];
 
-interface DispatchFormProps {
+interface SendPlumberFormProps {
   buildingId?: string;
   alertId?: string;
   onClose: () => void;
 }
 
-export const DispatchForm: React.FC<DispatchFormProps> = ({ buildingId, alertId, onClose }) => {
+export const SendPlumberForm: React.FC<SendPlumberFormProps> = ({ buildingId, alertId, onClose }) => {
   const { buildings, alerts, createInspection } = useApp();
   const given = alerts.find((a) => a.id === alertId);
   const [building, setBuilding] = useState(buildingId ?? buildings[0]?.id ?? '');
@@ -25,14 +25,14 @@ export const DispatchForm: React.FC<DispatchFormProps> = ({ buildingId, alertId,
   const [due, setDue] = useState(() => new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10));
 
   // The building's open alert fills these in until someone types over them.
-  const alert = given?.buildingId === building ? given : mainAlert(alerts, building);
+  const alert = given?.buildingId === building ? given : mainAlert(alerts.filter((a) => !a.inspectionId), building);
   const [problem, setProblem] = useState<string | null>(null);
   const [check, setCheck] = useState<string | null>(null);
 
   return (
     <FormPanel
-      title="Dispatch inspection"
-      submit="Dispatch"
+      title="Send a plumber"
+      submit="Send"
       guide={`send-${building}`}
       onClose={onClose}
       onSubmit={() => {

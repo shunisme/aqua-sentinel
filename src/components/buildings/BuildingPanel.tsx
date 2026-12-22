@@ -2,7 +2,9 @@ import React, { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { dayMonth } from '../../lib/dates';
-import { ALERT_STATUS, BUILDING_STATUS, byUrgency, isAlertOpen, isJobClosed, JOB_STATUS, jobProblem, litres, RULE_LABEL } from '../../lib/labels';
+import { useLeaks } from '../../hooks/useLeaks';
+import { BUILDING_STATUS, litres } from '../../lib/labels';
+import { closedAt, STAGE } from '../../lib/leaks';
 import { groupUsage, lastDays } from '../../lib/usage';
 import type { Building } from '../../types';
 import { DetailPanel, Facts } from '../common/DetailPanel';
@@ -17,10 +19,10 @@ interface BuildingPanelProps {
 }
 
 export const BuildingPanel: React.FC<BuildingPanelProps> = ({ building, onClose, onDispatch, onEdit }) => {
-  const { readings, alerts, inspections, currentUser, setSelectedAlertId, setCurrentPage } = useApp();
+  const { readings, setSelectedAlertId, setCurrentPage } = useApp();
   const week = useMemo(() => groupUsage(lastDays(readings.filter((r) => r.buildingId === building.id), 7), 'hour'), [readings, building.id]);
-  const openAlerts = alerts.filter((a) => a.buildingId === building.id && isAlertOpen(a)).sort((a, b) => byUrgency(a.severity, b.severity));
-  const jobs = inspections.filter((j) => j.buildingId === building.id).sort((a, b) => Number(isJobClosed(a)) - Number(isJobClosed(b)));
+  const inOrder = useLeaks().filter((l) => l.buildingId === building.id);
+  const leaks = [...inOrder.filter((l) => l.stage !== 'done'), ...inOrder.filter((l) => l.stage === 'done')];
   const status = BUILDING_STATUS[building.anomalyStatus];
 
   return (
@@ -30,7 +32,7 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({ building, onClose,
       onClose={onClose}
       actions={
         <>
-          <button className="btn-primary" onClick={onDispatch}>Dispatch inspection</button>
+          <button className="btn-primary" onClick={onDispatch}>Send a plumber</button>
           <button className="btn-quiet" onClick={onEdit}>Edit building</button>
         </>
       }
@@ -49,51 +51,24 @@ export const BuildingPanel: React.FC<BuildingPanelProps> = ({ building, onClose,
           <UsageChart points={week} className="h-44" />
         </section>
       )}
-      {openAlerts.length > 0 && (
+      {leaks.length > 0 && (
         <section>
-          <h3 className="mb-2 text-sm">Open alerts</h3>
+          <h3 className="mb-2 text-sm">Leaks and repairs</h3>
           <ul className="border-t border-line">
-            {openAlerts.map((a) => {
-              const row = (
-                <>
-                  <span className="flex-1">{RULE_LABEL[a.rule]}</span>
-                  <Status tone={ALERT_STATUS[a.status].tone}>{ALERT_STATUS[a.status].label}</Status>
-                </>
-              );
-              return (
-                <li key={a.id} className="border-b border-line">
-                  {currentUser.role === 'admin' ? (
-                    <button
-                      className="flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:text-water"
-                      onClick={() => {
-                        onClose();
-                        setSelectedAlertId(a.id);
-                        setCurrentPage('alerts');
-                      }}
-                    >
-                      {row}
-                      <ChevronRight className="h-[18px] w-[18px] text-ink-3" strokeWidth={1.5} aria-hidden="true" />
-                    </button>
-                  ) : (
-                    <span className="flex items-center gap-3 py-3">{row}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-      {jobs.length > 0 && (
-        <section>
-          <h3 className="mb-2 text-sm">Repairs</h3>
-          <ul className="border-t border-line">
-            {jobs.map((j) => (
-              <li key={j.id} className="flex items-start justify-between gap-4 border-b border-line py-3">
-                <span>
-                  {jobProblem(j, alerts)}
-                  <span className="mt-0.5 block text-[13px] text-ink-3">{j.repair ? `Repaired ${dayMonth(j.repair.completedAt)}` : `Due ${dayMonth(j.dueDate)}`}</span>
-                </span>
-                <Status tone={JOB_STATUS[j.status].tone}>{JOB_STATUS[j.status].label}</Status>
+            {leaks.map((l) => (
+              <li key={l.id} className="border-b border-line">
+                <button
+                  className="flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:text-water"
+                  onClick={() => {
+                    onClose();
+                    setSelectedAlertId(l.id);
+                    setCurrentPage('alerts');
+                  }}
+                >
+                  <span className="flex-1">{l.problem}</span>
+                  <Status tone={STAGE[l.stage].tone}>{l.stage === 'done' ? `Closed ${dayMonth(closedAt(l))}` : STAGE[l.stage].label}</Status>
+                  <ChevronRight className="h-[18px] w-[18px] text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+                </button>
               </li>
             ))}
           </ul>

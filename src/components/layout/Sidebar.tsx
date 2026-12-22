@@ -1,8 +1,10 @@
 import React from 'react';
-import { AlertTriangle, Box, Building2, ClipboardList, Droplets, LineChart, Play, Radio, Settings, User, Wrench, X, type LucideIcon } from 'lucide-react';
+import { Box, Building2, Droplets, LineChart, Play, Radio, Settings, User, Wrench, X, type LucideIcon } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useLeaks } from '../../hooks/useLeaks';
 import { linkTo } from '../../lib/router';
 import type { NavigationPage } from '../../types';
+import { ThemeChoice } from '../common/ThemeChoice';
 import { AquaSentinelLogo } from '../common/AquaSentinelLogo';
 
 interface SidebarProps {
@@ -25,10 +27,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
   const home = currentUser.assignedBuildingId || 'BLD-102';
   const mine = <T extends { buildingId: string }>(list: T[]) => (role === 'resident' ? list.filter((x) => x.buildingId === home) : list);
 
+  const openLeaks = useLeaks().filter((l) => l.stage !== 'done').length;
   const openAlerts = mine(alerts).filter((a) => a.status !== 'Resolved' && a.status !== 'False Positive').length;
   const openJobs = mine(inspections).filter((i) => !['Verified', 'False Positive', 'Closed Without Repair'].includes(i.status)).length;
   const reports = residentReports.filter((r) => r.buildingId === home).length;
 
+  const leaks: Item = { id: 'alerts', label: 'Leaks and repairs', icon: Wrench, count: openLeaks };
   const preview: Item = { id: 'preview', label: 'Live preview', icon: Box };
   const groups: Array<{ title: string; items: Item[] }> =
     role === 'resident'
@@ -42,11 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
         ]
       : role === 'technician'
       ? [
-          { title: 'Repairs', items: [
-            { id: 'technician_view', label: 'Work orders', icon: Wrench, count: openJobs },
-            { id: 'maintenance', label: 'History', icon: ClipboardList },
-          ] },
-          { title: 'Leaks', items: [{ id: 'sensors', label: 'Sensors', icon: Radio }, preview] },
+          { title: 'Leaks', items: [leaks, { id: 'sensors', label: 'Sensors', icon: Radio }, preview] },
           { title: 'Water', items: [
             { id: 'monitoring', label: 'Meter readings', icon: LineChart },
             { id: 'buildings', label: 'Buildings', icon: Building2 },
@@ -54,13 +54,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
         ]
       : [
           { title: 'Leaks', items: [
+            leaks,
             { id: 'sensors', label: 'Sensors', icon: Radio },
-            { id: 'alerts', label: 'Leak alerts', icon: AlertTriangle, count: openAlerts },
             preview,
-          ] },
-          { title: 'Repairs', items: [
-            { id: 'queue', label: 'Inspection queue', icon: ClipboardList, count: openJobs },
-            { id: 'maintenance', label: 'Work orders', icon: Wrench },
           ] },
           { title: 'Water', items: [
             { id: 'overview', label: 'Water use', icon: Droplets },
@@ -125,6 +121,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
             <Play className="h-[18px] w-[18px] flex-shrink-0" strokeWidth={1.5} />
             Demo scenario
           </button>
+          <p className="px-2 pb-2 pt-3 text-[13px] text-ink-3">Appearance</p>
+          <ThemeChoice />
         </div>
       </aside>
     </>

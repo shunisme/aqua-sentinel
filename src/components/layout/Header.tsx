@@ -3,7 +3,6 @@ import { ChevronDown, Menu, Plus, Search } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { byUrgency, RULE_LABEL } from '../../lib/labels';
 import { navigate } from '../../lib/router';
-import { ThemeChoice } from '../common/ThemeChoice';
 import type { NavigationPage, UserRole } from '../../types';
 
 interface HeaderProps {
@@ -17,12 +16,10 @@ const TITLES: Partial<Record<NavigationPage, string>> = {
   overview: 'Water use',
   buildings: 'Buildings',
   monitoring: 'Meter readings',
-  alerts: 'Leak alerts',
-  queue: 'Inspection queue',
-  maintenance: 'Work orders',
+  alerts: 'Leaks and repairs',
+  maintenance: 'Repairs',
   settings: 'Settings',
   resident_portal: 'Report a leak',
-  technician_view: 'Work orders',
 };
 
 const ROLES: Array<[UserRole, string]> = [
@@ -65,7 +62,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
     setQuery('');
   };
 
-  const title = currentPage === 'monitoring' && currentUser.role === 'resident' ? 'Water use' : currentPage === 'maintenance' && currentUser.role !== 'admin' ? (currentUser.role === 'resident' ? 'Repairs' : 'History') : TITLES[currentPage] ?? 'Water use';
+  const title = currentPage === 'monitoring' && currentUser.role === 'resident' ? 'Water use' : TITLES[currentPage] ?? 'Water use';
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-2 sm:gap-3 border-b border-line bg-page px-4 print:hidden sm:px-6 lg:px-8">
@@ -78,9 +75,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
         <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
       </button>
       {currentUser.role !== 'resident' && (
-        <button onClick={onOpenCreateInspection} className="btn-primary px-2.5 sm:px-3.5" aria-label="Dispatch inspection">
+        <button onClick={onOpenCreateInspection} className="btn-primary px-2.5 sm:px-3.5" aria-label="Send a plumber">
           <Plus className="h-[18px] w-[18px]" strokeWidth={1.5} />
-          <span className="hidden sm:inline">Dispatch inspection</span>
+          <span className="hidden sm:inline">Send a plumber</span>
         </button>
       )}
 
@@ -109,10 +106,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
                 {name}
               </button>
             ))}
-            <div className="mt-2 border-t border-line px-3 pb-1 pt-3">
-              <p className="pb-2 text-[13px] text-ink-3">Appearance</p>
-              <ThemeChoice />
-            </div>
             <button
               onClick={() => {
                 setMenu(false);

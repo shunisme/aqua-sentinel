@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { isAlertOpen, isJobClosed } from '../../lib/labels';
+import { useLeaks } from '../../hooks/useLeaks';
 import { DEMO_DEVICES, LEVEL_RAW_DRY, rawFromLevelPct } from '../../services/sensorFeed';
 
 /** The sample sensor that gets wet. It belongs to a building with no other open problem. */
@@ -29,7 +29,7 @@ const isEmpty = (name: string) => {
  * screen, so taking another route never breaks it.
  */
 export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { alerts, inspections, buildings, currentUser, currentPage, switchRole, setCurrentPage, setSelectedAlertId, addLocalReading } = useApp();
+  const { alerts, buildings, currentUser, currentPage, switchRole, setCurrentPage, setSelectedAlertId, addLocalReading } = useApp();
   const [run, setRun] = useState(0);
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [hint, setHint] = useState<Hint | null>(null);
@@ -48,10 +48,11 @@ export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const alert = alerts.find((a) => a.deviceId === SENSOR.device_id && Date.parse(a.detectedAt) >= startedAt);
-  const job = alert && inspections.find((j) => j.alertId === alert.id || (j.buildingId === alert.buildingId && Date.parse(j.createdAt) >= startedAt));
-  const ended = job ? isJobClosed(job) : !!alert && !isAlertOpen(alert);
+  const leak = useLeaks().find((l) => alert && l.alerts.includes(alert));
+  const job = leak?.job;
+  const ended = leak?.stage === 'done';
   const repaired = !!job?.repair;
-  const stage = ended ? 4 : !job ? (currentPage === 'alerts' ? 1 : 0) : job.status === 'Repair Required' || job.status === 'Repair Completed' ? 3 : 2;
+  const stage = ended ? 4 : !job ? (currentPage === 'alerts' ? 1 : 0) : leak?.stage === 'repair' ? 3 : 2;
 
   // With the pipe fixed, the sensor dries out.
   useEffect(() => {
@@ -62,16 +63,12 @@ export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   /** The first of these that is on screen is the next thing to do. */
   const nextHint = (): Hint | null => {
-    if (!alert || ended) return null;
+    if (!leak || ended) return null;
     const options: Hint[] = [];
     if (!job) {
       options.push(
-        [`send-${alert.buildingId}`, 'The form is filled in from the alert. Change the plumber if you like, then press Dispatch.'],
-        [`dispatch-${alert.id}`, 'The sensor is still wet. Press Dispatch inspection to send someone.'],
-        ['panel-close', 'This is a different one. Close it first.'],
-        [`alert-${alert.id}`, 'This is the new alert, at the top because it is critical. Open it.'],
-        ['tab-open', 'The new alert is under Open.'],
-        ['nav-alerts', `A sensor in ${place} just got wet. Open Leak alerts.`],
+        [`send-${leak.buildingId}`, 'The form is filled in from the alert. Change the plumber if you like, then press Send.'],
+        [`step-${leak.id}`, 'The next step is always the first button here. Press Send a plumber.'],
       );
     } else {
       options.push(
@@ -83,13 +80,15 @@ export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           : isEmpty('field-cost')
           ? ['field-cost', 'Type what it cost in ringgit, such as 45.']
           : [`repair-${job.id}`, 'Press Mark solved to finish the job.'],
-        [`step-${job.id}`, job.status === 'Repair Required' ? 'The pipe is fixed. Press Record repair.' : job.status === 'Inspecting' ? 'You found the leak. Press Add findings.' : 'The plumber has arrived. Press Start inspection.'],
-        ['panel-close', 'This is a different one. Close it first.'],
-        [`job-${job.id}`, job.status === 'Repair Required' ? 'The job now needs a repair. Open it again.' : 'This is the job you just sent. Open it.'],
-        ['tab-open', 'The job is under Open.'],
-        ['nav-maintenance', 'The plumber has the job. Open Work orders.'],
+        [`step-${leak.id}`, leak.stage === 'repair' ? 'The cause is known. Press Record repair.' : job.status === 'Inspecting' ? 'You found the leak. Press Add findings.' : 'The plumber has arrived. Press Start inspection.'],
       );
     }
+    options.push(
+      ['panel-close', 'This is a different one. Close it first.'],
+      [`leak-${leak.id}`, job ? 'This is the leak you are working on. Open it.' : 'This is the new leak, at the top because it is critical. Open it.'],
+      ['tab-open', 'The leak is in the open list.'],
+      ['nav-alerts', job ? 'Open Leaks and repairs to carry on.' : `A sensor in ${place} just got wet. Open Leaks and repairs.`],
+    );
     options.push(['menu', 'Open the menu.']);
     return options.find(([name]) => find(name)) ?? null;
   };
@@ -167,7 +166,7 @@ export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <p role="status" className="mt-2 leading-6 text-ink-2">
           {ended
             ? repaired
-              ? 'The sensor is dry again, the alert closed itself and the repair is in the job history.'
+              ? 'The sensor is dry again, and the whole story is under Closed.'
               : 'Run it again and record a leak to see the repair steps.'
             : hint?.[1] ?? (alert ? 'One moment' : 'Watch the list. A sensor is about to get wet.')}
         </p>

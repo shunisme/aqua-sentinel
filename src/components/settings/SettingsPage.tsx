@@ -63,7 +63,7 @@ export const SettingsPage: React.FC = () => {
           {number('continuousFlowThresholdLitres', 'Ignore below, litres an hour', 20, 300)}
         </Section>
 
-        <Section title="Urgency" note="What decides which building comes first in the inspection queue">
+        <Section title="Urgency" note="What decides which building comes first when two leaks are equally urgent">
           {WEIGHTS.map(([id, label, hint, max]) => (
             <Field key={id} label={label} hint={hint}>
               <span className="flex h-10 items-center gap-4">

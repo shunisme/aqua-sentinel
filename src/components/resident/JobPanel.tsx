@@ -8,11 +8,10 @@ import { Status } from '../common/Status';
 interface JobPanelProps {
   job: Inspection;
   onClose: () => void;
-  action?: React.ReactNode;
 }
 
-export const JobPanel: React.FC<JobPanelProps> = ({ job, onClose, action }) => (
-  <DetailPanel title={job.buildingName} note={job.id} onClose={onClose} actions={action}>
+export const JobPanel: React.FC<JobPanelProps> = ({ job, onClose }) => (
+  <DetailPanel title={job.buildingName} note={job.id} onClose={onClose}>
     <Facts
       rows={[
         ['Status', <Status tone={JOB_STATUS[job.status].tone}>{JOB_STATUS[job.status].label}</Status>],

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -10,26 +10,32 @@ interface DetailPanelProps {
   children: React.ReactNode;
 }
 
+/** Panels on screen. One that replaces another in the same moment does not slide in again. */
+let onScreen = 0;
+
 /** Side panel that holds what a list row leaves out. */
 export const DetailPanel: React.FC<DetailPanelProps> = ({ title, note, onClose, actions, children }) => {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  const [still] = useState(() => onScreen > 0);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
+    onScreen += 1;
     panel.current?.focus();
     const keys = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
     document.addEventListener('keydown', keys);
     return () => {
+      onScreen -= 1;
       document.removeEventListener('keydown', keys);
       before?.focus?.();
     };
   }, []);
 
   return createPortal(
-    <div className="animate-appear fixed inset-0 z-50 flex justify-end bg-black/50" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="animate-slide-in flex h-full w-full max-w-[440px] flex-col bg-surface outline-none">
+    <div className={`${still ? '' : 'animate-appear'} fixed inset-0 z-50 flex justify-end bg-black/50`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`${still ? '' : 'animate-slide-in'} flex h-full w-full max-w-[440px] flex-col bg-surface outline-none`}>
         <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
           <div>
             <h2 className="text-xl leading-7">{title}</h2>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useCallback, useState, useEffect, useMemo } from 'react';
-import { JOB_STATUS } from '../lib/labels';
+import { isAlertOpen, JOB_STATUS } from '../lib/labels';
+import { sameProblem } from '../lib/leaks';
 import {
   Building,
   MeterReading,
@@ -189,7 +190,6 @@ interface AppContextType {
   dateFilter: 'today' | '7d' | '30d' | 'all';
   setDateFilter: (filter: 'today' | '7d' | '30d' | 'all') => void;
   isDemoMode: boolean;
-  acknowledgeAlert: (alertId: string) => void;
   resolveAlert: (alertId: string, notes: string) => void;
   markAlertFalsePositive: (alertId: string, reason: string) => void;
   createInspection: (data: {
@@ -272,7 +272,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const role = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_SESSION) || 'null')?.role;
       if (role === 'resident') return 'resident_portal';
-      if (role === 'technician') return 'technician_view';
+      if (role === 'technician') return 'alerts';
     } catch (e) {}
     return 'sensors';
   });
@@ -382,7 +382,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (res.user.role === 'resident') {
         setCurrentPage('resident_portal');
       } else if (res.user.role === 'technician') {
-        setCurrentPage('technician_view');
+        setCurrentPage('alerts');
       } else {
         setCurrentPage('sensors');
       }
@@ -416,7 +416,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (res.user.role === 'resident') {
         setCurrentPage('resident_portal');
       } else if (res.user.role === 'technician') {
-        setCurrentPage('technician_view');
+        setCurrentPage('alerts');
       } else {
         setCurrentPage('sensors');
       }
@@ -438,7 +438,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (role === 'resident') {
       setCurrentPage('resident_portal');
     } else if (role === 'technician') {
-      setCurrentPage('technician_view');
+      setCurrentPage('alerts');
     } else {
       setCurrentPage('sensors');
     }
@@ -455,7 +455,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (role === 'resident') {
       setCurrentPage('resident_portal');
     } else if (role === 'technician') {
-      setCurrentPage('technician_view');
+      setCurrentPage('alerts');
     } else {
       setCurrentPage('sensors');
     }
@@ -481,7 +481,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (newRole === 'resident') {
       setCurrentPage('resident_portal');
     } else if (newRole === 'technician') {
-      setCurrentPage('technician_view');
+      setCurrentPage('alerts');
     } else {
       setCurrentPage('sensors');
     }
@@ -688,21 +688,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [registeredResidents]);
 
   // Alert Actions
-  const acknowledgeAlert = (alertId: string) => {
-    setAlerts((prev) =>
-      prev.map((a) =>
-        a.id === alertId
-          ? {
-              ...a,
-              status: 'Acknowledged',
-              acknowledgedAt: new Date().toISOString(),
-            }
-          : a
-      )
-    );
-    showToast(`Marked as seen`);
-  };
-
   const resolveAlert = (alertId: string, notes: string) => {
     setAlerts((prev) =>
       prev.map((a) =>
@@ -817,7 +802,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       )
     );
 
-    showToast(`${newId} dispatched`);
+    showToast(`Plumber sent to ${buildingName}`);
     return newInspection;
   };
 
@@ -886,6 +871,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return ins;
       })
     );
+    // Nothing to repair, so the alerts behind the job close with it.
+    const target = inspections.find((i) => i.id === id);
+    if (target && findings.leakConfirmed === 'No') {
+      const main = alerts.find((a) => a.id === target.alertId);
+      setAlerts((prev) =>
+        prev.map((a) =>
+          a.id === target.alertId || a.inspectionId === id || (main && isAlertOpen(a) && sameProblem(main, a))
+            ? { ...a, inspectionId: id, status: 'False Positive', falsePositiveReason: findings.causeSuspected, resolvedAt: new Date().toISOString() }
+            : a
+        )
+      );
+      setBuildings((prev) => prev.map((b) => (b.id === target.buildingId ? { ...b, anomalyStatus: 'Normal', inspectionStatus: 'Closed Without Repair' } : b)));
+    }
     showToast(`Findings saved`);
   };
 
@@ -937,11 +935,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
 
       if (target.alertId) {
+        const main = alerts.find((a) => a.id === target.alertId);
         setAlerts((prev) =>
           prev.map((a) =>
-            a.id === target.alertId
+            a.id === target.alertId || a.inspectionId === id || (main && isAlertOpen(a) && sameProblem(main, a))
               ? {
                   ...a,
+                  inspectionId: id,
                   status: 'Resolved',
                   resolvedAt: new Date().toISOString(),
                   resolutionNotes: repair.repairDescription,
@@ -1199,7 +1199,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         dateFilter,
         setDateFilter,
         isDemoMode: true,
-        acknowledgeAlert,
         resolveAlert,
         markAlertFalsePositive,
         createInspection,

@@ -7,13 +7,11 @@ import { SensorsPage } from './components/sensors/SensorsPage';
 import { OverviewPage } from './components/overview/OverviewPage';
 import { BuildingsPage } from './components/buildings/BuildingsPage';
 import { WaterMonitoringPage } from './components/monitoring/WaterMonitoringPage';
-import { LeakAlertsPage } from './components/alerts/LeakAlertsPage';
-import { InspectionQueuePage } from './components/inspections/InspectionQueuePage';
-import { MaintenancePage } from './components/maintenance/MaintenancePage';
+import { LeaksPage } from './components/leaks/LeaksPage';
+import { ResidentRepairsPage } from './components/resident/ResidentRepairsPage';
 import { SettingsPage } from './components/settings/SettingsPage';
 import { ResidentPortalPage } from './components/resident/ResidentPortalPage';
-import { TechnicianDashboardPage } from './components/technician/TechnicianDashboardPage';
-import { DispatchForm } from './components/maintenance/DispatchForm';
+import { SendPlumberForm } from './components/leaks/SendPlumberForm';
 import { DemoGuide } from './components/common/DemoGuide';
 import { useUsbReadings } from './hooks/useUsbReadings';
 import { LandingPage } from './components/landing/LandingPage';
@@ -56,25 +54,8 @@ const MainLayout: React.FC = () => {
             )
           )}
           {currentPage === 'monitoring' && <WaterMonitoringPage />}
-          {currentPage === 'alerts' && (
-            currentUser.role === 'resident' ? (
-              <WaterMonitoringPage />
-            ) : (
-              <LeakAlertsPage
-                onOpenCreateInspection={(bId, aId) => handleOpenCreateInspection(bId, aId)}
-              />
-            )
-          )}
-          {currentPage === 'queue' && (
-            currentUser.role === 'resident' ? (
-              <MaintenancePage />
-            ) : (
-              <InspectionQueuePage onOpenCreateInspection={(bId) => handleOpenCreateInspection(bId)} />
-            )
-          )}
-          {currentPage === 'maintenance' && (
-            <MaintenancePage />
-          )}
+          {currentPage === 'alerts' && (currentUser.role === 'resident' ? <WaterMonitoringPage /> : <LeaksPage />)}
+          {currentPage === 'maintenance' && (currentUser.role === 'resident' ? <ResidentRepairsPage /> : <LeaksPage />)}
           {(currentPage === 'impact' || currentPage === 'data') && (
             <OverviewPage />
           )}
@@ -86,14 +67,11 @@ const MainLayout: React.FC = () => {
             )
           )}
           {currentPage === 'resident_portal' && <ResidentPortalPage />}
-          {currentPage === 'technician_view' && (
-            <TechnicianDashboardPage />
-          )}
         </main>
 
       </div>
 
-      {dispatch && <DispatchForm buildingId={dispatch.buildingId} alertId={dispatch.alertId} onClose={() => setDispatch(null)} />}
+      {dispatch && <SendPlumberForm buildingId={dispatch.buildingId} alertId={dispatch.alertId} onClose={() => setDispatch(null)} />}
       {demoOpen && <DemoGuide onClose={() => setDemoOpen(false)} />}
     </div>
   );

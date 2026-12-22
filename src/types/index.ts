@@ -222,13 +222,11 @@ export type NavigationPage =
   | 'buildings'
   | 'monitoring'
   | 'alerts'
-  | 'queue'
   | 'maintenance'
   | 'impact'
   | 'data'
   | 'settings'
-  | 'resident_portal'
-  | 'technician_view';
+  | 'resident_portal';
 
 export type UserRole = 'admin' | 'technician' | 'resident';
 

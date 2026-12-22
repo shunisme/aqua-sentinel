@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, Plus, Search } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { RULE_LABEL } from '../../lib/labels';
 import { navigate } from '../../lib/router';
 import type { NavigationPage, UserRole } from '../../types';
 
@@ -57,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
   const q = query.trim().toLowerCase();
   const has = (...fields: string[]) => q !== '' && fields.some((f) => f.toLowerCase().includes(q));
   const foundBuildings = buildings.filter((b) => has(b.name, b.id, b.zone));
-  const foundAlerts = alerts.filter((a) => has(a.buildingName, a.id, a.ruleName));
+  const foundAlerts = alerts.filter((a) => has(a.buildingName, a.id, RULE_LABEL[a.rule]));
   const closeSearch = () => {
     setSearching(false);
     setQuery('');
@@ -134,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
                 }} />
               ))}
               {foundAlerts.map((a) => (
-                <SearchRow key={a.id} title={a.ruleName} note={a.buildingName} value={a.severity} onClick={() => {
+                <SearchRow key={a.id} title={RULE_LABEL[a.rule]} note={a.buildingName} value={a.severity} onClick={() => {
                   setSelectedAlertId(a.id);
                   setCurrentPage('alerts');
                   closeSearch();

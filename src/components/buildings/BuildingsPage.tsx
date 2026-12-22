@@ -1,37 +1,22 @@
 import React, { useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { Building } from '../../types';
-import { BUILDING_STATUS, litres } from '../../lib/labels';
-import { Status } from '../common/Status';
-import { BuildingDetailModal } from './BuildingDetailModal';
-import { RegisterBuildingModal } from './RegisterBuildingModal';
 import { ChevronRight, Plus } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
+import { BUILDING_STATUS, litres } from '../../lib/labels';
+import type { Building } from '../../types';
+import { Status } from '../common/Status';
+import { BuildingForm } from './BuildingForm';
+import { BuildingPanel } from './BuildingPanel';
 
 interface BuildingsPageProps {
   onOpenCreateInspection: (buildingId: string) => void;
 }
 
 export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspection }) => {
-  const {
-    buildings,
-    selectedBuildingId,
-    setSelectedBuildingId,
-  } = useApp();
-
+  const { buildings, selectedBuildingId, setSelectedBuildingId } = useApp();
   const [search, setSearch] = useState('');
-
-  // Modals
-  const [detailBuilding, setDetailBuilding] = useState<Building | null>(null);
-  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
-  const [buildingToEdit, setBuildingToEdit] = useState<Building | null>(null);
-
-  // Sync if selectedBuildingId is set from outside
-  React.useEffect(() => {
-    if (selectedBuildingId) {
-      const b = buildings.find((x) => x.id === selectedBuildingId);
-      if (b) setDetailBuilding(b);
-    }
-  }, [selectedBuildingId, buildings]);
+  const [form, setForm] = useState<{ building?: Building } | null>(null);
+  // Search and other pages open a building by setting the same id.
+  const open = buildings.find((b) => b.id === selectedBuildingId);
 
   const q = search.trim().toLowerCase();
   const rows = buildings
@@ -39,16 +24,10 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
     .sort((a, b) => b.priorityScore - a.priorityScore);
 
   return (
-    <div className="w-full space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" aria-label="Search buildings" className="field w-full sm:w-72" />
-        <button
-          onClick={() => {
-            setBuildingToEdit(null);
-            setIsRegisterOpen(true);
-          }}
-          className="btn-quiet"
-        >
+        <button onClick={() => setForm({})} className="btn-quiet">
           <Plus className="h-[18px] w-[18px]" strokeWidth={1.5} />
           Register building
         </button>
@@ -66,14 +45,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
           </thead>
           <tbody>
             {rows.map((b) => (
-              <tr
-                key={b.id}
-                className="cursor-pointer"
-                onClick={() => {
-                  setSelectedBuildingId(b.id);
-                  setDetailBuilding(b);
-                }}
-              >
+              <tr key={b.id} className="cursor-pointer" onClick={() => setSelectedBuildingId(b.id)}>
                 <td>
                   <button className="cursor-pointer text-left font-medium">{b.name}</button>
                   <p className="mt-0.5 text-[13px] text-ink-3">{b.zone}</p>
@@ -90,32 +62,21 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
         </table>
       </div>
 
-      {/* Building Detail Modal */}
-      <BuildingDetailModal
-        building={detailBuilding}
-        onClose={() => {
-          setDetailBuilding(null);
-          setSelectedBuildingId(null);
-        }}
-        onOpenCreateInspection={(buildingId) => {
-          setDetailBuilding(null);
-          onOpenCreateInspection(buildingId);
-        }}
-        onEditBuilding={(b) => {
-          setBuildingToEdit(b);
-          setIsRegisterOpen(true);
-        }}
-      />
-
-      {/* Register / Edit Building Modal */}
-      <RegisterBuildingModal
-        isOpen={isRegisterOpen}
-        onClose={() => {
-          setIsRegisterOpen(false);
-          setBuildingToEdit(null);
-        }}
-        buildingToEdit={buildingToEdit}
-      />
+      {open && (
+        <BuildingPanel
+          building={open}
+          onClose={() => setSelectedBuildingId(null)}
+          onDispatch={() => {
+            setSelectedBuildingId(null);
+            onOpenCreateInspection(open.id);
+          }}
+          onEdit={() => {
+            setSelectedBuildingId(null);
+            setForm({ building: open });
+          }}
+        />
+      )}
+      {form && <BuildingForm building={form.building} onClose={() => setForm(null)} />}
     </div>
   );
 };

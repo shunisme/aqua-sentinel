@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Box, Building2, ClipboardList, Droplets, LineChart, Radio, Settings, User, Wrench, X, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Box, Building2, ClipboardList, Droplets, LineChart, Play, Radio, Settings, User, Wrench, X, type LucideIcon } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { linkTo } from '../../lib/router';
 import type { NavigationPage } from '../../types';
@@ -9,6 +9,7 @@ interface SidebarProps {
   /** Below the lg breakpoint the sidebar is a drawer. */
   open: boolean;
   onClose: () => void;
+  onOpenDemo: () => void;
 }
 
 interface Item {
@@ -18,7 +19,7 @@ interface Item {
   count?: number;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) => {
   const { currentPage, setCurrentPage, alerts, inspections, currentUser, residentReports } = useApp();
   const { role } = currentUser;
   const home = currentUser.assignedBuildingId || 'BLD-102';
@@ -84,8 +85,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
 
         <nav className="flex-1 overflow-y-auto px-3 pb-4">
           {groups.map((g) => (
-            <div key={g.title} className="pt-4 first:pt-2">
-              <p className="px-2 pb-1.5 text-[13px] text-ink-3">{g.title}</p>
+            <div key={g.title} className="pt-6 first:pt-2">
+              <p className="px-2 pb-2 text-[13px] text-ink-3">{g.title}</p>
               <div className="space-y-0.5">
                 {g.items.map(({ id, label, icon: Icon, count }) => {
                   const active = currentPage === id;
@@ -111,6 +112,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
             </div>
           ))}
         </nav>
+
+        <div className="border-t border-line p-3">
+          <button
+            onClick={() => {
+              onOpenDemo();
+              onClose();
+            }}
+            className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-sm text-ink-2 hover:bg-raised hover:text-ink"
+          >
+            <Play className="h-[18px] w-[18px] flex-shrink-0" strokeWidth={1.5} />
+            Demo scenario
+          </button>
+        </div>
       </aside>
     </>
   );

@@ -28,8 +28,8 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ title, note, onClose, 
   }, []);
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/40" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="animate-fade-in flex h-full w-full max-w-[440px] flex-col bg-white outline-none">
+    <div className="animate-appear fixed inset-0 z-50 flex justify-end bg-ink/40" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="animate-slide-in flex h-full w-full max-w-[440px] flex-col bg-white outline-none">
         <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
           <div>
             <h2 className="text-xl leading-7">{title}</h2>

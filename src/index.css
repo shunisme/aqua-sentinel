@@ -12,7 +12,7 @@
   }
 
   button, a, select, summary {
-    transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms;
+    transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms, transform 150ms;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -37,7 +37,7 @@
   }
 
   .btn {
-    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45;
+    @apply inline-flex active:scale-[0.98] h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45;
   }
   .btn-primary {
     @apply btn bg-ink text-white hover:bg-ink-2;
@@ -51,6 +51,13 @@
 
   .field {
     @apply h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink outline-none focus:border-water;
+  }
+
+  textarea.field {
+    @apply h-auto min-h-20 py-2.5 leading-5;
+  }
+  select.field {
+    @apply cursor-pointer;
   }
 
   .segmented {
@@ -103,6 +110,20 @@
   animation: settle 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes slide-in {
+  from { transform: translateX(32px); opacity: 0; }
+}
+.animate-slide-in {
+  animation: slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+.animate-appear {
+  animation: appear 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in { animation: none; }
+  .animate-fade-in, .animate-slide-in, .animate-appear { animation: none; }
 }

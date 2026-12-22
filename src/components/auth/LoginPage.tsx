@@ -4,19 +4,13 @@ import { useApp } from '../../context/AppContext';
 import { linkTo } from '../../lib/router';
 import type { UserRole } from '../../types';
 import { AquaSentinelLogo } from '../common/AquaSentinelLogo';
+import { Field } from '../common/FormPanel';
 
 const ROLES: Array<{ role: UserRole; title: string }> = [
   { role: 'admin', title: 'Facility admin' },
   { role: 'technician', title: 'Repair worker' },
   { role: 'resident', title: 'Resident' },
 ];
-
-const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <label className="block">
-    <span className="mb-1.5 block text-sm">{label}</span>
-    {children}
-  </label>
-);
 
 export const LoginPage: React.FC = () => {
   const { login, supabaseConfigured, supabaseUrl, setSupabaseCredentials, signInWithSupabaseAuth, signUpWithSupabaseAuth, buildings } = useApp();
@@ -140,7 +134,7 @@ export const LoginPage: React.FC = () => {
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-0 top-0 flex h-10 w-10 cursor-pointer items-center justify-center text-ink-3 hover:text-ink"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.5} /> : <Eye className="h-[18px] w-[18px]" strokeWidth={1.5} />}
                   </button>
                 </span>
               </Field>

@@ -3,11 +3,11 @@ import { ChevronRight } from 'lucide-react';
 import type { Inspection } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { dayMonth } from '../../lib/dates';
-import { isJobClosed, JOB_STATUS, RULE_LABEL } from '../../lib/labels';
+import { isJobClosed, JOB_STATUS, jobProblem } from '../../lib/labels';
 import { Status } from '../common/Status';
 import { JobPanel } from './JobPanel';
-import { RecordFindingsModal } from './RecordFindingsModal';
-import { RecordRepairModal } from './RecordRepairModal';
+import { FindingsForm } from './FindingsForm';
+import { RepairForm } from './RepairForm';
 
 /** Work orders for admins, job history for repair workers, and a resident's own building repairs. */
 export const MaintenancePage: React.FC = () => {
@@ -26,15 +26,10 @@ export const MaintenancePage: React.FC = () => {
   const rows = lists[show];
   const open = inspections.find((j) => j.id === openId);
 
-  const problem = (job: Inspection) => {
-    const alert = alerts.find((a) => a.id === job.alertId);
-    return alert ? RULE_LABEL[alert.rule] : job.findings?.causeSuspected ?? job.id;
-  };
-
   // Residents only follow along, and repair workers move jobs along from their own Work orders page.
   const nextStep = (job: Inspection) => {
     if (currentUser.role !== 'admin') return null;
-    if (job.status === 'Assigned') return { label: 'Start inspection', run: () => updateInspectionStatus(job.id, 'Inspecting') };
+    if (job.status === 'Open' || job.status === 'Assigned') return { label: 'Start inspection', run: () => updateInspectionStatus(job.id, 'Inspecting') };
     if (job.status === 'Inspecting') return { label: 'Add findings', run: () => setFindingsFor(job) };
     if (job.status === 'Repair Required') return { label: 'Record repair', run: () => setRepairFor(job) };
     return null;
@@ -63,8 +58,8 @@ export const MaintenancePage: React.FC = () => {
             {rows.map((job) => (
               <tr key={job.id} className="cursor-pointer" onClick={() => setOpenId(job.id)}>
                 <td>
-                  <button className="cursor-pointer text-left font-medium">{isResident ? problem(job) : job.buildingName}</button>
-                  {!isResident && <p className="mt-0.5 text-[13px] text-ink-3">{problem(job)}</p>}
+                  <button className="cursor-pointer text-left font-medium">{isResident ? jobProblem(job, alerts) : job.buildingName}</button>
+                  {!isResident && <p className="mt-0.5 text-[13px] text-ink-3">{jobProblem(job, alerts)}</p>}
                 </td>
                 <td className="hidden md:table-cell">{job.assignedInspector}</td>
                 {show === 'open' && <td className="hidden whitespace-nowrap tabular-nums sm:table-cell">{dayMonth(job.dueDate)}</td>}
@@ -89,7 +84,7 @@ export const MaintenancePage: React.FC = () => {
                 className="btn-primary"
                 onClick={() => {
                   openStep.run();
-                  if (open.status !== 'Assigned') setOpenId(null);
+                  if (openStep.label !== 'Start inspection') setOpenId(null);
                 }}
               >
                 {openStep.label}
@@ -98,8 +93,8 @@ export const MaintenancePage: React.FC = () => {
           }
         />
       )}
-      <RecordFindingsModal inspection={findingsFor} onClose={() => setFindingsFor(null)} />
-      <RecordRepairModal inspection={repairFor} onClose={() => setRepairFor(null)} />
+      {findingsFor && <FindingsForm job={findingsFor} onClose={() => setFindingsFor(null)} />}
+      {repairFor && <RepairForm job={repairFor} onClose={() => setRepairFor(null)} />}
     </div>
   );
 };

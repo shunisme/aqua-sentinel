@@ -1,21 +1,8 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import {
-  PlayCircle,
-  Play,
-  CheckCircle2,
-  AlertTriangle,
-  RotateCcw,
-  Wrench,
-  Droplets,
-  ChevronUp,
-  ChevronDown,
-  X,
-  ArrowRight,
-  TrendingDown,
-} from 'lucide-react';
+import { Check, X } from 'lucide-react';
 
-export const DemoScenarioRunner: React.FC = () => {
+export const DemoScenarioRunner: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const {
     readings,
     buildings,
@@ -31,11 +18,9 @@ export const DemoScenarioRunner: React.FC = () => {
     showToast,
   } = useApp();
 
-  const [isExpanded, setIsExpanded] = useState(false);
   const [activeStep, setActiveStep] = useState<number>(0);
   const [isSimulating, setIsSimulating] = useState(false);
 
-  // Scenario 1: Step 1 - Trigger Midnight Leak in BLD-102 (Hostel Block C)
   const handleTriggerHostelLeak = () => {
     setIsSimulating(true);
 
@@ -67,7 +52,6 @@ export const DemoScenarioRunner: React.FC = () => {
     }, 400);
   };
 
-  // Scenario 1: Step 2 - Dispatch Plumber Ahmad
   const handleDispatchPlumber = () => {
     setIsSimulating(true);
 
@@ -80,8 +64,8 @@ export const DemoScenarioRunner: React.FC = () => {
       alertId: relatedAlert?.id,
       assignedInspector: 'Ahmad Faiz (Senior Plumber)',
       dueDate: new Date().toISOString().slice(0, 10),
-      urgencyReason: 'Urgent: Overnight continuous flow of 185 L/hr detected in Hostel Block C washrooms.',
-      recommendedAction: 'Inspect Level 3 toilet flapper valves and secondary isolation risers.',
+      urgencyReason: '185 L an hour ran all night in the washrooms',
+      recommendedAction: 'Check the toilet flapper valves on floor 3',
     });
 
     setTimeout(() => {
@@ -92,7 +76,6 @@ export const DemoScenarioRunner: React.FC = () => {
     }, 400);
   };
 
-  // Scenario 1: Step 3 - Plumber logs repair & telemetry verifies -92% drop
   const handleCompleteRepairAndVerify = () => {
     setIsSimulating(true);
 
@@ -100,10 +83,10 @@ export const DemoScenarioRunner: React.FC = () => {
     const inspId = bldInspection ? bldInspection.id : 'INS-102-001';
 
     recordRepair(inspId, {
-      repairDescription: 'Replaced 4 perished flapper seals on Level 3 washroom cisterns; tightened ballcock valve.',
+      repairDescription: 'Replaced 4 worn flapper seals in the floor 3 toilets',
       completedAt: new Date().toISOString(),
       technician: 'Ahmad Faiz',
-      partsReplaced: 'Fluidmaster 2-inch flappers x4, Teflon seal tape',
+      partsReplaced: '4 flapper seals',
       costRM: 140,
     });
 
@@ -131,7 +114,7 @@ export const DemoScenarioRunner: React.FC = () => {
     setTimeout(() => {
       setIsSimulating(false);
       setActiveStep(3);
-      showToast('Repair verified. Flow restored to 14 L/hr. +3,840 L/day saved');
+      showToast('Repair checked, back to 14 L an hour');
     }, 400);
   };
 
@@ -142,114 +125,38 @@ export const DemoScenarioRunner: React.FC = () => {
     showToast('Demo data reset');
   };
 
+  const steps: Array<[string, () => void]> = [
+    ['Start a night leak', handleTriggerHostelLeak],
+    ['Send a plumber', handleDispatchPlumber],
+    ['Repair and check', handleCompleteRepairAndVerify],
+  ];
+
   return (
-    <div className="fixed bottom-4 right-4 z-40 print:hidden font-sans">
-      {!isExpanded ? (
-        <button
-          onClick={() => setIsExpanded(true)}
-          className="h-9 flex items-center gap-2 px-3 bg-white hover:bg-page text-ink rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] border border-line text-[13px] transition-colors cursor-pointer"
-          title="Open Pitch Demo Scenario Controller"
-        >
-          <PlayCircle className="w-3.5 h-3.5 text-ink-3" />
-          <span>Demo scenario</span>
-          <ChevronUp className="w-3.5 h-3.5 text-ink-3 ml-0.5" />
-        </button>
-      ) : (
-        <div className="bg-white rounded-lg shadow-xl border border-line w-80 sm:w-92 overflow-hidden">
-          {/* Header */}
-          <div className="px-4 py-3 bg-white text-ink flex items-center justify-between border-b border-line">
-            <div className="flex items-center gap-2">
-              <PlayCircle className="w-3.5 h-3.5 text-ink-3" />
-              <span className="font-medium text-[13px] text-ink">Demo scenario</span>
-            </div>
-            <button
-              onClick={() => setIsExpanded(false)}
-              className="text-ink-3 hover:text-ink p-0.5 rounded-md transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Body */}
-          <div className="p-4 space-y-3">
-            <p className="text-[13px] text-ink-3 leading-snug">
-              Walk one leak through the dashboard, from the first alert to the checked repair.
-            </p>
-
-            {/* Scenario 1: Step-by-Step Flow */}
-            <div className="space-y-2 border border-line rounded-md p-3 bg-page">
-              <span className="text-[13px] font-medium text-ink-3 block">
-                Running toilet in Kolej Kediaman 5
-              </span>
-
-              {/* Step 1 Button */}
-              <button
-                onClick={handleTriggerHostelLeak}
-                disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-[13px] font-medium transition-colors cursor-pointer ${
-                  activeStep === 0
-                    ? 'bg-wet text-white'
-                    : 'bg-white hover:bg-page text-ink border border-line'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>1. Start a night leak</span>
-                </div>
-                {activeStep >= 1 && <CheckCircle2 className="w-3.5 h-3.5 text-ok" />}
-              </button>
-
-              {/* Step 2 Button */}
-              <button
-                onClick={handleDispatchPlumber}
-                disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-[13px] font-medium transition-colors cursor-pointer ${
-                  activeStep === 1
-                    ? 'bg-amber text-white'
-                    : 'bg-white hover:bg-page text-ink border border-line'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Wrench className="w-3.5 h-3.5" />
-                  <span>2. Send a plumber</span>
-                </div>
-                {activeStep >= 2 && <CheckCircle2 className="w-3.5 h-3.5 text-ok" />}
-              </button>
-
-              {/* Step 3 Button */}
-              <button
-                onClick={handleCompleteRepairAndVerify}
-                disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-[13px] font-medium transition-colors cursor-pointer ${
-                  activeStep === 2
-                    ? 'bg-ok text-white'
-                    : 'bg-white hover:bg-page text-ink border border-line'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <TrendingDown className="w-3.5 h-3.5" />
-                  <span>3. Repair and check</span>
-                </div>
-                {activeStep >= 3 && <CheckCircle2 className="w-3.5 h-3.5 text-ok" />}
-              </button>
-            </div>
-
-            {/* Quick Reset */}
-            <div className="pt-1 flex items-center justify-between text-[13px]">
-              <span className="text-[13px] text-ink-3">
-                Start over
-              </span>
-              <button
-                onClick={handleReset}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-ink hover:text-black font-medium bg-page hover:bg-line rounded-md transition-colors cursor-pointer border border-line"
-              >
-                <RotateCcw className="w-3 h-3 text-ink-3" />
-                <span>Reset</span>
-              </button>
-            </div>
-          </div>
+    <section aria-label="Demo scenario" className="animate-fade-in fixed inset-x-4 bottom-4 z-40 rounded-xl border border-line bg-white p-4 shadow-[0_8px_24px_rgba(20,25,27,0.08)] print:hidden sm:left-auto sm:w-72">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-sm">Demo scenario</h2>
+          <p className="mt-0.5 text-[13px] text-ink-3">A running toilet in Kolej Kediaman 5</p>
         </div>
-      )}
-    </div>
+        <button onClick={onClose} aria-label="Close demo" className="-mr-1 -mt-1 flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-2 hover:bg-page hover:text-ink">
+          <X className="h-[18px] w-[18px]" strokeWidth={1.5} />
+        </button>
+      </div>
+      <ol className="mt-3 space-y-1">
+        {steps.map(([label, run], i) => (
+          <li key={label}>
+            <button
+              onClick={run}
+              disabled={isSimulating || activeStep !== i}
+              className={`flex h-9 w-full items-center justify-between rounded-lg px-3 text-sm ${activeStep === i ? 'cursor-pointer bg-ink font-medium text-white hover:bg-ink-2' : 'text-ink-3'}`}
+            >
+              {i + 1}. {label}
+              {activeStep > i && <Check className="h-[18px] w-[18px] text-ok" strokeWidth={1.5} aria-label="Done" />}
+            </button>
+          </li>
+        ))}
+      </ol>
+      {activeStep > 0 && <button onClick={handleReset} className="btn-quiet mt-3 w-full">Start over</button>}
+    </section>
   );
 };

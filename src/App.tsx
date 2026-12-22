@@ -10,12 +10,10 @@ import { WaterMonitoringPage } from './components/monitoring/WaterMonitoringPage
 import { LeakAlertsPage } from './components/alerts/LeakAlertsPage';
 import { InspectionQueuePage } from './components/inspections/InspectionQueuePage';
 import { MaintenancePage } from './components/maintenance/MaintenancePage';
-import { ImpactReportsPage } from './components/impact/ImpactReportsPage';
-import { DataManagementPage } from './components/data/DataManagementPage';
 import { SettingsPage } from './components/settings/SettingsPage';
 import { ResidentPortalPage } from './components/resident/ResidentPortalPage';
 import { TechnicianDashboardPage } from './components/technician/TechnicianDashboardPage';
-import { CreateInspectionModal } from './components/maintenance/CreateInspectionModal';
+import { DispatchForm } from './components/maintenance/DispatchForm';
 import { DemoScenarioRunner } from './components/common/DemoScenarioRunner';
 import { LandingPage } from './components/landing/LandingPage';
 import { LivePreviewPage } from './components/preview/LivePreviewPage';
@@ -25,19 +23,14 @@ import { pageFromPath } from './lib/pages';
 const MainLayout: React.FC = () => {
   const { currentPage, currentUser } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isCreateInspectionOpen, setIsCreateInspectionOpen] = useState(false);
-  const [targetBuildingId, setTargetBuildingId] = useState<string | null>(null);
-  const [targetAlertId, setTargetAlertId] = useState<string | null>(null);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [dispatch, setDispatch] = useState<{ buildingId?: string; alertId?: string } | null>(null);
 
-  const handleOpenCreateInspection = (buildingId?: string, alertId?: string) => {
-    setTargetBuildingId(buildingId || null);
-    setTargetAlertId(alertId || null);
-    setIsCreateInspectionOpen(true);
-  };
+  const handleOpenCreateInspection = (buildingId?: string, alertId?: string) => setDispatch({ buildingId, alertId });
 
   return (
     <div className="min-h-screen bg-page text-ink">
-      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} onOpenDemo={() => setDemoOpen(true)} />
 
       <div className="flex min-h-screen min-w-0 flex-col lg:ml-60 print:ml-0">
         <Header onOpenCreateInspection={() => handleOpenCreateInspection()} onOpenMenu={() => setMenuOpen(true)} />
@@ -93,28 +86,14 @@ const MainLayout: React.FC = () => {
           )}
           {currentPage === 'resident_portal' && <ResidentPortalPage />}
           {currentPage === 'technician_view' && (
-            <TechnicianDashboardPage
-              onOpenCreateInspection={(bId) => handleOpenCreateInspection(bId)}
-            />
+            <TechnicianDashboardPage />
           )}
         </main>
 
       </div>
 
-      {/* Dispatch Inspection Ticket Modal */}
-      <CreateInspectionModal
-        isOpen={isCreateInspectionOpen}
-        onClose={() => {
-          setIsCreateInspectionOpen(false);
-          setTargetBuildingId(null);
-          setTargetAlertId(null);
-        }}
-        defaultBuildingId={targetBuildingId}
-        defaultAlertId={targetAlertId}
-      />
-
-      {/* Walks one leak through the dashboard for a demo */}
-      {currentPage !== 'preview' && <DemoScenarioRunner />}
+      {dispatch && <DispatchForm buildingId={dispatch.buildingId} alertId={dispatch.alertId} onClose={() => setDispatch(null)} />}
+      {demoOpen && <DemoScenarioRunner onClose={() => setDemoOpen(false)} />}
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import { JOB_STATUS } from '../lib/labels';
 import {
   Building,
   MeterReading,
@@ -128,9 +129,9 @@ const INITIAL_RESIDENT_REPORTS: ResidentReport[] = [
     buildingId: 'BLD-102',
     buildingName: 'Kolej Kediaman 5 (Block C)',
     floor: 3,
-    location: 'Level 3 Male Washroom - Cubicle 2',
+    location: 'Washroom, second cubicle',
     issueType: 'Running Toilet Cistern',
-    description: 'Toilet bowl in cubicle 2 has water constantly trickling into bowl, loud hissing sound all night.',
+    description: 'Water keeps trickling into the bowl and it hisses all night.',
     reportedAt: '2026-10-11T20:30:00+08:00',
     status: 'Assigned',
     reporterName: 'Nur Aisyah',
@@ -141,9 +142,9 @@ const INITIAL_RESIDENT_REPORTS: ResidentReport[] = [
     buildingId: 'BLD-103',
     buildingName: 'Faculty of Engineering (Block E Labs)',
     floor: 3,
-    location: 'Civil Lab Level 3 Restroom',
+    location: 'Civil lab washroom',
     issueType: 'Running Toilet Cistern',
-    description: 'Multiple cisterns leaking into bowls after flushing.',
+    description: 'Several toilets keep running after a flush.',
     reportedAt: '2026-10-09T09:15:00+08:00',
     status: 'Resolved',
     reporterName: 'Kevin Lim (Student)',
@@ -154,9 +155,9 @@ const INITIAL_RESIDENT_REPORTS: ResidentReport[] = [
     buildingId: 'BLD-106',
     buildingName: 'Biotech Research Annex & Cleanroom',
     floor: 2,
-    location: 'Cleanroom Scrub Sink',
+    location: 'Cleanroom sink',
     issueType: 'Dripping Sink Tap',
-    description: 'Cold water tap drips continuously even when tightened firmly.',
+    description: 'The cold tap drips even when it is closed tight.',
     reportedAt: '2026-10-12T14:20:00+08:00',
     status: 'Reported',
     reporterName: 'Farah Nadia',
@@ -204,7 +205,7 @@ interface AppContextType {
   updateBuilding: (building: Building) => void;
   importReadings: (newReadings: MeterReading[]) => { importedCount: number; duplicateCount: number };
   updateSettings: (newSettings: Partial<AppSettings>) => void;
-  rerunDetection: () => void;
+  rerunDetection: (using?: AppSettings) => void;
   resetToDemoData: () => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -252,10 +253,10 @@ const STORAGE_KEYS = {
   SETTINGS: 'aqua_sentinel_settings_v4',
   BUILDINGS: 'aqua_sentinel_buildings_v4',
   READINGS: 'aqua_sentinel_readings_v4',
-  ALERTS: 'aqua_sentinel_alerts_v4',
-  INSPECTIONS: 'aqua_sentinel_inspections_v4',
+  ALERTS: 'aqua_sentinel_alerts_v5',
+  INSPECTIONS: 'aqua_sentinel_inspections_v5',
   USER_SESSION: 'aqua_sentinel_user_session_v4',
-  RESIDENT_REPORTS: 'aqua_sentinel_resident_reports_v4',
+  RESIDENT_REPORTS: 'aqua_sentinel_resident_reports_v5',
   REGISTERED_RESIDENTS: 'aqua_sentinel_registered_residents_v4',
 };
 
@@ -698,7 +699,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : a
       )
     );
-    showToast(`Alert acknowledged`);
+    showToast(`Marked as seen`);
   };
 
   const resolveAlert = (alertId: string, notes: string) => {
@@ -714,7 +715,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : a
       )
     );
-    showToast(`Alert resolved`);
+    showToast(`Alert closed as fixed`);
   };
 
   const markAlertFalsePositive = (alertId: string, reason: string) => {
@@ -828,7 +829,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               id: `TL-${Date.now()}`,
               timestamp: new Date().toISOString(),
               actor: currentUser.name,
-              action: `Status updated to ${status}${note ? `: ${note}` : ''}`,
+              action: note ?? JOB_STATUS[status].label,
             },
           ];
           return {
@@ -850,7 +851,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
     }
 
-    showToast(`Inspection status updated to ${status}.`);
+    showToast(`Moved to "${JOB_STATUS[status].label}"`);
   };
 
   const recordInspectionFindings = (id: string, findings: InspectionFindings) => {
@@ -874,7 +875,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 id: `TL-${Date.now()}`,
                 timestamp: new Date().toISOString(),
                 actor: findings.inspector,
-                action: `Findings recorded (Leak Confirmed: ${findings.leakConfirmed}). Status changed to ${nextStatus}.`,
+                action: findings.leakConfirmed === 'Yes' ? 'Leak found' : findings.leakConfirmed === 'No' ? 'No leak found' : 'Not sure yet',
                 note: findings.notes,
               },
             ],
@@ -915,7 +916,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 id: `TL-${Date.now()}`,
                 timestamp: new Date().toISOString(),
                 actor: repair.technician,
-                action: `Repair completed: ${repair.repairDescription}. Recorded as completed and reported to facility admin.`,
+                action: `Repaired: ${repair.repairDescription}`,
               },
             ],
           };
@@ -941,7 +942,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   ...a,
                   status: 'Resolved',
                   resolvedAt: new Date().toISOString(),
-                  resolutionNotes: `Repaired: ${repair.repairDescription}. Recorded as completed.`,
+                  resolutionNotes: repair.repairDescription,
                 }
               : a
           )
@@ -976,8 +977,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               {
                 id: `TL-${Date.now()}`,
                 timestamp: new Date().toISOString(),
-                actor: 'Verification Engine',
-                action: `Repair telemetry analyzed: ${analysis.result.status} (${analysis.result.reductionPercent}% reduction confirmed).`,
+                actor: 'Water meter',
+                action: `Repair checked, ${analysis.result.reductionPercent}% less water`,
                 note: analysis.result.notes,
               },
             ],
@@ -987,17 +988,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
     );
 
-    showToast(`Verification run: Status is ${analysis.result.status} (${analysis.result.reductionPercent}% reduction).`);
+    showToast(`Repair checked, ${analysis.result.reductionPercent}% less water`);
   };
 
   const addBuilding = (building: Building) => {
     setBuildings((prev) => [building, ...prev]);
-    showToast(`Building ${building.name} registered.`);
+    showToast(`${building.name} added`);
   };
 
   const updateBuilding = (building: Building) => {
     setBuildings((prev) => prev.map((b) => (b.id === building.id ? building : b)));
-    showToast(`Building ${building.name} updated.`);
+    showToast(`${building.name} saved`);
   };
 
   const importReadings = (newReadings: MeterReading[]) => {
@@ -1055,18 +1056,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`Settings saved`);
   };
 
-  const rerunDetection = () => {
+  const rerunDetection = (using = settings) => {
     const names: Record<string, string> = {};
     buildings.forEach((b) => {
       names[b.id] = b.name;
     });
 
-    const res = runAnomalyDetection(readings, names, settings, alerts, sensorReadings);
+    const res = runAnomalyDetection(readings, names, using, alerts, sensorReadings);
     setAlerts(res.alerts);
 
     setBuildings((prev) =>
       prev.map((b) => {
-        const scoreRes = calculateBuildingPriorityScore(b, res.alerts, settings);
+        const scoreRes = calculateBuildingPriorityScore(b, res.alerts, using);
         const bAlerts = res.alerts.filter((a) => a.buildingId === b.id && a.status !== 'Resolved');
         return {
           ...b,
@@ -1076,7 +1077,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
     );
 
-    showToast(`Detection engine evaluated ${readings.length} readings: ${res.alerts.length} active alerts.`);
+    showToast(`Checked ${readings.length.toLocaleString()} readings, ${res.alerts.length} alerts`);
   };
 
   const resetToDemoData = () => {

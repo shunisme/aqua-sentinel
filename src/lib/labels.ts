@@ -1,4 +1,4 @@
-import type { AlertSeverity, AnomalyAlert, AnomalyStatus, Building, DetectionRuleType, Inspection, InspectionStatus } from '../types';
+import type { AlertSeverity, AlertStatus, AnomalyAlert, AnomalyStatus, Building, DetectionRuleType, Inspection, InspectionStatus } from '../types';
 
 export type Tone = 'wet' | 'amber' | 'water' | 'ok' | 'none';
 
@@ -23,6 +23,15 @@ export const JOB_STATUS: Record<InspectionStatus, { label: string; tone: Tone }>
   'Closed Without Repair': { label: 'Closed', tone: 'none' },
 };
 
+export const ALERT_STATUS: Record<AlertStatus, { label: string; tone: Tone }> = {
+  New: { label: 'New', tone: 'wet' },
+  Acknowledged: { label: 'Seen', tone: 'amber' },
+  'Under Investigation': { label: 'Being checked', tone: 'water' },
+  'Inspection Created': { label: 'Inspection sent', tone: 'water' },
+  Resolved: { label: 'Fixed', tone: 'ok' },
+  'False Positive': { label: 'False alarm', tone: 'none' },
+};
+
 export const URGENCY_TONE: Record<AlertSeverity, Tone> = { Critical: 'wet', High: 'amber', Medium: 'water', Low: 'none' };
 
 export const BUILDING_STATUS: Record<AnomalyStatus, { label: string; tone: Tone }> = {
@@ -38,6 +47,12 @@ export const isJobClosed = (job: Inspection) => CLOSED.includes(job.status);
 export const isAlertOpen = (a: AnomalyAlert) => a.status !== 'Resolved' && a.status !== 'False Positive';
 
 const SEVERITY: AlertSeverity[] = ['Critical', 'High', 'Medium', 'Low'];
+
+/** What a job is about in a few words. */
+export function jobProblem(job: Inspection, alerts: AnomalyAlert[]): string {
+  const alert = alerts.find((a) => a.id === job.alertId);
+  return alert ? RULE_LABEL[alert.rule] : job.findings?.causeSuspected ?? job.id;
+}
 
 /** The one open alert that best explains why a building is flagged. */
 export function mainAlert(alerts: AnomalyAlert[], buildingId: string): AnomalyAlert | undefined {

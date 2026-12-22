@@ -72,18 +72,16 @@ export function verifyRepairOutcome(
 
   if (postHours === 0) {
     status = 'Pending';
-    notes = 'Awaiting post-repair meter telemetry to commence verification.';
+    notes = 'No meter readings since the repair yet.';
   } else if (postHours < 24) {
     status = 'Preliminary';
-    notes = `Preliminary observation (${postHours} hours post-repair). Observed reduction of ${reductionPercent}%. Full 48-hour continuous verification recommended.`;
+    notes = `${reductionPercent}% less water in the first ${postHours} hours. Two full days are needed to be sure.`;
   } else if (reductionPercent > 10) {
     status = postHours >= 48 ? 'Verified' : 'Preliminary';
-    notes = `Sustained post-repair reduction of ${reductionPercent}% observed over ${postHours} hours. Telemetry indicates successful flow restoration to baseline.`;
+    notes = `${reductionPercent}% less water over ${postHours} hours since the repair.`;
   } else {
     status = 'Failed';
-    notes = `Post-repair consumption has not demonstrated significant reduction (-${Math.abs(
-      reductionPercent
-    )}%). Further on-site inspection recommended.`;
+    notes = 'The meter shows no real drop since the repair. Check the site again.';
   }
 
   // Calculate cumulative savings

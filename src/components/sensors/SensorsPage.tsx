@@ -1,67 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ComposedChart,
-  CartesianGrid,
-  Line,
-  ReferenceArea,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { ChevronRight } from 'lucide-react';
+import { ComposedChart, CartesianGrid, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useApp } from '../../context/AppContext';
 import { useSensorFeed } from '../../hooks/useSensorFeed';
-import {
-  HISTORY_HOURS,
-  OFFLINE_AFTER_S,
-  SensorDevice,
-  SensorEvent,
-  SensorStatus,
-  WET_THRESHOLD,
-} from '../../services/sensorFeed';
+import type { Tone } from '../../lib/labels';
+import { HISTORY_HOURS, OFFLINE_AFTER_S, SensorDevice, SensorEvent, SensorStatus, WET_THRESHOLD } from '../../services/sensorFeed';
+import { DetailPanel, Facts } from '../common/DetailPanel';
+import { Status } from '../common/Status';
 
 interface SensorsPageProps {
   onOpenCreateInspection: (buildingId?: string, alertId?: string) => void;
 }
 
-/* ---------- formatting ---------- */
-
-const clock = (t: number) =>
-  new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-
-const clockSeconds = (t: number) =>
-  new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-/** Heartbeat age, the signature detail: "8 s", "4 min", "2 h". */
-export const age = (ms: number) => {
-  const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s} s`;
-  const m = Math.round(s / 60);
-  if (m < 60) return `${m} min`;
-  return `${Math.floor(m / 60)} h`;
-};
-
-const duration = (ms: number) => {
-  const m = Math.max(1, Math.round(ms / 60000));
-  if (m < 60) return `${m} min`;
-  const h = Math.floor(m / 60);
-  const rest = m % 60;
-  return rest ? `${h} h ${rest} min` : `${h} h`;
-};
-
-const STATUS_LABEL: Record<SensorStatus, string> = {
-  wet: 'Water detected',
-  dry: 'Dry',
-  offline: 'Offline',
-};
-
-const STATUS_DOT: Record<SensorStatus, string> = {
-  wet: 'bg-wet',
-  dry: 'bg-ok',
-  offline: 'bg-ink-3',
-};
-
+const HOUR = 3600 * 1000;
+const TONE: Record<SensorStatus, Tone> = { wet: 'wet', dry: 'ok', offline: 'none' };
+const ORDER: SensorStatus[] = ['wet', 'offline', 'dry'];
 const EVENT_TEXT: Record<SensorEvent['kind'], string> = {
   wet: 'Water detected',
   dry: 'Dried out',
@@ -69,40 +22,40 @@ const EVENT_TEXT: Record<SensorEvent['kind'], string> = {
   online: 'Back online',
 };
 
-const EVENT_DOT: Record<SensorEvent['kind'], string> = {
-  wet: 'bg-wet',
-  dry: 'bg-ok',
-  offline: 'bg-ink-3',
-  online: 'bg-ink-3',
+const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+/** "8 s", "4 min", "2 h" */
+const duration = (ms: number) => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return `${s} s`;
+  const m = Math.round(s / 60);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h`;
 };
 
-const StatusDot: React.FC<{ className: string }> = ({ className }) => (
-  <span className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${className}`} aria-hidden="true" />
-);
-
-/* ---------- page ---------- */
+function statusText(d: SensorDevice, now: number): string {
+  if (d.status === 'offline') return `Offline for ${duration(now - d.lastSeen)}`;
+  if (d.status === 'dry') return 'Dry';
+  return d.wetSince && now - d.wetSince >= 60_000 ? `Wet for ${duration(now - d.wetSince)}` : 'Wet';
+}
 
 export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection }) => {
-  const { buildings, alerts, setCurrentPage } = useApp();
+  const { buildings } = useApp();
   const feed = useSensorFeed();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [show, setShow] = useState<'all' | SensorStatus>('all');
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name || id;
-
-  const wet = feed.devices.filter((d) => d.status === 'wet');
-  const offline = feed.devices.filter((d) => d.status === 'offline');
-  const online = feed.devices.length - offline.length;
-  const openAlerts = alerts.filter((a) => a.status !== 'Resolved' && a.status !== 'False Positive');
-  const criticalAlerts = openAlerts.filter((a) => a.severity === 'Critical').length;
-  const buildingsCovered = new Set(feed.devices.map((d) => d.buildingId)).size;
-
-  const selected: SensorDevice | undefined =
-    feed.devices.find((d) => d.id === selectedId) || wet[0] || feed.devices[0];
+  const count = (s: SensorStatus) => feed.devices.filter((d) => d.status === s).length;
+  const rows = feed.devices
+    .filter((d) => show === 'all' || d.status === show)
+    .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.label.localeCompare(b.label));
+  const open = feed.devices.find((d) => d.id === openId);
+  const openEvents = open ? feed.events.filter((e) => e.deviceId === open.id).slice(0, 6) : [];
 
   if (feed.devices.length === 0) {
     return (
-      <div className="bg-white border border-line rounded-xl p-8 space-y-2 max-w-xl">
-        <h2 className="text-base font-medium text-ink">No sensor readings in the last {HISTORY_HOURS} hours</h2>
+      <div className="enterprise-card max-w-xl space-y-2 p-6">
+        <h2 className="text-base">No sensor readings in the last {HISTORY_HOURS} hours</h2>
         <p className="text-sm leading-6 text-ink-2">
           Register a board in the devices table, put the same ID and key in its config.h, then power it on. It posts as soon as it joins the Wi-Fi.
         </p>
@@ -111,390 +64,195 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
   }
 
   return (
-    <div className="space-y-6">
-      {/* Feed status */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-ink-3">
-        <span className="flex items-center gap-2">
-          <StatusDot className={feed.source === 'live' ? 'bg-ok' : 'bg-ink-3'} />
-          {feed.source === 'live' ? 'Live from your boards' : 'Simulated boards. Sign in with Supabase to see your own'}
-        </span>
-        <span className="tabular-nums text-[13px]">
-          {feed.lastRowAt ? `Last message ${clockSeconds(feed.lastRowAt)}` : 'No message yet'}
-        </span>
-      </div>
-
-      {/* Sensors reporting water */}
-      {wet.length > 0 ? (
-        <section className="bg-white border border-line rounded-xl">
-          <header className="px-5 pt-5 pb-3 flex items-baseline justify-between gap-4">
-            <h2 className="text-base font-medium text-ink">
-              {wet.length === 1 ? '1 sensor is reporting water' : `${wet.length} sensors are reporting water`}
-            </h2>
-            <button
-              onClick={() => setCurrentPage('alerts')}
-              className="text-[13px] text-water hover:text-water-deep cursor-pointer"
-            >
-              Leak alerts
-            </button>
-          </header>
-          <ul className="divide-y divide-raised">
-            {wet.map((d) => (
-              <li key={d.id} className="px-5 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <div className="flex items-center gap-3 min-w-0 flex-1 basis-64">
-                  <StatusDot className={STATUS_DOT.wet} />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-ink truncate">{d.label}</p>
-                    <p className="text-[13px] text-ink-3 truncate">{buildingName(d.buildingId)}</p>
-                  </div>
-                </div>
-                <div className="text-[13px] text-ink-2 w-40">
-                  Wet for <span className="text-ink tabular-nums">{d.wetSince ? duration(feed.now - d.wetSince) : 'under a minute'}</span>
-                </div>
-                <div className="tabular-nums text-[13px] text-ink-3 w-24">
-                  Level {Math.round(d.level)}
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setSelectedId(d.id)}
-                    className="h-8 px-3 rounded-lg text-[13px] text-ink border border-line hover:bg-page cursor-pointer"
-                  >
-                    Show trace
-                  </button>
-                  <button
-                    onClick={() => onOpenCreateInspection(d.buildingId)}
-                    className="h-8 px-3 rounded-lg text-[13px] font-medium text-white bg-ink hover:bg-ink-2 cursor-pointer"
-                  >
-                    Dispatch inspection
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <section className="bg-white border border-line rounded-xl px-5 py-4 flex items-center gap-3 text-sm text-ink-2">
-          <StatusDot className={STATUS_DOT.dry} />
-          Every sensor that is online reads dry
-        </section>
-      )}
-
-      {/* Figures */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Figure label="Sensors online" value={`${online}`} suffix={`of ${feed.devices.length}`} note={`${buildingsCovered} buildings covered`} />
-        <Figure
-          label="Reporting water"
-          value={`${wet.length}`}
-          note={
-            wet.length
-              ? `Longest wet for ${duration(Math.max(...wet.map((d) => feed.now - (d.wetSince || feed.now))))}`
-              : 'None right now'
-          }
-        />
-        <Figure
-          label="Not reporting"
-          value={`${offline.length}`}
-          note={offline.length ? `Silent for ${age(feed.now - Math.min(...offline.map((d) => d.lastSeen)))}` : `Offline after ${OFFLINE_AFTER_S / 60} min of silence`}
-        />
-        <Figure
-          label="Open leak alerts"
-          value={`${openAlerts.length}`}
-          note={`${criticalAlerts} critical, from meter readings`}
-          onClick={() => setCurrentPage('alerts')}
-        />
-      </div>
-
-      {/* Trace and events */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-        {selected && (
-          <section className="xl:col-span-2 bg-white border border-line rounded-xl p-5">
-            <header className="flex flex-wrap items-start justify-between gap-3 mb-4">
-              <div className="min-w-0">
-                <h2 className="text-base font-medium text-ink">Water level, last {HISTORY_HOURS} hours</h2>
-                <p className="text-[13px] text-ink-3 mt-1 truncate">
-                  {selected.label}, {buildingName(selected.buildingId)}
-                </p>
-              </div>
-              <label className="flex items-center gap-2 text-[13px] text-ink-3">
-                <span className="sr-only">Sensor</span>
-                <select
-                  value={selected.id}
-                  onChange={(e) => setSelectedId(e.target.value)}
-                  className="h-8 max-w-[240px] rounded-lg border border-line bg-white px-2 text-[13px] text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-water/30"
-                >
-                  {feed.devices.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </header>
-            <LevelTrace device={selected} now={feed.now} />
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3 text-[13px] text-ink-3">
-              <span className="flex items-center gap-2">
-                <span className="w-4 h-0.5 bg-water rounded-full" />
-                Level, %
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="w-4 border-t border-dashed border-ink-3" />
-                Counts as wet, {WET_THRESHOLD}%
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-sm bg-wet/10 border border-wet/20" />
-                Water detected
-              </span>
-            </div>
-          </section>
-        )}
-
-        <section className="bg-white border border-line rounded-xl">
-          <header className="px-5 pt-5 pb-3">
-            <h2 className="text-base font-medium text-ink">Events</h2>
-            <p className="text-[13px] text-ink-3 mt-1">Changes in sensor state, newest first</p>
-          </header>
-          {feed.events.length === 0 ? (
-            <p className="px-5 pb-5 text-[13px] text-ink-3">No changes in the last {HISTORY_HOURS} hours</p>
-          ) : (
-            <ol className="px-5 pb-4 max-h-[360px] overflow-y-auto">
-              {feed.events.slice(0, 30).map((e) => {
-                const device = feed.devices.find((d) => d.id === e.deviceId);
-                return (
-                  <li key={e.id}>
-                    <button
-                      onClick={() => setSelectedId(e.deviceId)}
-                      className="w-full grid grid-cols-[44px_8px_1fr] items-center gap-3 py-2 text-left rounded-md hover:bg-page cursor-pointer"
-                    >
-                      <span className="tabular-nums text-[13px] text-ink-3">{clock(e.at)}</span>
-                      <StatusDot className={EVENT_DOT[e.kind]} />
-                      <span className="min-w-0">
-                        <span className="block text-[13px] text-ink truncate">{EVENT_TEXT[e.kind]}</span>
-                        <span className="block text-[13px] text-ink-3 truncate">
-                          {device?.label || e.deviceId}, {buildingName(e.buildingId)}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </section>
-      </div>
-
-      {/* Device table */}
-      <section className="bg-white border border-line rounded-xl overflow-hidden">
-        <header className="px-5 pt-5 pb-3 flex items-baseline justify-between gap-4">
-          <h2 className="text-base font-medium text-ink">Sensors</h2>
-          <span className="tabular-nums text-[13px] text-ink-3">{feed.devices.length} devices</span>
-        </header>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-[13px]">
-            <thead>
-              <tr className="text-left text-[13px] text-ink-3 border-y border-line bg-page">
-                <th className="font-normal px-5 py-2">Sensor</th>
-                <th className="font-normal px-3 py-2">Building</th>
-                <th className="font-normal px-3 py-2">Status</th>
-                <th className="font-normal px-3 py-2 w-44">Level</th>
-                <th className="font-normal px-5 py-2 text-right">Last message</th>
-              </tr>
-            </thead>
-            <tbody>
-              {feed.devices.map((d) => {
-                const isSelected = selected?.id === d.id;
-                return (
-                  <tr
-                    key={d.id}
-                    onClick={() => setSelectedId(d.id)}
-                    className={`border-b border-raised last:border-b-0 cursor-pointer ${
-                      isSelected ? 'bg-raised' : 'hover:bg-page'
-                    }`}
-                  >
-                    <td className="px-5 py-3">
-                      <p className="text-ink">{d.label}</p>
-                      <p className="tabular-nums text-[13px] text-ink-3">{d.id}</p>
-                    </td>
-                    <td className="px-3 py-3 text-ink-2 max-w-[240px] truncate">{buildingName(d.buildingId)}</td>
-                    <td className="px-3 py-3">
-                      <span className="inline-flex items-center gap-2 text-ink">
-                        <StatusDot className={STATUS_DOT[d.status]} />
-                        {STATUS_LABEL[d.status]}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="relative h-1 flex-1 rounded-full bg-raised">
-                          <div
-                            className={`absolute inset-y-0 left-0 rounded-full ${
-                              d.status === 'offline' ? 'bg-line' : d.wet ? 'bg-wet' : 'bg-water'
-                            }`}
-                            style={{ width: `${Math.max(2, d.level)}%` }}
-                          />
-                          <div
-                            className="absolute -top-1 -bottom-1 w-px bg-ink-3"
-                            style={{ left: `${WET_THRESHOLD}%` }}
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <span className="tabular-nums text-[13px] text-ink w-6 text-right">{Math.round(d.level)}</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3 text-right tabular-nums text-[13px]">
-                      <span className={d.status === 'offline' ? 'text-ink' : 'text-ink-3'}>
-                        {age(feed.now - d.lastSeen)} ago
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="segmented">
+          <button aria-pressed={show === 'all'} onClick={() => setShow('all')}>All ({feed.devices.length})</button>
+          <button aria-pressed={show === 'wet'} onClick={() => setShow('wet')}>Wet ({count('wet')})</button>
+          <button aria-pressed={show === 'offline'} onClick={() => setShow('offline')}>Offline ({count('offline')})</button>
         </div>
-      </section>
+        {feed.source === 'demo' && <p className="text-[13px] text-ink-3">Sample sensors</p>}
+      </div>
+
+      <div className="enterprise-card overflow-hidden">
+        <table className="enterprise-table simple-table md:table-fixed">
+          <thead>
+            <tr>
+              <th className="md:w-[36%]">Sensor</th>
+              <th className="hidden md:table-cell">
+                <span className="flex justify-between"><span>{HISTORY_HOURS} hours ago</span><span>Now</span></span>
+              </th>
+              <th className="md:w-48">Status</th>
+              <th className="w-12"><span className="sr-only">Details</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((d) => (
+              <tr key={d.id} className="cursor-pointer" onClick={() => setOpenId(d.id)}>
+                <td>
+                  <button className="cursor-pointer text-left font-medium">{d.label}</button>
+                  <p className="mt-0.5 text-[13px] text-ink-3 md:truncate">{buildingName(d.buildingId)}</p>
+                </td>
+                <td className="hidden md:table-cell"><DayStrip device={d} now={feed.now} /></td>
+                <td className="tabular-nums"><Status tone={TONE[d.status]}>{statusText(d, feed.now)}</Status></td>
+                <td><ChevronRight className="h-[18px] w-[18px] text-ink-3" strokeWidth={1.5} aria-hidden="true" /></td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr><td colSpan={4} className="py-10 text-center text-ink-3">{show === 'wet' ? 'No sensor is wet' : 'Every sensor is reporting'}</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {open && (
+        <DetailPanel
+          title={open.label}
+          note={buildingName(open.buildingId)}
+          onClose={() => setOpenId(null)}
+          actions={
+            open.status === 'dry' ? undefined : (
+              <button
+                className="btn-primary"
+                onClick={() => {
+                  setOpenId(null);
+                  onOpenCreateInspection(open.buildingId);
+                }}
+              >
+                Dispatch inspection
+              </button>
+            )
+          }
+        >
+          <Facts
+            rows={[
+              ['Status', <Status tone={TONE[open.status]}>{statusText(open, feed.now)}</Status>],
+              ['Water level', open.status === 'offline' ? 'Unknown' : `${Math.round(open.level)}%`],
+              ['Last message', `${duration(feed.now - open.lastSeen)} ago`],
+              ['Board', open.id],
+            ]}
+          />
+          <section>
+            <h3 className="mb-3 text-sm">Water level, last {HISTORY_HOURS} hours</h3>
+            <LevelChart device={open} now={feed.now} />
+          </section>
+          {openEvents.length > 0 && (
+            <section>
+              <h3 className="mb-2 text-sm">What changed</h3>
+              <ol className="border-t border-line">
+                {openEvents.map((e) => (
+                  <li key={e.id} className="flex justify-between gap-4 border-b border-line py-3">
+                    <Status tone={e.kind === 'wet' ? 'wet' : e.kind === 'dry' ? 'ok' : 'none'}>{EVENT_TEXT[e.kind]}</Status>
+                    <span className="tabular-nums text-ink-3">{clock(e.at)}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </DetailPanel>
+      )}
     </div>
   );
 };
 
-/* ---------- figure card ---------- */
+type Run = [from: number, to: number];
 
-const Figure: React.FC<{
-  label: string;
-  value: string;
-  suffix?: string;
-  note: string;
-  onClick?: () => void;
-}> = ({ label, value, suffix, note, onClick }) => {
-  const Tag = onClick ? 'button' : 'div';
+/** The stretches in which a sensor reported, and those in which it was wet. */
+function useRuns(device: SensorDevice, now: number) {
+  const minute = Math.floor(now / 60_000) * 60_000;
+  const start = minute - HISTORY_HOURS * HOUR;
+  return useMemo(() => {
+    const online: Run[] = [];
+    const wet: Run[] = [];
+    let last: { t: number; wet: boolean } | null = null;
+    for (const p of device.series) {
+      if (p.t < start) continue;
+      const joined = last !== null && p.t - last.t <= OFFLINE_AFTER_S * 1000;
+      if (joined) online[online.length - 1][1] = p.t;
+      else online.push([p.t, p.t]);
+      if (joined && last!.wet) wet[wet.length - 1][1] = p.t;
+      else if (p.wet) wet.push([p.t, p.t]);
+      last = p;
+    }
+    return { start, end: minute, online, wet };
+  }, [device.series, start, minute]);
+}
+
+/** One day of a sensor as a pipe: grey while dry, red while wet, empty while silent. */
+const DayStrip: React.FC<{ device: SensorDevice; now: number }> = ({ device, now }) => {
+  const { start, end, online, wet } = useRuns(device, now);
+  const place = ([a, b]: Run, least: number) => ({ left: `${((a - start) / (end - start)) * 100}%`, width: `max(${least}px, ${((b - a) / (end - start)) * 100}%)` });
   return (
-    <Tag
-      onClick={onClick}
-      className={`text-left bg-white border border-line rounded-xl p-5 ${
-        onClick ? 'hover:border-line cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-water/30' : ''
-      }`}
+    <span
+      role="img"
+      aria-label={wet.length ? `Wet ${wet.length === 1 ? 'once' : `${wet.length} times`} in the last ${HISTORY_HOURS} hours` : `Not wet in the last ${HISTORY_HOURS} hours`}
+      className="relative block h-2 overflow-hidden rounded"
     >
-      <p className="text-[13px] text-ink-3">{label}</p>
-      <p className="mt-3 flex items-baseline gap-2">
-        <span className="text-[32px] leading-none font-medium text-ink tabular-nums">{value}</span>
-        {suffix && <span className="text-sm text-ink-3">{suffix}</span>}
-      </p>
-      <p className="mt-3 text-[13px] text-ink-3">{note}</p>
-    </Tag>
+      {online.map((r) => <span key={r[0]} className="absolute inset-y-0 bg-line" style={place(r, 1)} />)}
+      {wet.map((r) => <span key={r[0]} className="absolute inset-y-0 bg-wet" style={place(r, 3)} />)}
+    </span>
   );
 };
 
-/* ---------- level trace ---------- */
+const TICK = { fill: '#626C71', fontSize: 12, fontFamily: 'Archivo Variable, sans-serif' };
+const BUCKET = 2 * 60_000;
 
-interface TracePoint {
+interface LevelPoint {
   t: number;
   level: number | null;
-  wet: boolean;
 }
 
-const LevelTrace: React.FC<{ device: SensorDevice; now: number }> = ({ device, now }) => {
-  const minuteNow = Math.floor(now / 60000) * 60000;
-  const start = minuteNow - HISTORY_HOURS * 3600 * 1000;
+const LevelChart: React.FC<{ device: SensorDevice; now: number }> = ({ device, now }) => {
+  const { start, end, wet } = useRuns(device, now);
 
-  const { data, wetRuns } = useMemo(() => {
-    const points: TracePoint[] = [];
-    const runs: Array<[number, number]> = [];
-    let runStart: number | null = null;
-    let prevT: number | null = null;
-
-    // Two-minute buckets keep the trace light; the highest level in each
-    // bucket is kept so short wet spikes still show.
-    const bucketMs = 2 * 60 * 1000;
-    const sampled: typeof device.series = [];
+  const points = useMemo(() => {
+    const out: LevelPoint[] = [];
     for (const p of device.series) {
       if (p.t < start) continue;
-      const last = sampled[sampled.length - 1];
-      if (last && Math.floor(last.t / bucketMs) === Math.floor(p.t / bucketMs)) {
-        if (p.level > last.level) sampled[sampled.length - 1] = { ...p, t: last.t };
-        else if (p.wet && !last.wet) last.wet = true;
-      } else {
-        sampled.push({ ...p });
+      const last = out[out.length - 1];
+      // The highest level in each two minutes is kept, so short wet spikes still show.
+      if (last && last.level !== null && Math.floor(last.t / BUCKET) === Math.floor(p.t / BUCKET)) {
+        last.level = Math.max(last.level, p.level);
+        continue;
       }
-    }
-
-    for (const p of sampled) {
       // Break the line where the sensor went silent.
-      if (prevT !== null && p.t - prevT > OFFLINE_AFTER_S * 1000) {
-        points.push({ t: prevT + 1, level: null, wet: false });
-      }
-      points.push({ t: p.t, level: p.level, wet: p.wet });
-      if (p.wet && runStart === null) runStart = p.t;
-      if (!p.wet && runStart !== null) {
-        runs.push([runStart, p.t]);
-        runStart = null;
-      }
-      prevT = p.t;
+      if (last && p.t - last.t > OFFLINE_AFTER_S * 1000) out.push({ t: last.t + 1, level: null });
+      out.push({ t: p.t, level: p.level });
     }
-    if (runStart !== null) runs.push([runStart, prevT ?? minuteNow]);
-    return { data: points, wetRuns: runs };
-  }, [device.series, start, minuteNow]);
-
-  const ticks = useMemo(() => {
-    const out: number[] = [];
-    const step = 4 * 3600 * 1000;
-    const first = Math.ceil(start / step) * step;
-    for (let t = first; t <= minuteNow; t += step) out.push(t);
     return out;
-  }, [start, minuteNow]);
+  }, [device.series, start]);
+
+  const ticks = [];
+  for (let t = Math.ceil(start / (6 * HOUR)) * 6 * HOUR; t <= end; t += 6 * HOUR) ticks.push(t);
 
   return (
-    <div className="h-[300px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-          <CartesianGrid stroke="#EAEDED" vertical={false} />
-          {wetRuns.map(([a, b]) => (
-            <ReferenceArea key={a} x1={a} x2={b} y1={0} y2={100} fill="#C2301C" fillOpacity={0.07} stroke="none" ifOverflow="hidden" />
-          ))}
-          <XAxis
-            dataKey="t"
-            type="number"
-            scale="time"
-            domain={[start, minuteNow]}
-            ticks={ticks}
-            tickFormatter={clock}
-            tick={{ fontSize: 11, fill: '#626C71', fontFamily: 'Archivo Variable, sans-serif' }}
-            tickLine={false}
-            axisLine={{ stroke: '#DDE1E2' }}
-          />
-          <YAxis
-            domain={[0, 100]}
-            ticks={[0, 25, 50, 75, 100]}
-            tick={{ fontSize: 11, fill: '#626C71', fontFamily: 'Archivo Variable, sans-serif' }}
-            tickLine={false}
-            axisLine={false}
-          />
-          <ReferenceLine y={WET_THRESHOLD} stroke="#626C71" strokeDasharray="4 4" strokeWidth={1} />
-          <Tooltip
-            cursor={{ stroke: '#626C71', strokeWidth: 1 }}
-            content={({ active, payload }) => {
-              if (!active || !payload || !payload.length) return null;
-              const p = payload[0].payload as TracePoint;
-              if (p.level === null) return null;
-              return (
-                <div className="bg-white border border-line rounded-lg px-3 py-2 shadow-[0_8px_24px_rgba(15,23,42,0.08)] text-[13px]">
-                  <p className="tabular-nums text-ink-3">{clock(p.t)}</p>
-                  <p className="mt-1 text-ink">
-                    Level <span className="tabular-nums">{Math.round(p.level)}</span>
-                    <span className="text-ink-3">, {p.wet ? 'water detected' : 'dry'}</span>
-                  </p>
-                </div>
-              );
-            }}
-          />
-          <Line
-            type="monotone"
-            dataKey="level"
-            stroke="#0B6B8F"
-            strokeWidth={2}
-            dot={false}
-            activeDot={{ r: 4, fill: '#0B6B8F', stroke: '#fff', strokeWidth: 2 }}
-            isAnimationActive={false}
-            connectNulls={false}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
+    <div>
+      <div className="h-44">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={points} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+            <CartesianGrid stroke="#EAEDED" vertical={false} />
+            {wet.map(([a, b]) => <ReferenceArea key={a} x1={a} x2={b} y1={0} y2={100} fill="#C2301C" fillOpacity={0.08} stroke="none" ifOverflow="hidden" />)}
+            <XAxis dataKey="t" type="number" scale="time" domain={[start, end]} ticks={ticks} tickFormatter={clock} tick={TICK} tickLine={false} tickMargin={8} stroke="#DDE1E2" />
+            <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v) => `${v}%`} tick={TICK} tickLine={false} axisLine={false} width={48} />
+            <ReferenceLine y={WET_THRESHOLD} stroke="#626C71" strokeDasharray="3 3" />
+            <Tooltip
+              isAnimationActive={false}
+              content={({ active, payload }) => {
+                const p = active ? (payload?.[0]?.payload as LevelPoint | undefined) : undefined;
+                if (!p || p.level === null) return null;
+                return (
+                  <div className="rounded-lg bg-ink px-3 py-2 text-[13px] leading-5 text-white">
+                    <p className="text-white/75">{clock(p.t)}</p>
+                    <p className="tabular-nums">{Math.round(p.level)}% water</p>
+                  </div>
+                );
+              }}
+            />
+            <Line type="monotone" dataKey="level" stroke="#0B6B8F" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="mt-3 flex items-center gap-2 text-[13px] text-ink-3"><span className="w-4 border-t border-dashed border-ink-3" />Counts as wet from {WET_THRESHOLD}%</p>
     </div>
   );
 };

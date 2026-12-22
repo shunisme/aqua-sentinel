@@ -16,13 +16,13 @@ export const HandcraftedEmptyState: React.FC<HandcraftedEmptyStateProps> = ({
   action,
 }) => {
   return (
-    <div className="p-8 text-center rounded-lg border border-[#E2E8F0] bg-white flex flex-col items-center justify-center shadow-2xs">
+    <div className="p-8 text-center rounded-lg border border-line bg-white flex flex-col items-center justify-center">
       {/* Precision Instrument Droplet Vector */}
-      <div className="w-12 h-12 mb-3 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center">
+      <div className="w-12 h-12 mb-3 rounded-full bg-raised border border-line flex items-center justify-center">
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#64748B"
+          stroke="#626C71"
           strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -32,17 +32,17 @@ export const HandcraftedEmptyState: React.FC<HandcraftedEmptyStateProps> = ({
         </svg>
       </div>
 
-      <h3 className="text-sm font-medium text-[#0F172A] mb-1">
+      <h3 className="text-sm font-medium text-ink mb-1">
         {title}
       </h3>
-      <p className="text-xs text-[#64748B] max-w-sm mb-4 leading-relaxed">
+      <p className="text-[13px] text-ink-3 max-w-sm mb-4 leading-relaxed">
         {description}
       </p>
 
       {action && (
         <button
           onClick={action.onClick}
-          className="px-3.5 py-1.5 rounded bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium transition-colors cursor-pointer shadow-2xs"
+          className="px-3.5 py-1.5 rounded-md bg-ink hover:bg-ink-2 text-white text-[13px] font-medium transition-colors cursor-pointer"
         >
           {action.label}
         </button>

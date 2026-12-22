@@ -57,47 +57,35 @@ export const SettingsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl w-full">
       {/* Top Header */}
-      <div className="bg-white p-5 rounded-lg border border-[#E8E4DC] shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl sm:text-2xl font-medium font-medium text-[#0F172A] tracking-tight">
-              Settings & Leak Detection Rules
-            </h1>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F0FDF4] text-[#2E6F56] border border-[#BBF7D0] font-medium">
-              SYSTEM CONFIG
-            </span>
-          </div>
-          <p className="text-xs text-[#707972]">
-            Adjust leak detection sensitivity, priority formula weights, and campus water rates.
-          </p>
-        </div>
+      <div className="bg-white p-5 rounded-lg border border-line flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-ink-2">Changes apply to new readings. Re-check to apply them to old ones too</p>
 
         <div className="flex items-center gap-2">
           <button
             onClick={handleRerun}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1A2838] hover:bg-[#2A3C50] text-white rounded-md text-xs font-medium transition-colors cursor-pointer shadow-xs border border-[#1A2838]"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-ink hover:bg-ink-2 text-white rounded-md text-[13px] font-medium transition-colors cursor-pointer border border-ink"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#38BDF8]" />
-            <span>Re-check All Leaks</span>
+            <RefreshCw className="w-3.5 h-3.5 text-water" />
+            <span>Re-check all readings</span>
           </button>
         </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Section 1: Organisation & Financial Tariffs */}
-        <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-[#1A64C8]" />
-              <span>Campus Organisation & Utility Tariff (Financial Calculations)</span>
+        <div className="bg-white p-5 rounded-lg border border-line space-y-4">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 className="text-[13px] font-medium text-ink flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-water" />
+              <span>Campus and water price</span>
             </h2>
-            <span className="text-[11px] text-[#64748B]">Affects financial loss and savings audit models</span>
+            <span className="text-[13px] text-ink-3">Used to work out money lost and saved</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
-                Organisation / Campus Authority Name
+              <label className="block text-[13px] font-medium text-ink mb-1">
+                Campus name
               </label>
               <input
                 type="text"
@@ -105,12 +93,12 @@ export const SettingsPage: React.FC = () => {
                 onChange={(e) =>
                   setFormSettings({ ...formSettings, orgName: e.target.value })
                 }
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water text-ink"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
+              <label className="block text-[13px] font-medium text-ink mb-1">
                 Water Utility Tariff (RM per m³) *
               </label>
               <input
@@ -125,9 +113,9 @@ export const SettingsPage: React.FC = () => {
                     waterTariffRMPerM3: parseFloat(e.target.value) || 2.20,
                   })
                 }
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
               />
-              <p className="text-[10px] text-[#64748B] mt-1">
+              <p className="text-[13px] text-ink-3 mt-1">
                 Current standard: RM 2.20 / m³ (Air Selangor Commercial Band 1 / Educational Institution)
               </p>
             </div>
@@ -135,26 +123,23 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Section 2: Anomaly Detection Engine Sensitivity */}
-        <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
-              <Zap className="w-4 h-4 text-[#B9822B]" />
-              <span>Telemetry Anomaly Detection Rules (SPIKE, CONTINUOUS_OVERNIGHT, REPEATED_NIGHTTIME)</span>
+        <div className="bg-white p-5 rounded-lg border border-line space-y-4">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 className="text-[13px] font-medium text-ink flex items-center gap-2">
+              <Zap className="w-4 h-4 text-amber" />
+              <span>When a meter raises an alert</span>
             </h2>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FAF3E7] text-[#B9822B] border border-[#ECD9B7]">
-              DETECTION LOGIC
-            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Rule A Settings */}
-            <div className="p-3.5 bg-[#F8FAFC] rounded-md space-y-3 border border-[#E2E8F0]">
-              <h3 className="text-xs font-medium text-[#0F172A]">
-                Rule 1: Unexpected Consumption Spike
+            <div className="p-3.5 bg-page rounded-md space-y-3 border border-line">
+              <h3 className="text-[13px] font-medium text-ink">
+                Sudden spike
               </h3>
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">
-                  Ratio Threshold (% of diurnal baseline)
+                <label className="block text-[13px] font-medium text-ink-3 mb-1">
+                  Share of normal use (%)
                 </label>
                 <input
                   type="number"
@@ -167,14 +152,14 @@ export const SettingsPage: React.FC = () => {
                       spikeThresholdPercent: parseInt(e.target.value) || 200,
                     })
                   }
-                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
+                  className="w-full text-[13px] px-3 py-1.5 bg-white border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
                 />
-                <span className="text-[10px] text-[#64748B]">Default: 200% (2.0x expected)</span>
+                <span className="text-[13px] text-ink-3">Default 200%, twice the normal use</span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">
-                  Minimum Absolute Spike Delta (Litres/hour)
+                <label className="block text-[13px] font-medium text-ink-3 mb-1">
+                  Smallest spike to flag (L/hour)
                 </label>
                 <input
                   type="number"
@@ -187,21 +172,21 @@ export const SettingsPage: React.FC = () => {
                       minSpikeExcessLitres: parseInt(e.target.value) || 150,
                     })
                   }
-                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
+                  className="w-full text-[13px] px-3 py-1.5 bg-white border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
                 />
-                <span className="text-[10px] text-[#64748B]">Default: 150 L/hr excess</span>
+                <span className="text-[13px] text-ink-3">Default 150 L/hour</span>
               </div>
             </div>
 
             {/* Rule B Settings */}
-            <div className="p-3.5 bg-[#F8FAFC] rounded-md space-y-3 border border-[#E2E8F0]">
-              <h3 className="text-xs font-medium text-[#0F172A]">
-                Rule 2: Continuous Overnight Baseline Flow
+            <div className="p-3.5 bg-page rounded-md space-y-3 border border-line">
+              <h3 className="text-[13px] font-medium text-ink">
+                Flow all night
               </h3>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
-                    Start Hour (0-23)
+                  <label className="block text-[13px] font-medium text-ink-3 mb-1">
+                    Night starts (hour)
                   </label>
                   <input
                     type="number"
@@ -214,12 +199,12 @@ export const SettingsPage: React.FC = () => {
                         lowUsageStartHour: parseInt(e.target.value) || 1,
                       })
                     }
-                    className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
+                    className="w-full text-[13px] px-3 py-1.5 bg-white border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
-                    End Hour (0-23)
+                  <label className="block text-[13px] font-medium text-ink-3 mb-1">
+                    Night ends (hour)
                   </label>
                   <input
                     type="number"
@@ -232,14 +217,14 @@ export const SettingsPage: React.FC = () => {
                         lowUsageEndHour: parseInt(e.target.value) || 5,
                       })
                     }
-                    className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
+                    className="w-full text-[13px] px-3 py-1.5 bg-white border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">
-                  Consecutive Low-Usage Hours Required
+                <label className="block text-[13px] font-medium text-ink-3 mb-1">
+                  Hours in a row
                 </label>
                 <input
                   type="number"
@@ -252,14 +237,14 @@ export const SettingsPage: React.FC = () => {
                       continuousFlowMinHours: parseInt(e.target.value) || 3,
                     })
                   }
-                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
+                  className="w-full text-[13px] px-3 py-1.5 bg-white border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
                 />
-                <span className="text-[10px] text-[#64748B]">Default: 3 continuous hours</span>
+                <span className="text-[13px] text-ink-3">Default 3 hours</span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">
-                  Overnight Minimum Floor Flow (L/hr)
+                <label className="block text-[13px] font-medium text-ink-3 mb-1">
+                  Smallest flow to flag (L/hour)
                 </label>
                 <input
                   type="number"
@@ -272,54 +257,54 @@ export const SettingsPage: React.FC = () => {
                       continuousFlowThresholdLitres: parseInt(e.target.value) || 80,
                     })
                   }
-                  className="w-full text-xs px-3 py-1.5 bg-white border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
+                  className="w-full text-[13px] px-3 py-1.5 bg-white border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
                 />
-                <span className="text-[10px] text-[#64748B]">Default: 80 L/hr</span>
+                <span className="text-[13px] text-ink-3">Default 80 L/hour</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Section 3: Smart Inspection Priority Score Weights */}
-        <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
-              <Scale className="w-4 h-4 text-[#1A64C8]" />
-              <span>How Inspection Priority Scores Are Calculated</span>
+        <div className="bg-white p-5 rounded-lg border border-line space-y-4">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 className="text-[13px] font-medium text-ink flex items-center gap-2">
+              <Scale className="w-4 h-4 text-water" />
+              <span>How urgency is scored</span>
             </h2>
           </div>
 
           {/* Formula & Calculation Method Explanation */}
-          <div className="p-4 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] space-y-3 text-xs text-[#0F172A]">
-            <p className="font-medium text-[#0F172A]">
-              The Deterministic Multi-Factor Priority Score (0–100) is calculated as a weighted normalized composite of four operational metrics:
+          <div className="p-4 bg-page rounded-md border border-line space-y-3 text-[13px] text-ink">
+            <p className="font-medium text-ink">
+              Each part gets 0 to 100 points, then counts for the share you set below
             </p>
-            <div className="p-3 bg-white rounded border border-[#E2E8F0] font-mono text-[11px] text-[#0F2744]">
-              Priority Score = (Excess Flow × {formSettings.priorityWeights.potentialExcess}%) + (Persistence × {formSettings.priorityWeights.persistence}%) + (Severity × {formSettings.priorityWeights.severity}%) + (Evidence × {formSettings.priorityWeights.evidenceStrength}%)
+            <div className="p-3 bg-white rounded-md border border-line tabular-nums text-[13px] text-ink">
+              Urgency = (Extra water × {formSettings.priorityWeights.potentialExcess}%) + (How long × {formSettings.priorityWeights.persistence}%) + (Severity × {formSettings.priorityWeights.severity}%) + (Evidence × {formSettings.priorityWeights.evidenceStrength}%)
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] pt-1">
-              <div className="p-2.5 bg-white rounded border border-[#E2E8F0]">
-                <span className="font-medium text-[#1A64C8] block mb-1">1. Potential Excess Flow (0–100)</span>
-                <span className="text-[#64748B]">
-                  Evaluates daily excess volume in litres above expected baseline, scaled against an 8,000 L/day operational benchmark.
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px] pt-1">
+              <div className="p-2.5 bg-white rounded-md border border-line">
+                <span className="font-medium text-water block mb-1">Extra water</span>
+                <span className="text-ink-3">
+                  Litres a day above normal. 8,000 L/day scores 100.
                 </span>
               </div>
-              <div className="p-2.5 bg-white rounded border border-[#E2E8F0]">
-                <span className="font-medium text-[#B9822B] block mb-1">2. Anomaly Persistence (0–100)</span>
-                <span className="text-[#64748B]">
-                  Measures total duration of abnormal low-usage hours plus recurring multi-night frequency factors.
+              <div className="p-2.5 bg-white rounded-md border border-line">
+                <span className="font-medium text-amber block mb-1">How long</span>
+                <span className="text-ink-3">
+                  Hours it has been going on, and how many nights it came back.
                 </span>
               </div>
-              <div className="p-2.5 bg-white rounded border border-[#E2E8F0]">
-                <span className="font-medium text-[#B54747] block mb-1">3. Pattern Severity (0–100)</span>
-                <span className="text-[#64748B]">
-                  Engineering severity rating: Critical = 100 pts, High = 75 pts, Medium = 50 pts, Low = 25 pts.
+              <div className="p-2.5 bg-white rounded-md border border-line">
+                <span className="font-medium text-wet block mb-1">Severity</span>
+                <span className="text-ink-3">
+                  Critical scores 100, high 75, medium 50, low 25.
                 </span>
               </div>
-              <div className="p-2.5 bg-white rounded border border-[#E2E8F0]">
-                <span className="font-medium text-[#0F2744] block mb-1">4. Evidence Strength (0–100)</span>
-                <span className="text-[#64748B]">
-                  Telemetry confidence score: High = 100 pts, Moderate = 65 pts, Preliminary = 35 pts.
+              <div className="p-2.5 bg-white rounded-md border border-line">
+                <span className="font-medium text-ink block mb-1">Evidence</span>
+                <span className="text-ink-3">
+                  High scores 100, moderate 65, preliminary 35.
                 </span>
               </div>
             </div>
@@ -327,9 +312,9 @@ export const SettingsPage: React.FC = () => {
 
           <div className="space-y-4">
             <div>
-              <div className="flex items-center justify-between text-xs font-medium mb-1">
-                <span className="text-[#0F172A]">1. Potential Excess Volume Weight:</span>
-                <span className="text-[#1A64C8] font-mono font-medium">
+              <div className="flex items-center justify-between text-[13px] font-medium mb-1">
+                <span className="text-ink">Extra water:</span>
+                <span className="text-water tabular-nums font-medium">
                   {formSettings.priorityWeights.potentialExcess}%
                 </span>
               </div>
@@ -347,14 +332,14 @@ export const SettingsPage: React.FC = () => {
                     },
                   })
                 }
-                className="w-full accent-[#1A64C8] cursor-pointer"
+                className="w-full accent-water cursor-pointer"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs font-medium mb-1">
-                <span className="text-[#0F172A]">2. Anomaly Persistence Weight:</span>
-                <span className="text-[#B9822B] font-mono font-medium">
+              <div className="flex items-center justify-between text-[13px] font-medium mb-1">
+                <span className="text-ink">How long:</span>
+                <span className="text-amber tabular-nums font-medium">
                   {formSettings.priorityWeights.persistence}%
                 </span>
               </div>
@@ -372,14 +357,14 @@ export const SettingsPage: React.FC = () => {
                     },
                   })
                 }
-                className="w-full accent-[#B9822B] cursor-pointer"
+                className="w-full accent-amber cursor-pointer"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs font-medium mb-1">
-                <span className="text-[#0F172A]">3. Pattern Severity Weight:</span>
-                <span className="text-[#B54747] font-mono font-medium">
+              <div className="flex items-center justify-between text-[13px] font-medium mb-1">
+                <span className="text-ink">Severity:</span>
+                <span className="text-wet tabular-nums font-medium">
                   {formSettings.priorityWeights.severity}%
                 </span>
               </div>
@@ -397,14 +382,14 @@ export const SettingsPage: React.FC = () => {
                     },
                   })
                 }
-                className="w-full accent-[#B54747] cursor-pointer"
+                className="w-full accent-wet cursor-pointer"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs font-medium mb-1">
-                <span className="text-[#0F172A]">4. Evidence Strength Weight:</span>
-                <span className="text-[#0F2744] font-mono font-medium">
+              <div className="flex items-center justify-between text-[13px] font-medium mb-1">
+                <span className="text-ink">Evidence:</span>
+                <span className="text-ink tabular-nums font-medium">
                   {formSettings.priorityWeights.evidenceStrength}%
                 </span>
               </div>
@@ -422,56 +407,56 @@ export const SettingsPage: React.FC = () => {
                     },
                   })
                 }
-                className="w-full accent-[#0F2744] cursor-pointer"
+                className="w-full accent-ink cursor-pointer"
               />
             </div>
           </div>
         </div>
 
         {/* Section 4: Supabase Cloud Auth & Database Connection */}
-        <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#2C5B83]" />
-              <span>Supabase Cloud Authentication & Persistence</span>
+        <div className="bg-white p-5 rounded-lg border border-line space-y-4">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 className="text-[13px] font-medium text-ink flex items-center gap-2">
+              <Database className="w-4 h-4 text-line" />
+              <span>Supabase</span>
             </h2>
             <span
-              className={`text-[11px] font-mono px-2 py-0.5 rounded font-medium flex items-center gap-1.5 ${
+              className={`text-[13px] tabular-nums px-2 py-0.5 rounded-md font-medium flex items-center gap-1.5 ${
                 supabaseConfigured
-                  ? 'bg-[#EBF5EE] text-[#2E6F56] border border-[#CCE6D5]'
-                  : 'bg-[#F2ECE1] text-[#8C6B2D] border border-[#E0D3BE]'
+                  ? 'bg-ok-tint text-ok border border-ok-tint'
+                  : 'bg-amber-tint text-amber border border-amber-tint'
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  supabaseConfigured ? 'bg-[#2E6F56]' : 'bg-[#B27B2A]'
+                  supabaseConfigured ? 'bg-ok' : 'bg-amber'
                 }`}
               />
-              {supabaseConfigured ? 'SUPABASE CONNECTED' : 'SUPABASE UNCONFIGURED'}
+              {supabaseConfigured ? 'Connected' : 'Not connected'}
             </span>
           </div>
 
-          <p className="text-xs text-[#64748B]">
-            Aqua Sentinel connects to Supabase for multi-role authentication (Facility Admin, Repair Worker, Resident) and cloud session synchronization.
+          <p className="text-[13px] text-ink-3">
+            Supabase holds the accounts and the readings your boards send.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
-                Supabase Project URL
+              <label className="block text-[13px] font-medium text-ink mb-1">
+                Project URL
               </label>
               <input
                 type="url"
                 placeholder="https://your-project.supabase.co"
                 value={sbUrl}
                 onChange={(e) => setSbUrl(e.target.value)}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2C5B83] text-[#0F172A]"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-line text-ink"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
-                Supabase Anon Public API Key
+              <label className="block text-[13px] font-medium text-ink mb-1">
+                Anon key
               </label>
               <div className="relative">
                 <input
@@ -479,15 +464,15 @@ export const SettingsPage: React.FC = () => {
                   placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                   value={sbKey}
                   onChange={(e) => setSbKey(e.target.value)}
-                  className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#2C5B83] text-[#0F172A]"
+                  className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-line text-ink"
                 />
               </div>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-2">
-            <span className="text-[11px] text-[#64748B]">
-              Credentials can also be stored in <code className="bg-[#F1F5F9] px-1 py-0.5 rounded text-[#0F172A]">.env</code> as <code className="bg-[#F1F5F9] px-1 py-0.5 rounded text-[#0F172A]">VITE_SUPABASE_URL</code> and <code className="bg-[#F1F5F9] px-1 py-0.5 rounded text-[#0F172A]">VITE_SUPABASE_ANON_KEY</code>.
+            <span className="text-[13px] text-ink-3">
+              Credentials can also be stored in <code className="bg-raised px-1 py-0.5 rounded-md text-ink">.env</code> as <code className="bg-raised px-1 py-0.5 rounded-md text-ink">VITE_SUPABASE_URL</code> and <code className="bg-raised px-1 py-0.5 rounded-md text-ink">VITE_SUPABASE_ANON_KEY</code>.
             </span>
             <button
               type="button"
@@ -496,31 +481,31 @@ export const SettingsPage: React.FC = () => {
                 setSbSavedNotice(true);
                 setTimeout(() => setSbSavedNotice(false), 3000);
               }}
-              className="px-3.5 py-1.5 bg-[#1A2838] hover:bg-[#2A3C50] text-white rounded-md text-xs font-medium cursor-pointer flex items-center gap-1.5"
+              className="px-3.5 py-1.5 bg-ink hover:bg-ink-2 text-white rounded-md text-[13px] font-medium cursor-pointer flex items-center gap-1.5"
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#89B3D9]" />
-              <span>Apply Supabase Keys</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-water-deep" />
+              <span>Connect Supabase</span>
             </button>
           </div>
 
           {sbSavedNotice && (
-            <p className="text-xs text-[#2E6F56] font-medium font-mono">
+            <p className="text-[13px] text-ok font-medium tabular-nums">
               ✓ Supabase connection keys updated and re-initialized.
             </p>
           )}
         </div>
 
         {/* Save and Rerun Bar */}
-        <div className="p-4 bg-white rounded-lg border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs">
+        <div className="p-4 bg-white rounded-lg border border-line flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-[13px]">
             {isSaved ? (
-              <span className="text-[#2D6A4F] font-medium flex items-center gap-1 font-mono">
+              <span className="text-ok font-medium flex items-center gap-1 tabular-nums">
                 <CheckCircle2 className="w-4 h-4" />
-                Parameters successfully saved to local storage.
+                Saved
               </span>
             ) : (
-              <span className="text-[#64748B]">
-                Click save configuration or rerun engine to re-score telemetry.
+              <span className="text-ink-3">
+                Save and re-check also applies the new rules to old readings
               </span>
             )}
           </div>
@@ -528,16 +513,16 @@ export const SettingsPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="px-4 py-2 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] rounded-md text-xs font-medium transition-colors cursor-pointer"
+              className="px-4 py-2 bg-white hover:bg-page text-ink border border-line rounded-md text-[13px] font-medium transition-colors cursor-pointer"
             >
-              Save Configuration
+              Save
             </button>
             <button
               type="button"
               onClick={handleRerun}
-              className="px-4 py-2 bg-[#0F2744] hover:bg-[#1E3A5F] text-white rounded-md text-xs font-medium transition-colors cursor-pointer"
+              className="px-4 py-2 bg-ink hover:bg-ink-2 text-white rounded-md text-[13px] font-medium transition-colors cursor-pointer"
             >
-              Save & Rerun Engine
+              Save and re-check
             </button>
           </div>
         </div>

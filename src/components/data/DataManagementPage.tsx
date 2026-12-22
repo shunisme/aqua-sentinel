@@ -190,17 +190,17 @@ export const DataManagementPage: React.FC = () => {
   return (
     <div className="space-y-6 w-full">
       {/* Top Banner */}
-      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-lg border border-line flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl sm:text-2xl font-medium text-[#0F172A] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-medium text-ink">
               Telemetry Ingestion & CSV Data Management
             </h1>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2D6A4F] border border-[#BFDBFE] font-medium">
+            <span className="text-[13px] tabular-nums px-2 py-0.5 rounded-md bg-water-tint text-ok border border-water-tint font-medium">
               GATEWAY SYNC
             </span>
           </div>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-[13px] text-ink-3">
             Batch upload water meter CSV files, validate schema integrity, and recalculate anomaly detection models.
           </p>
         </div>
@@ -208,15 +208,15 @@ export const DataManagementPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={handleDownloadTemplate}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] rounded-md text-xs font-medium border border-[#E2E8F0] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-page text-ink rounded-md text-[13px] font-medium border border-line transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#64748B]" />
+            <Download className="w-3.5 h-3.5 text-ink-3" />
             <span>CSV Template</span>
           </button>
 
           <button
             onClick={() => setIsResetConfirmOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FBECEC] hover:bg-[#F8DCDC] text-[#B54747] rounded-md text-xs font-medium border border-[#EDBEBE] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-wet-tint hover:bg-wet-tint text-wet rounded-md text-[13px] font-medium border border-wet-tint transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Demo Dataset</span>
@@ -226,48 +226,48 @@ export const DataManagementPage: React.FC = () => {
 
       {/* Dataset Status Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white p-4 rounded-lg border border-[#E2E8F0] flex items-center justify-between">
+        <div className="bg-white p-4 rounded-lg border border-line flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-[#64748B] font-medium block">Registered Facilities</span>
-            <p className="text-xl font-mono font-medium text-[#0F172A] tabular-nums mt-0.5">{buildings.length}</p>
+            <span className="text-[13px] text-ink-3 font-medium block">Registered Facilities</span>
+            <p className="text-xl tabular-nums font-medium text-ink mt-0.5">{buildings.length}</p>
           </div>
-          <span className="text-[10px] font-mono text-[#2D6A4F] bg-[#EFF6FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
+          <span className="text-[13px] tabular-nums text-ok bg-water-tint px-2 py-0.5 rounded-md border border-water-tint">
             20 Monitored
           </span>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border border-[#E2E8F0] flex items-center justify-between">
+        <div className="bg-white p-4 rounded-lg border border-line flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-[#64748B] font-medium block">Telemetry Records in Cache</span>
-            <p className="text-xl font-mono font-medium text-[#0F172A] tabular-nums mt-0.5">
+            <span className="text-[13px] text-ink-3 font-medium block">Telemetry Records in Cache</span>
+            <p className="text-xl tabular-nums font-medium text-ink mt-0.5">
               {readings.length.toLocaleString()}
             </p>
           </div>
-          <span className="text-[10px] font-mono text-[#64748B] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#E2E8F0]">
+          <span className="text-[13px] tabular-nums text-ink-3 bg-page px-2 py-0.5 rounded-md border border-line">
             14-Day Baseline
           </span>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border border-[#E2E8F0] flex items-center justify-between">
+        <div className="bg-white p-4 rounded-lg border border-line flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-[#64748B] font-medium block">Storage Persistence</span>
-            <p className="text-sm font-medium text-[#0F172A] mt-1">Browser LocalStorage</p>
+            <span className="text-[13px] text-ink-3 font-medium block">Storage Persistence</span>
+            <p className="text-sm font-medium text-ink mt-1">Browser LocalStorage</p>
           </div>
-          <span className="text-[10px] font-mono text-[#2D6A4F] bg-[#EFF6FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
+          <span className="text-[13px] tabular-nums text-ok bg-water-tint px-2 py-0.5 rounded-md border border-water-tint">
             Active Cache
           </span>
         </div>
       </div>
 
       {/* File Upload Zone */}
-      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-3">
-        <h2 className="text-xs font-medium text-[#0F172A]">
+      <div className="bg-white p-5 rounded-lg border border-line space-y-3">
+        <h2 className="text-[13px] font-medium text-ink">
           Upload Meter Readings CSV File
         </h2>
 
         <div
           className={`border border-dashed rounded-lg p-6 text-center transition-colors relative cursor-pointer ${
-            dragActive ? 'border-[#1A64C8] bg-[#EFF6FF]' : 'border-[#E2E8F0] hover:border-[#1A64C8] bg-[#F8FAFC]'
+            dragActive ? 'border-water bg-water-tint' : 'border-line hover:border-water bg-page'
           }`}
           onDragOver={(e) => {
             e.preventDefault();
@@ -294,31 +294,31 @@ export const DataManagementPage: React.FC = () => {
           />
 
           <div className="flex flex-col items-center pointer-events-none">
-            <UploadCloud className="w-8 h-8 text-[#1A64C8] mb-1.5" />
-            <p className="text-xs font-medium text-[#0F172A]">
+            <UploadCloud className="w-8 h-8 text-water mb-1.5" />
+            <p className="text-[13px] font-medium text-ink">
               {selectedFileName ? selectedFileName : 'Drag and drop your CSV file here, or click to browse'}
             </p>
-            <p className="text-[11px] text-[#64748B] mt-0.5">
-              Required headers: <code className="font-mono bg-white px-1 py-0.2 rounded border border-[#E2E8F0]">building_id</code>,{' '}
-              <code className="font-mono bg-white px-1 py-0.2 rounded border border-[#E2E8F0]">timestamp</code>,{' '}
-              <code className="font-mono bg-white px-1 py-0.2 rounded border border-[#E2E8F0]">consumption_litres</code>
+            <p className="text-[13px] text-ink-3 mt-0.5">
+              Required headers: <code className="tabular-nums bg-white px-1 py-0.2 rounded-md border border-line">building_id</code>,{' '}
+              <code className="tabular-nums bg-white px-1 py-0.2 rounded-md border border-line">timestamp</code>,{' '}
+              <code className="tabular-nums bg-white px-1 py-0.2 rounded-md border border-line">consumption_litres</code>
             </p>
           </div>
         </div>
 
         {/* Validation Summary Card */}
         {importSummary && (
-          <div className="p-3.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 text-xs">
-              <span className="font-medium text-[#0F172A]">
+          <div className="p-3.5 rounded-md bg-page border border-line flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 text-[13px]">
+              <span className="font-medium text-ink">
                 Parsed {importSummary.totalRows} row(s):
               </span>
-              <span className="flex items-center gap-1 text-[#2D6A4F] font-mono font-medium bg-[#EFF6FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
+              <span className="flex items-center gap-1 text-ok tabular-nums font-medium bg-water-tint px-2 py-0.5 rounded-md border border-water-tint">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {importSummary.validRows} Valid
               </span>
               {importSummary.invalidRows > 0 && (
-                <span className="flex items-center gap-1 text-[#B54747] font-mono font-medium bg-[#FBECEC] px-2 py-0.5 rounded border border-[#EDBEBE]">
+                <span className="flex items-center gap-1 text-wet tabular-nums font-medium bg-wet-tint px-2 py-0.5 rounded-md border border-wet-tint">
                   <XCircle className="w-3.5 h-3.5" />
                   {importSummary.invalidRows} Errors Found
                 </span>
@@ -327,8 +327,8 @@ export const DataManagementPage: React.FC = () => {
 
             <div className="flex items-center gap-2">
               {importSummary.imported ? (
-                <div className="flex items-center gap-1.5 text-xs text-[#2D6A4F] font-medium font-mono">
-                  <CheckCircle2 className="w-4 h-4 text-[#2D6A4F]" />
+                <div className="flex items-center gap-1.5 text-[13px] text-ok font-medium tabular-nums">
+                  <CheckCircle2 className="w-4 h-4 text-ok" />
                   <span>
                     Successfully ingested {importSummary.importedCount} readings (
                     {importSummary.duplicateCount} duplicates skipped).
@@ -338,7 +338,7 @@ export const DataManagementPage: React.FC = () => {
                 <button
                   onClick={handleCommitImport}
                   disabled={importSummary.validRows === 0}
-                  className="px-3.5 py-1.5 bg-[#0F2744] hover:bg-[#1E3A5F] text-white rounded-md text-xs font-medium disabled:opacity-50 transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 bg-ink hover:bg-ink-2 text-white rounded-md text-[13px] font-medium disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   Commit & Ingest {importSummary.validRows} Valid Readings
                 </button>
@@ -350,19 +350,19 @@ export const DataManagementPage: React.FC = () => {
 
       {/* Row-Level Preview Table */}
       {parsedRows.length > 0 && (
-        <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
-          <div className="p-3 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
-            <h3 className="text-xs font-medium text-[#0F172A]">
+        <div className="bg-white rounded-lg border border-line overflow-hidden">
+          <div className="p-3 border-b border-line bg-page flex items-center justify-between">
+            <h3 className="text-[13px] font-medium text-ink">
               Parsed Preview Table (First {Math.min(10, parsedRows.length)} rows)
             </h3>
-            <span className="text-[11px] text-[#64748B]">
+            <span className="text-[13px] text-ink-3">
               Verify row format prior to committing to data cache
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] text-[#64748B] font-medium text-[10px] border-b border-[#E2E8F0]">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-page text-ink-3 font-medium text-[13px] border-b border-line">
                 <tr>
                   <th className="py-2.5 px-3.5">Row</th>
                   <th className="py-2.5 px-3.5">Facility ID</th>
@@ -372,26 +372,26 @@ export const DataManagementPage: React.FC = () => {
                   <th className="py-2.5 px-3.5">Validation Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] font-mono text-[11px]">
+              <tbody className="divide-y divide-line tabular-nums text-[13px]">
                 {parsedRows.slice(0, 10).map((r) => (
                   <tr
                     key={r.rowNum}
-                    className={`hover:bg-[#F8FAFC] ${r.isValid ? '' : 'bg-[#FBECEC]/40'}`}
+                    className={`hover:bg-page ${r.isValid ? '' : 'bg-wet-tint/40'}`}
                   >
-                    <td className="py-2 px-3.5 text-[#64748B]">#{r.rowNum}</td>
-                    <td className="py-2 px-3.5 font-medium text-[#0F172A]">{r.buildingId}</td>
-                    <td className="py-2 px-3.5 text-[#64748B]">{r.meterId}</td>
-                    <td className="py-2 px-3.5 text-[#64748B]">{r.timestamp}</td>
-                    <td className="py-2 px-3.5 font-medium text-[#0F172A] tabular-nums">
+                    <td className="py-2 px-3.5 text-ink-3">#{r.rowNum}</td>
+                    <td className="py-2 px-3.5 font-medium text-ink">{r.buildingId}</td>
+                    <td className="py-2 px-3.5 text-ink-3">{r.meterId}</td>
+                    <td className="py-2 px-3.5 text-ink-3">{r.timestamp}</td>
+                    <td className="py-2 px-3.5 font-medium text-ink tabular-nums">
                       {r.consumptionLitres.toLocaleString()} L
                     </td>
                     <td className="py-2 px-3.5">
                       {r.isValid ? (
-                        <span className="text-[10px] font-medium text-[#2D6A4F] bg-[#EFF6FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
+                        <span className="text-[13px] font-medium text-ok bg-water-tint px-2 py-0.5 rounded-md border border-water-tint">
                           ✓ Valid
                         </span>
                       ) : (
-                        <span className="text-[10px] font-medium text-[#B54747] bg-[#FBECEC] px-2 py-0.5 rounded border border-[#EDBEBE]">
+                        <span className="text-[13px] font-medium text-wet bg-wet-tint px-2 py-0.5 rounded-md border border-wet-tint">
                           {r.errors.join(', ')}
                         </span>
                       )}
@@ -406,21 +406,21 @@ export const DataManagementPage: React.FC = () => {
 
       {/* Factory Reset Confirmation Modal */}
       {isResetConfirmOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0F2744]/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-lg shadow-xl border border-[#E2E8F0] p-5 space-y-3">
-            <div className="flex items-center gap-2.5 text-[#B54747]">
+        <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-lg shadow-xl border border-line p-5 space-y-3">
+            <div className="flex items-center gap-2.5 text-wet">
               <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-              <h3 className="font-medium text-sm text-[#0F172A]">
+              <h3 className="font-medium text-sm text-ink">
                 Restore Baseline University Telemetry?
               </h3>
             </div>
-            <p className="text-xs text-[#64748B] leading-relaxed">
+            <p className="text-[13px] text-ink-3 leading-relaxed">
               This will reinitialize the 20 university facilities, 14 days of diurnal smart meter readings, active anomaly scenarios, and verified maintenance case studies.
             </p>
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-line">
               <button
                 onClick={() => setIsResetConfirmOpen(false)}
-                className="px-3.5 py-1.5 text-xs font-medium text-[#64748B] hover:bg-[#F8FAFC] rounded-md cursor-pointer"
+                className="px-3.5 py-1.5 text-[13px] font-medium text-ink-3 hover:bg-page rounded-md cursor-pointer"
               >
                 Cancel
               </button>
@@ -429,7 +429,7 @@ export const DataManagementPage: React.FC = () => {
                   resetToDemoData();
                   setIsResetConfirmOpen(false);
                 }}
-                className="px-4 py-1.5 bg-[#B54747] hover:bg-[#9E3A3A] text-white text-xs font-medium rounded-md cursor-pointer transition-colors"
+                className="px-4 py-1.5 bg-wet hover:bg-wet text-white text-[13px] font-medium rounded-md cursor-pointer transition-colors"
               >
                 Confirm Factory Reset
               </button>

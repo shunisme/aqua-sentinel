@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
@@ -17,11 +17,14 @@ import { ResidentPortalPage } from './components/resident/ResidentPortalPage';
 import { TechnicianDashboardPage } from './components/technician/TechnicianDashboardPage';
 import { CreateInspectionModal } from './components/maintenance/CreateInspectionModal';
 import { DemoScenarioRunner } from './components/common/DemoScenarioRunner';
-import { Lock } from 'lucide-react';
+import { LandingPage } from './components/landing/LandingPage';
+import { LivePreviewPage } from './components/preview/LivePreviewPage';
+import { navigate, usePath } from './lib/router';
+import { pageFromPath } from './lib/pages';
 
 const MainLayout: React.FC = () => {
-  const { currentPage, isAuthenticated, currentUser, themeMode } = useApp();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
+  const { currentPage, currentUser } = useApp();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [isCreateInspectionOpen, setIsCreateInspectionOpen] = useState(false);
   const [targetBuildingId, setTargetBuildingId] = useState<string | null>(null);
   const [targetAlertId, setTargetAlertId] = useState<string | null>(null);
@@ -32,31 +35,18 @@ const MainLayout: React.FC = () => {
     setIsCreateInspectionOpen(true);
   };
 
-  // If user is not authenticated or hasn't selected a session
-  if (!isAuthenticated) {
-    return <LoginPage />;
-  }
-
   return (
-    <div className="min-h-screen text-[#0F172A] flex font-sans bg-[#F8FAFC]">
-      {/* Left Navigation Sidebar */}
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        setCollapsed={setSidebarCollapsed}
-      />
+    <div className="min-h-screen bg-page text-ink">
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-      {/* Main Content Area */}
-      <div
-        className={`flex-1 min-w-0 flex flex-col min-h-screen transition-[margin] duration-200 ${
-          sidebarCollapsed ? 'ml-16' : 'ml-60'
-        }`}
-      >
-        <Header onOpenCreateInspection={() => handleOpenCreateInspection()} />
+      <div className="flex min-h-screen min-w-0 flex-col lg:ml-60 print:ml-0">
+        <Header onOpenCreateInspection={() => handleOpenCreateInspection()} onOpenMenu={() => setMenuOpen(true)} />
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 w-full max-w-[1600px] animate-fade-in">
+        <main key={currentPage} className="animate-fade-in w-full max-w-[1600px] flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-8">
           {currentPage === 'sensors' && (
             <SensorsPage onOpenCreateInspection={(bId, aId) => handleOpenCreateInspection(bId, aId)} />
           )}
+          {currentPage === 'preview' && <LivePreviewPage />}
           {currentPage === 'overview' && (
             currentUser.role === 'resident' ? (
               <ResidentPortalPage />
@@ -98,13 +88,7 @@ const MainLayout: React.FC = () => {
             currentUser.role === 'admin' ? (
               <SettingsPage />
             ) : (
-              <div className="bg-white p-8 rounded-lg border border-[#E2E8F0] text-center space-y-3 max-w-md mx-auto my-12 shadow-2xs">
-                <div className="w-12 h-12 rounded-full bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center mx-auto text-[#DC2626]">
-                  <Lock className="w-6 h-6" />
-                </div>
-                <h2 className="text-base font-medium text-[#0F172A]">Only facility admins can change settings</h2>
-
-              </div>
+              <p className="rounded-xl border border-line bg-white p-8 text-sm text-ink-2">Only facility admins can change settings</p>
             )
           )}
           {currentPage === 'resident_portal' && <ResidentPortalPage />}
@@ -115,10 +99,6 @@ const MainLayout: React.FC = () => {
           )}
         </main>
 
-        <footer className="px-6 py-4 border-t border-[#E2E8F0] text-xs text-[#64748B] flex flex-wrap items-center justify-between gap-4 mt-auto">
-          <span>Aqua Sentinel, leak detection for campus buildings</span>
-          <span className="font-mono">v1.0</span>
-        </footer>
       </div>
 
       {/* Dispatch Inspection Ticket Modal */}
@@ -133,16 +113,46 @@ const MainLayout: React.FC = () => {
         defaultAlertId={targetAlertId}
       />
 
-      {/* Interactive Hackathon Pitch Demo Runner Widget */}
-      <DemoScenarioRunner />
+      {/* Walks one leak through the dashboard for a demo */}
+      {currentPage !== 'preview' && <DemoScenarioRunner />}
     </div>
   );
+};
+
+/** `/` is the website, `/signin` the sign-in page and `/app/<page>` the dashboard. */
+const Routes: React.FC = () => {
+  const path = usePath();
+  const { isAuthenticated, currentPage, setCurrentPage } = useApp();
+  const inApp = path === '/app' || path.startsWith('/app/');
+  const pageInPath = pageFromPath(path);
+
+  // Keep the address and the current page in step, whichever of them changed.
+  const settledPage = useRef(currentPage);
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (path === '/signin') {
+      settledPage.current = currentPage;
+      navigate(`/app/${currentPage}`, { replace: true });
+    } else if (inApp && currentPage !== settledPage.current) {
+      settledPage.current = currentPage;
+      navigate(`/app/${currentPage}`, { replace: !pageInPath });
+      window.scrollTo(0, 0);
+    } else if (inApp && pageInPath && pageInPath !== currentPage) {
+      settledPage.current = pageInPath;
+      setCurrentPage(pageInPath);
+    } else if (inApp && !pageInPath) {
+      navigate(`/app/${currentPage}`, { replace: true });
+    }
+  }, [path, currentPage, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (path === '/signin' || (inApp && !isAuthenticated)) return isAuthenticated ? null : <LoginPage />;
+  return inApp ? <MainLayout /> : <LandingPage />;
 };
 
 export default function App() {
   return (
     <AppProvider>
-      <MainLayout />
+      <Routes />
     </AppProvider>
   );
 }

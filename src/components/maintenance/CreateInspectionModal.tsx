@@ -66,17 +66,17 @@ export const CreateInspectionModal: React.FC<CreateInspectionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F2744]/40 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-lg rounded-lg shadow-lg border border-[#E2E8F0] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white w-full max-w-lg rounded-lg shadow-lg border border-line overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-5 py-3.5 bg-[#0F2744] text-white flex items-center justify-between border-b border-[#1E3A5F]">
+        <div className="px-5 py-3.5 bg-ink text-white flex items-center justify-between border-b border-ink">
           <div className="flex items-center gap-2">
-            <ClipboardList className="w-4 h-4 text-[#60A5FA]" />
-            <h3 className="font-medium text-sm text-white">Dispatch Inspection Work Order</h3>
+            <ClipboardList className="w-4 h-4 text-water" />
+            <h3 className="font-medium text-sm text-white">Dispatch inspection</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 text-[#94A3B8] hover:text-white rounded hover:bg-[#1E3A5F] transition-colors cursor-pointer"
+            className="p-1 text-ink-3 hover:text-white rounded-md hover:bg-ink-2 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -85,13 +85,13 @@ export const CreateInspectionModal: React.FC<CreateInspectionModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#0F172A] mb-1">
+            <label className="block text-[13px] font-medium text-ink mb-1">
               Campus Facility *
             </label>
             <select
               value={buildingId}
               onChange={(e) => setBuildingId(e.target.value)}
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] bg-white text-[#0F172A] cursor-pointer"
+              className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water bg-white text-ink cursor-pointer"
             >
               {buildings.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -103,13 +103,13 @@ export const CreateInspectionModal: React.FC<CreateInspectionModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
+              <label className="block text-[13px] font-medium text-ink mb-1">
                 Assigned Plumber / Specialist *
               </label>
               <select
                 value={assignedInspector}
                 onChange={(e) => setAssignedInspector(e.target.value)}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] bg-white text-[#0F172A] cursor-pointer"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water bg-white text-ink cursor-pointer"
               >
                 {inspectors.map((ins) => (
                   <option key={ins} value={ins}>
@@ -120,7 +120,7 @@ export const CreateInspectionModal: React.FC<CreateInspectionModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
+              <label className="block text-[13px] font-medium text-ink mb-1">
                 Target Due Date *
               </label>
               <input
@@ -128,51 +128,51 @@ export const CreateInspectionModal: React.FC<CreateInspectionModalProps> = ({
                 required
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono text-[#0F172A]"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0F172A] mb-1">
-              Symptoms / Anomaly Description
+            <label className="block text-[13px] font-medium text-ink mb-1">
+              What is wrong
             </label>
             <textarea
               rows={2}
               value={urgencyReason}
               onChange={(e) => setUrgencyReason(e.target.value)}
               placeholder="e.g. Continuous nocturnal minimum flow exceeding 185 L/hr between 01:00 and 05:00."
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
+              className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water text-ink"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0F172A] mb-1">
-              Recommended Inspection Protocol
+            <label className="block text-[13px] font-medium text-ink mb-1">
+              What to check
             </label>
             <textarea
               rows={2}
               value={recommendedAction}
               onChange={(e) => setRecommendedAction(e.target.value)}
               placeholder="e.g. Perform acoustic acoustic survey on secondary distribution headers; isolate hostel wing riser valves sequentially."
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
+              className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water text-ink"
             />
           </div>
 
           {/* Action buttons */}
-          <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#E2E8F0]">
+          <div className="pt-2 flex items-center justify-end gap-2 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 text-xs font-medium text-[#64748B] hover:bg-[#F8FAFC] rounded-md cursor-pointer"
+              className="px-3.5 py-1.5 text-[13px] font-medium text-ink-3 hover:bg-page rounded-md cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 text-xs font-medium bg-[#0F2744] hover:bg-[#1E3A5F] text-white rounded-md cursor-pointer transition-colors"
+              className="px-4 py-1.5 text-[13px] font-medium bg-ink hover:bg-ink-2 text-white rounded-md cursor-pointer transition-colors"
             >
-              Dispatch Ticket
+              Dispatch
             </button>
           </div>
         </form>

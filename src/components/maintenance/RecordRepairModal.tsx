@@ -38,22 +38,22 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F2744]/40 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-lg rounded-lg shadow-lg border border-[#E2E8F0] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white w-full max-w-lg rounded-lg shadow-lg border border-line overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-5 py-3.5 bg-[#0F2744] text-white flex items-center justify-between border-b border-[#1E3A5F]">
+        <div className="px-5 py-3.5 bg-ink text-white flex items-center justify-between border-b border-ink">
           <div className="flex items-center gap-2">
-            <Wrench className="w-4 h-4 text-[#60A5FA]" />
+            <Wrench className="w-4 h-4 text-water" />
             <div>
-              <h3 className="font-medium text-sm text-white">Record Completed Plumbing Repair</h3>
-              <p className="text-[11px] text-[#94A3B8]">
+              <h3 className="font-medium text-sm text-white">Record repair</h3>
+              <p className="text-[13px] text-ink-3">
                 {inspection.buildingName} ({inspection.id})
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 text-[#94A3B8] hover:text-white rounded hover:bg-[#1E3A5F] transition-colors cursor-pointer"
+            className="p-1 text-ink-3 hover:text-white rounded-md hover:bg-ink-2 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -62,15 +62,15 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {/* Diagnostic Context */}
-          <div className="p-3 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] text-xs space-y-1">
-            <span className="font-medium text-[#64748B] text-[10px] block">Diagnosed Problem:</span>
-            <p className="text-[#0F172A] font-medium">
+          <div className="p-3 bg-page rounded-md border border-line text-[13px] space-y-1">
+            <span className="font-medium text-ink-3 text-[13px] block">Problem:</span>
+            <p className="text-ink font-medium">
               {inspection.findings?.causeSuspected || inspection.urgencyReason}
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0F172A] mb-1">
+            <label className="block text-[13px] font-medium text-ink mb-1">
               Plumbing Work Executed *
             </label>
             <textarea
@@ -79,40 +79,40 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
               value={repairDescription}
               onChange={(e) => setRepairDescription(e.target.value)}
               placeholder="e.g. Replaced leaking cistern flapper valves and calibrated float arm on Level 2 & 3 washrooms."
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
+              className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water text-ink"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0F172A] mb-1">
-              Parts Replaced / Materials Consumed
+            <label className="block text-[13px] font-medium text-ink mb-1">
+              Parts used
             </label>
             <input
               type="text"
               value={partsReplaced}
               onChange={(e) => setPartsReplaced(e.target.value)}
               placeholder="e.g. 2x Fluidmaster 2-inch flapper, 1x 15mm isolation ball valve"
-              className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
+              className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water text-ink"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
-                Field Plumber / Contractor
+              <label className="block text-[13px] font-medium text-ink mb-1">
+                Repaired by
               </label>
               <input
                 type="text"
                 required
                 value={technician}
                 onChange={(e) => setTechnician(e.target.value)}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] text-[#0F172A]"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water text-ink"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
-                Direct Repair Cost (RM)
+              <label className="block text-[13px] font-medium text-ink mb-1">
+                Cost (RM)
               </label>
               <input
                 type="number"
@@ -120,32 +120,32 @@ export const RecordRepairModal: React.FC<RecordRepairModalProps> = ({
                 step="10"
                 value={costRM}
                 onChange={(e) => setCostRM(parseFloat(e.target.value) || 0)}
-                className="w-full text-xs px-3 py-2 border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] font-mono tabular-nums text-[#0F172A]"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water tabular-nums text-ink"
               />
             </div>
           </div>
 
-          <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-md text-xs text-[#166534] flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#16A34A] flex-shrink-0" />
+          <div className="p-3 bg-ok-tint border border-ok-tint rounded-md text-[13px] text-ok flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-ok flex-shrink-0" />
             <span>
               Submitting records this issue as <strong>Completed</strong>, restores building baseline, and reports resolution directly to administration.
             </span>
           </div>
 
           {/* Action buttons */}
-          <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#E2E8F0]">
+          <div className="pt-2 flex items-center justify-end gap-2 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 text-xs font-medium text-[#64748B] hover:bg-[#F8FAFC] rounded-md cursor-pointer"
+              className="px-3.5 py-1.5 text-[13px] font-medium text-ink-3 hover:bg-page rounded-md cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 text-xs font-medium bg-[#0F2744] hover:bg-[#1E3A5F] text-white rounded-md cursor-pointer transition-colors"
+              className="px-4 py-1.5 text-[13px] font-medium bg-ink hover:bg-ink-2 text-white rounded-md cursor-pointer transition-colors"
             >
-              Mark as Solved & Report to Admin
+              Mark solved
             </button>
           </div>
         </form>

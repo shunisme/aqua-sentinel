@@ -82,28 +82,13 @@ Security: devices can only write through the function (they cannot read anything
 
 ---
 
----
+## Pages
 
-## Leak sensors (ESP)
+- `/` is the public site. Its **Live preview** section is a 3D model of the under-sink prototype: a pipe joint leaks, water reaches the sensor, the ESP32 posts the reading and the dashboard raises the alert. The simulation uses the firmware's own numbers (200 ms sampling, 2 s settle time, raw 4095 when dry and 1200 when covered). Only the water is sped up.
+- `/signin` signs in with Supabase or opens the demo as any role.
+- `/app` is the dashboard. **Sensors** shows every board: dry, wet or offline, its level, a 24 hour trace and state changes. **Live preview** can follow one of your real boards once you are signed in.
 
-The **Sensors** page is the home screen. It shows every ESP water sensor: whether it is dry, wet or offline, its latest level, its signal, the time since its last heartbeat, a 24 hour level trace and a list of state changes.
-
-Without Supabase it runs on simulated sensors, so you can try it without hardware. To use real sensors:
-
-1. Run `supabase/sensor_readings.sql` in the Supabase SQL editor.
-2. Connect Supabase in Settings (or set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`).
-3. Have each board insert a row every 30 seconds:
-
-```
-POST https://<project>.supabase.co/rest/v1/sensor_readings
-apikey: <anon key>
-Authorization: Bearer <anon key>
-Content-Type: application/json
-
-{ "device_id": "esp-3c61a8", "building_id": "BLD-102", "wet": false, "level": 4.5, "rssi": -61 }
-```
-
-`level` is the sensor reading scaled to 0 to 100 (for an ESP32 analog pin, `reading * 100 / 4095`). The dashboard draws the wet threshold at 40. A sensor that sends nothing for 2 minutes shows as offline. Labels such as "Riser cupboard, level 3" come from the optional `sensor_devices` table.
+The dashboard converts raw sensor values to 0 to 100% with `LEVEL_RAW_DRY` and `LEVEL_RAW_WET` in `src/services/sensorFeed.ts`. They match `firmware/aqua_sentinel_node/config.example.h`, so if you calibrate a board, change both. A board shows as offline after 11 minutes, which is two missed 5 minute heartbeats.
 
 ---
 
@@ -113,6 +98,7 @@ Content-Type: application/json
 - **TypeScript**
 - **Tailwind CSS**
 - **Recharts**
+- **three.js** (live preview)
 - **Lucide Icons**
 - **Supabase**
 

@@ -57,9 +57,9 @@ const STATUS_LABEL: Record<SensorStatus, string> = {
 };
 
 const STATUS_DOT: Record<SensorStatus, string> = {
-  wet: 'bg-[#DC2626]',
-  dry: 'bg-[#16A34A]',
-  offline: 'bg-[#94A3B8]',
+  wet: 'bg-wet',
+  dry: 'bg-ok',
+  offline: 'bg-ink-3',
 };
 
 const EVENT_TEXT: Record<SensorEvent['kind'], string> = {
@@ -70,10 +70,10 @@ const EVENT_TEXT: Record<SensorEvent['kind'], string> = {
 };
 
 const EVENT_DOT: Record<SensorEvent['kind'], string> = {
-  wet: 'bg-[#DC2626]',
-  dry: 'bg-[#16A34A]',
-  offline: 'bg-[#94A3B8]',
-  online: 'bg-[#94A3B8]',
+  wet: 'bg-wet',
+  dry: 'bg-ok',
+  offline: 'bg-ink-3',
+  online: 'bg-ink-3',
 };
 
 const StatusDot: React.FC<{ className: string }> = ({ className }) => (
@@ -99,21 +99,12 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
   const selected: SensorDevice | undefined =
     feed.devices.find((d) => d.id === selectedId) || wet[0] || feed.devices[0];
 
-  if (feed.source === 'loading') {
-    return (
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-sm text-[#64748B]">
-        Connecting to sensors
-      </div>
-    );
-  }
-
   if (feed.devices.length === 0) {
     return (
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 space-y-2 max-w-xl">
-        <h2 className="text-base font-medium text-[#0F172A]">No sensor readings in the last {HISTORY_HOURS} hours</h2>
-        <p className="text-sm text-[#475569]">
-          The dashboard reads the sensor_readings table in Supabase. Each sensor should post a row with
-          device_id, building_id, wet, level and timestamp every 30 seconds.
+      <div className="bg-white border border-line rounded-xl p-8 space-y-2 max-w-xl">
+        <h2 className="text-base font-medium text-ink">No sensor readings in the last {HISTORY_HOURS} hours</h2>
+        <p className="text-sm leading-6 text-ink-2">
+          Register a board in the devices table, put the same ID and key in its config.h, then power it on. It posts as soon as it joins the Wi-Fi.
         </p>
       </div>
     );
@@ -122,56 +113,56 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
   return (
     <div className="space-y-6">
       {/* Feed status */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-[#64748B]">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-ink-3">
         <span className="flex items-center gap-2">
-          <StatusDot className={feed.source === 'supabase' ? 'bg-[#16A34A]' : 'bg-[#94A3B8]'} />
-          {feed.source === 'supabase' ? 'Live from Supabase, sensor_readings' : feed.sourceNote}
+          <StatusDot className={feed.source === 'live' ? 'bg-ok' : 'bg-ink-3'} />
+          {feed.source === 'live' ? 'Live from your boards' : 'Simulated boards. Sign in with Supabase to see your own'}
         </span>
-        <span className="font-mono text-xs tabular-nums">
-          {feed.lastRowAt ? `Last heartbeat ${clockSeconds(feed.lastRowAt)}` : 'No heartbeat yet'}
+        <span className="tabular-nums text-[13px]">
+          {feed.lastRowAt ? `Last message ${clockSeconds(feed.lastRowAt)}` : 'No message yet'}
         </span>
       </div>
 
       {/* Sensors reporting water */}
       {wet.length > 0 ? (
-        <section className="bg-white border border-[#E2E8F0] rounded-xl">
+        <section className="bg-white border border-line rounded-xl">
           <header className="px-5 pt-5 pb-3 flex items-baseline justify-between gap-4">
-            <h2 className="text-base font-medium text-[#0F172A]">
+            <h2 className="text-base font-medium text-ink">
               {wet.length === 1 ? '1 sensor is reporting water' : `${wet.length} sensors are reporting water`}
             </h2>
             <button
               onClick={() => setCurrentPage('alerts')}
-              className="text-[13px] text-[#1A64C8] hover:text-[#154F9E] cursor-pointer"
+              className="text-[13px] text-water hover:text-water-deep cursor-pointer"
             >
               Leak alerts
             </button>
           </header>
-          <ul className="divide-y divide-[#F1F5F9]">
+          <ul className="divide-y divide-raised">
             {wet.map((d) => (
               <li key={d.id} className="px-5 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
                 <div className="flex items-center gap-3 min-w-0 flex-1 basis-64">
                   <StatusDot className={STATUS_DOT.wet} />
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#0F172A] truncate">{d.label}</p>
-                    <p className="text-[13px] text-[#64748B] truncate">{buildingName(d.buildingId)}</p>
+                    <p className="text-sm font-medium text-ink truncate">{d.label}</p>
+                    <p className="text-[13px] text-ink-3 truncate">{buildingName(d.buildingId)}</p>
                   </div>
                 </div>
-                <div className="text-[13px] text-[#475569] w-40">
-                  Wet for <span className="text-[#0F172A] tabular-nums">{d.wetSince ? duration(feed.now - d.wetSince) : 'under a minute'}</span>
+                <div className="text-[13px] text-ink-2 w-40">
+                  Wet for <span className="text-ink tabular-nums">{d.wetSince ? duration(feed.now - d.wetSince) : 'under a minute'}</span>
                 </div>
-                <div className="font-mono text-xs text-[#64748B] tabular-nums w-24">
+                <div className="tabular-nums text-[13px] text-ink-3 w-24">
                   Level {Math.round(d.level)}
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setSelectedId(d.id)}
-                    className="h-8 px-3 rounded-lg text-[13px] text-[#0F172A] border border-[#E2E8F0] hover:bg-[#F8FAFC] cursor-pointer"
+                    className="h-8 px-3 rounded-lg text-[13px] text-ink border border-line hover:bg-page cursor-pointer"
                   >
                     Show trace
                   </button>
                   <button
                     onClick={() => onOpenCreateInspection(d.buildingId)}
-                    className="h-8 px-3 rounded-lg text-[13px] font-medium text-white bg-[#0F172A] hover:bg-[#1E293B] cursor-pointer"
+                    className="h-8 px-3 rounded-lg text-[13px] font-medium text-white bg-ink hover:bg-ink-2 cursor-pointer"
                   >
                     Dispatch inspection
                   </button>
@@ -181,7 +172,7 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
           </ul>
         </section>
       ) : (
-        <section className="bg-white border border-[#E2E8F0] rounded-xl px-5 py-4 flex items-center gap-3 text-sm text-[#475569]">
+        <section className="bg-white border border-line rounded-xl px-5 py-4 flex items-center gap-3 text-sm text-ink-2">
           <StatusDot className={STATUS_DOT.dry} />
           Every sensor that is online reads dry
         </section>
@@ -202,7 +193,7 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
         <Figure
           label="Not reporting"
           value={`${offline.length}`}
-          note={offline.length ? `Silent for ${age(feed.now - Math.min(...offline.map((d) => d.lastSeen)))}` : `Offline after ${OFFLINE_AFTER_S / 60} min without a heartbeat`}
+          note={offline.length ? `Silent for ${age(feed.now - Math.min(...offline.map((d) => d.lastSeen)))}` : `Offline after ${OFFLINE_AFTER_S / 60} min of silence`}
         />
         <Figure
           label="Open leak alerts"
@@ -215,20 +206,20 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
       {/* Trace and events */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         {selected && (
-          <section className="xl:col-span-2 bg-white border border-[#E2E8F0] rounded-xl p-5">
+          <section className="xl:col-span-2 bg-white border border-line rounded-xl p-5">
             <header className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div className="min-w-0">
-                <h2 className="text-base font-medium text-[#0F172A]">Water level, last {HISTORY_HOURS} hours</h2>
-                <p className="text-[13px] text-[#64748B] mt-1 truncate">
+                <h2 className="text-base font-medium text-ink">Water level, last {HISTORY_HOURS} hours</h2>
+                <p className="text-[13px] text-ink-3 mt-1 truncate">
                   {selected.label}, {buildingName(selected.buildingId)}
                 </p>
               </div>
-              <label className="flex items-center gap-2 text-[13px] text-[#64748B]">
+              <label className="flex items-center gap-2 text-[13px] text-ink-3">
                 <span className="sr-only">Sensor</span>
                 <select
                   value={selected.id}
                   onChange={(e) => setSelectedId(e.target.value)}
-                  className="h-8 max-w-[240px] rounded-lg border border-[#E2E8F0] bg-white px-2 text-[13px] text-[#0F172A] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1A64C8]/30"
+                  className="h-8 max-w-[240px] rounded-lg border border-line bg-white px-2 text-[13px] text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-water/30"
                 >
                   {feed.devices.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -239,30 +230,30 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
               </label>
             </header>
             <LevelTrace device={selected} now={feed.now} />
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3 text-xs text-[#64748B]">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3 text-[13px] text-ink-3">
               <span className="flex items-center gap-2">
-                <span className="w-4 h-0.5 bg-[#1A64C8] rounded-full" />
-                Level, 0 to 100
+                <span className="w-4 h-0.5 bg-water rounded-full" />
+                Level, %
               </span>
               <span className="flex items-center gap-2">
-                <span className="w-4 border-t border-dashed border-[#64748B]" />
-                Wet threshold, {WET_THRESHOLD}
+                <span className="w-4 border-t border-dashed border-ink-3" />
+                Counts as wet, {WET_THRESHOLD}%
               </span>
               <span className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-sm bg-[#DC2626]/10 border border-[#DC2626]/20" />
+                <span className="w-3 h-3 rounded-sm bg-wet/10 border border-wet/20" />
                 Water detected
               </span>
             </div>
           </section>
         )}
 
-        <section className="bg-white border border-[#E2E8F0] rounded-xl">
+        <section className="bg-white border border-line rounded-xl">
           <header className="px-5 pt-5 pb-3">
-            <h2 className="text-base font-medium text-[#0F172A]">Events</h2>
-            <p className="text-[13px] text-[#64748B] mt-1">Changes in sensor state, newest first</p>
+            <h2 className="text-base font-medium text-ink">Events</h2>
+            <p className="text-[13px] text-ink-3 mt-1">Changes in sensor state, newest first</p>
           </header>
           {feed.events.length === 0 ? (
-            <p className="px-5 pb-5 text-[13px] text-[#64748B]">No changes in the last {HISTORY_HOURS} hours</p>
+            <p className="px-5 pb-5 text-[13px] text-ink-3">No changes in the last {HISTORY_HOURS} hours</p>
           ) : (
             <ol className="px-5 pb-4 max-h-[360px] overflow-y-auto">
               {feed.events.slice(0, 30).map((e) => {
@@ -271,13 +262,13 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
                   <li key={e.id}>
                     <button
                       onClick={() => setSelectedId(e.deviceId)}
-                      className="w-full grid grid-cols-[44px_8px_1fr] items-center gap-3 py-2 text-left rounded-md hover:bg-[#F8FAFC] cursor-pointer"
+                      className="w-full grid grid-cols-[44px_8px_1fr] items-center gap-3 py-2 text-left rounded-md hover:bg-page cursor-pointer"
                     >
-                      <span className="font-mono text-xs text-[#64748B] tabular-nums">{clock(e.at)}</span>
+                      <span className="tabular-nums text-[13px] text-ink-3">{clock(e.at)}</span>
                       <StatusDot className={EVENT_DOT[e.kind]} />
                       <span className="min-w-0">
-                        <span className="block text-[13px] text-[#0F172A] truncate">{EVENT_TEXT[e.kind]}</span>
-                        <span className="block text-xs text-[#64748B] truncate">
+                        <span className="block text-[13px] text-ink truncate">{EVENT_TEXT[e.kind]}</span>
+                        <span className="block text-[13px] text-ink-3 truncate">
                           {device?.label || e.deviceId}, {buildingName(e.buildingId)}
                         </span>
                       </span>
@@ -291,21 +282,20 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
       </div>
 
       {/* Device table */}
-      <section className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+      <section className="bg-white border border-line rounded-xl overflow-hidden">
         <header className="px-5 pt-5 pb-3 flex items-baseline justify-between gap-4">
-          <h2 className="text-base font-medium text-[#0F172A]">Sensors</h2>
-          <span className="font-mono text-xs text-[#64748B] tabular-nums">{feed.devices.length} devices</span>
+          <h2 className="text-base font-medium text-ink">Sensors</h2>
+          <span className="tabular-nums text-[13px] text-ink-3">{feed.devices.length} devices</span>
         </header>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-[13px]">
             <thead>
-              <tr className="text-left text-xs text-[#64748B] border-y border-[#E2E8F0] bg-[#F8FAFC]">
+              <tr className="text-left text-[13px] text-ink-3 border-y border-line bg-page">
                 <th className="font-normal px-5 py-2">Sensor</th>
                 <th className="font-normal px-3 py-2">Building</th>
                 <th className="font-normal px-3 py-2">Status</th>
                 <th className="font-normal px-3 py-2 w-44">Level</th>
-                <th className="font-normal px-3 py-2 text-right">Signal</th>
-                <th className="font-normal px-5 py-2 text-right">Last heartbeat</th>
+                <th className="font-normal px-5 py-2 text-right">Last message</th>
               </tr>
             </thead>
             <tbody>
@@ -315,44 +305,41 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
                   <tr
                     key={d.id}
                     onClick={() => setSelectedId(d.id)}
-                    className={`border-b border-[#F1F5F9] last:border-b-0 cursor-pointer ${
-                      isSelected ? 'bg-[#F1F5F9]' : 'hover:bg-[#F8FAFC]'
+                    className={`border-b border-raised last:border-b-0 cursor-pointer ${
+                      isSelected ? 'bg-raised' : 'hover:bg-page'
                     }`}
                   >
                     <td className="px-5 py-3">
-                      <p className="text-[#0F172A]">{d.label}</p>
-                      <p className="font-mono text-xs text-[#64748B]">{d.id}</p>
+                      <p className="text-ink">{d.label}</p>
+                      <p className="tabular-nums text-[13px] text-ink-3">{d.id}</p>
                     </td>
-                    <td className="px-3 py-3 text-[#475569] max-w-[240px] truncate">{buildingName(d.buildingId)}</td>
+                    <td className="px-3 py-3 text-ink-2 max-w-[240px] truncate">{buildingName(d.buildingId)}</td>
                     <td className="px-3 py-3">
-                      <span className="inline-flex items-center gap-2 text-[#0F172A]">
+                      <span className="inline-flex items-center gap-2 text-ink">
                         <StatusDot className={STATUS_DOT[d.status]} />
                         {STATUS_LABEL[d.status]}
                       </span>
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="relative h-1 flex-1 rounded-full bg-[#F1F5F9]">
+                        <div className="relative h-1 flex-1 rounded-full bg-raised">
                           <div
                             className={`absolute inset-y-0 left-0 rounded-full ${
-                              d.status === 'offline' ? 'bg-[#CBD5E1]' : d.wet ? 'bg-[#DC2626]' : 'bg-[#1A64C8]'
+                              d.status === 'offline' ? 'bg-line' : d.wet ? 'bg-wet' : 'bg-water'
                             }`}
                             style={{ width: `${Math.max(2, d.level)}%` }}
                           />
                           <div
-                            className="absolute -top-1 -bottom-1 w-px bg-[#94A3B8]"
+                            className="absolute -top-1 -bottom-1 w-px bg-ink-3"
                             style={{ left: `${WET_THRESHOLD}%` }}
                             aria-hidden="true"
                           />
                         </div>
-                        <span className="font-mono text-xs text-[#0F172A] tabular-nums w-6 text-right">{Math.round(d.level)}</span>
+                        <span className="tabular-nums text-[13px] text-ink w-6 text-right">{Math.round(d.level)}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-right font-mono text-xs text-[#64748B] tabular-nums">
-                      {d.rssi !== null ? `${d.rssi} dBm` : '–'}
-                    </td>
-                    <td className="px-5 py-3 text-right font-mono text-xs tabular-nums">
-                      <span className={d.status === 'offline' ? 'text-[#0F172A]' : 'text-[#64748B]'}>
+                    <td className="px-5 py-3 text-right tabular-nums text-[13px]">
+                      <span className={d.status === 'offline' ? 'text-ink' : 'text-ink-3'}>
                         {age(feed.now - d.lastSeen)} ago
                       </span>
                     </td>
@@ -380,16 +367,16 @@ const Figure: React.FC<{
   return (
     <Tag
       onClick={onClick}
-      className={`text-left bg-white border border-[#E2E8F0] rounded-xl p-5 ${
-        onClick ? 'hover:border-[#CBD5E1] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A64C8]/30' : ''
+      className={`text-left bg-white border border-line rounded-xl p-5 ${
+        onClick ? 'hover:border-line cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-water/30' : ''
       }`}
     >
-      <p className="text-[13px] text-[#64748B]">{label}</p>
+      <p className="text-[13px] text-ink-3">{label}</p>
       <p className="mt-3 flex items-baseline gap-2">
-        <span className="text-[32px] leading-none font-medium text-[#0F172A] tabular-nums">{value}</span>
-        {suffix && <span className="text-sm text-[#64748B]">{suffix}</span>}
+        <span className="text-[32px] leading-none font-medium text-ink tabular-nums">{value}</span>
+        {suffix && <span className="text-sm text-ink-3">{suffix}</span>}
       </p>
-      <p className="mt-3 text-xs text-[#64748B]">{note}</p>
+      <p className="mt-3 text-[13px] text-ink-3">{note}</p>
     </Tag>
   );
 };
@@ -456,9 +443,9 @@ const LevelTrace: React.FC<{ device: SensorDevice; now: number }> = ({ device, n
     <div className="h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-          <CartesianGrid stroke="#F1F5F9" vertical={false} />
+          <CartesianGrid stroke="#EAEDED" vertical={false} />
           {wetRuns.map(([a, b]) => (
-            <ReferenceArea key={a} x1={a} x2={b} y1={0} y2={100} fill="#DC2626" fillOpacity={0.07} stroke="none" ifOverflow="hidden" />
+            <ReferenceArea key={a} x1={a} x2={b} y1={0} y2={100} fill="#C2301C" fillOpacity={0.07} stroke="none" ifOverflow="hidden" />
           ))}
           <XAxis
             dataKey="t"
@@ -467,30 +454,30 @@ const LevelTrace: React.FC<{ device: SensorDevice; now: number }> = ({ device, n
             domain={[start, minuteNow]}
             ticks={ticks}
             tickFormatter={clock}
-            tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'IBM Plex Mono, monospace' }}
+            tick={{ fontSize: 11, fill: '#626C71', fontFamily: 'Archivo Variable, sans-serif' }}
             tickLine={false}
-            axisLine={{ stroke: '#E2E8F0' }}
+            axisLine={{ stroke: '#DDE1E2' }}
           />
           <YAxis
             domain={[0, 100]}
             ticks={[0, 25, 50, 75, 100]}
-            tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'IBM Plex Mono, monospace' }}
+            tick={{ fontSize: 11, fill: '#626C71', fontFamily: 'Archivo Variable, sans-serif' }}
             tickLine={false}
             axisLine={false}
           />
-          <ReferenceLine y={WET_THRESHOLD} stroke="#64748B" strokeDasharray="4 4" strokeWidth={1} />
+          <ReferenceLine y={WET_THRESHOLD} stroke="#626C71" strokeDasharray="4 4" strokeWidth={1} />
           <Tooltip
-            cursor={{ stroke: '#94A3B8', strokeWidth: 1 }}
+            cursor={{ stroke: '#626C71', strokeWidth: 1 }}
             content={({ active, payload }) => {
               if (!active || !payload || !payload.length) return null;
               const p = payload[0].payload as TracePoint;
               if (p.level === null) return null;
               return (
-                <div className="bg-white border border-[#E2E8F0] rounded-lg px-3 py-2 shadow-[0_8px_24px_rgba(15,23,42,0.08)] text-xs">
-                  <p className="font-mono text-[#64748B] tabular-nums">{clock(p.t)}</p>
-                  <p className="mt-1 text-[#0F172A]">
-                    Level <span className="font-mono tabular-nums">{Math.round(p.level)}</span>
-                    <span className="text-[#64748B]">, {p.wet ? 'water detected' : 'dry'}</span>
+                <div className="bg-white border border-line rounded-lg px-3 py-2 shadow-[0_8px_24px_rgba(15,23,42,0.08)] text-[13px]">
+                  <p className="tabular-nums text-ink-3">{clock(p.t)}</p>
+                  <p className="mt-1 text-ink">
+                    Level <span className="tabular-nums">{Math.round(p.level)}</span>
+                    <span className="text-ink-3">, {p.wet ? 'water detected' : 'dry'}</span>
                   </p>
                 </div>
               );
@@ -499,10 +486,10 @@ const LevelTrace: React.FC<{ device: SensorDevice; now: number }> = ({ device, n
           <Line
             type="monotone"
             dataKey="level"
-            stroke="#1A64C8"
+            stroke="#0B6B8F"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, fill: '#1A64C8', stroke: '#fff', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: '#0B6B8F', stroke: '#fff', strokeWidth: 2 }}
             isAnimationActive={false}
             connectNulls={false}
           />

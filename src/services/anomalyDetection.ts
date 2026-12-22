@@ -1,3 +1,4 @@
+import { levelPctFromRaw } from './sensorFeed';
 import {
   MeterReading,
   SensorReading,
@@ -106,8 +107,9 @@ export function detectSensorWetAlerts(
       const durationHours = Math.max(0, Math.round(((endMs - startMs) / 3600_000) * 100) / 100);
       const ongoing = !endedAt;
       const bName = buildingNames[first.buildingId] || first.buildingId;
-      const levels = episode.map((r) => r.level).filter((l): l is number => typeof l === 'number');
-      const peakLevel = levels.length > 0 ? Math.max(...levels) : null;
+      // Raw ADC values fall as water rises, so compare them as percentages.
+      const levels = episode.flatMap((r) => (typeof r.level === 'number' ? [levelPctFromRaw(r.level)] : []));
+      const peakLevel = levels.length > 0 ? Math.round(Math.max(...levels)) : null;
 
       const stamp = first.timestamp.slice(11, 19).replace(/:/g, '');
       const alertId = `${generateAlertId(deviceId, 'SENSOR_WET', first.timestamp)}-${stamp}`;
@@ -128,7 +130,7 @@ export function detectSensorWetAlerts(
         explanation: `Water sensor ${deviceId} in ${bName} reported WET at ${first.timestamp}${
           ongoing ? ' and is still wet' : `, dry again at ${endedAt}`
         } (${episode.length} wet reading${episode.length === 1 ? '' : 's'}${
-          peakLevel !== null ? `, peak level ${peakLevel}` : ''
+          peakLevel !== null ? `, peak level ${peakLevel}%` : ''
         }). A wet sensor is direct evidence of a leak, so this is raised as Critical immediately.`,
         evidenceStrength: 'High',
         status: existing ? existing.status : 'New',

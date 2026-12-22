@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
+import { shortDate } from '../../lib/dates';
 import { Inspection } from '../../types';
 import { RecordFindingsModal } from '../maintenance/RecordFindingsModal';
 import { RecordRepairModal } from '../maintenance/RecordRepairModal';
@@ -55,74 +56,60 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
   return (
     <div className="space-y-6 w-full">
       {/* Page Header */}
-      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
-              Repair Worker Hub
-            </h1>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1A64C8] border border-[#BFDBFE] font-medium">
-              WORK ORDERS
-            </span>
-          </div>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            View your assigned plumbing jobs, record diagnostic findings, and log completed pipe repairs.
-          </p>
-        </div>
-
+      <div className="bg-white p-5 rounded-lg border border-line flex flex-wrap items-center justify-between gap-4">
         {/* 3 Metric Tiles */}
         <div className="flex items-center gap-3">
-          <div className="bg-[#F8FAFC] px-3.5 py-2 rounded-md border border-[#E2E8F0] text-center min-w-[90px]">
-            <span className="text-[10px] text-[#64748B] font-medium block">Active Jobs</span>
-            <span className="text-lg font-mono font-medium text-[#0F172A] tabular-nums">{inProgressCount}</span>
+          <div className="bg-page px-3.5 py-2 rounded-md border border-line text-center min-w-[90px]">
+            <span className="text-[13px] text-ink-3 font-medium block">Open jobs</span>
+            <span className="text-lg tabular-nums font-medium text-ink">{inProgressCount}</span>
           </div>
-          <div className="bg-[#F8FAFC] px-3.5 py-2 rounded-md border border-[#E2E8F0] text-center min-w-[90px]">
-            <span className="text-[10px] text-[#64748B] font-medium block">Critical Tier</span>
-            <span className="text-lg font-mono font-medium text-[#DC2626] tabular-nums">{urgentCount}</span>
+          <div className="bg-page px-3.5 py-2 rounded-md border border-line text-center min-w-[90px]">
+            <span className="text-[13px] text-ink-3 font-medium block">Critical</span>
+            <span className="text-lg tabular-nums font-medium text-wet">{urgentCount}</span>
           </div>
-          <div className="bg-[#F8FAFC] px-3.5 py-2 rounded-md border border-[#E2E8F0] text-center min-w-[90px]">
-            <span className="text-[10px] text-[#64748B] font-medium block">Completed</span>
-            <span className="text-lg font-mono font-medium text-[#059669] tabular-nums">{completedCount}</span>
+          <div className="bg-page px-3.5 py-2 rounded-md border border-line text-center min-w-[90px]">
+            <span className="text-[13px] text-ink-3 font-medium block">Completed</span>
+            <span className="text-lg tabular-nums font-medium text-ok">{completedCount}</span>
           </div>
         </div>
       </div>
 
       {/* Tabs & Filter Bar */}
-      <div className="bg-white p-3 rounded-lg border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center bg-[#F1F5F9] p-0.5 rounded-md text-xs font-medium border border-[#E2E8F0]">
+      <div className="bg-white p-3 rounded-lg border border-line flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center bg-raised p-0.5 rounded-md text-[13px] font-medium border border-line">
           <button
             onClick={() => setActiveTab('my_jobs')}
-            className={`px-3 py-1.5 rounded transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
               activeTab === 'my_jobs'
-                ? 'bg-white text-[#0F172A] shadow-xs font-medium'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-white text-ink font-medium'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
-            My Assigned Jobs
+            My jobs
           </button>
           <button
             onClick={() => setActiveTab('all_jobs')}
-            className={`px-3 py-1.5 rounded transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
               activeTab === 'all_jobs'
-                ? 'bg-white text-[#0F172A] shadow-xs font-medium'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-white text-ink font-medium'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
-            All Work Orders
+            All jobs
           </button>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#64748B] font-medium">Filter Status:</span>
+          <span className="text-[13px] text-ink-3 font-medium">Status</span>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs bg-white px-2.5 py-1.5 rounded-md font-medium text-[#0F172A] border border-[#CBD5E1] outline-none cursor-pointer focus:border-[#1A64C8]"
+            className="text-[13px] bg-white px-2.5 py-1.5 rounded-md font-medium text-ink border border-line outline-none cursor-pointer focus:border-water"
           >
-            <option value="ALL">All Statuses</option>
+            <option value="ALL">Any status</option>
             <option value="Assigned">Assigned</option>
             <option value="Inspecting">Inspecting</option>
-            <option value="Repair Required">Repair Required</option>
+            <option value="Repair Required">Repair required</option>
             <option value="Verified">Completed</option>
           </select>
         </div>
@@ -139,67 +126,67 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
             myJobs.map((job) => (
               <div
                 key={job.id}
-                className="bg-white p-5 rounded-lg border border-[#E2E8F0] hover:border-[#1A64C8]/40 transition-colors space-y-4"
+                className="bg-white p-5 rounded-lg border border-line hover:border-water/40 transition-colors space-y-4"
               >
                 {/* Header Row */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F5F9] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-raised pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-medium px-2 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]">
+                    <span className="tabular-nums text-[13px] font-medium px-2 py-0.5 rounded-md bg-page border border-line text-ink">
                       {job.id}
                     </span>
-                    <h2 className="text-sm font-medium text-[#0F172A]">
+                    <h2 className="text-sm font-medium text-ink">
                       {job.buildingName}
                     </h2>
                     <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded font-medium border ${
+                      className={`text-[13px] tabular-nums px-2 py-0.5 rounded-md font-medium border ${
                         job.priorityTier === 'Critical'
-                          ? 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
+                          ? 'bg-wet-tint text-wet border-wet-tint'
                           : job.priorityTier === 'High'
-                          ? 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]'
-                          : 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
+                          ? 'bg-amber-tint text-amber border-amber-tint'
+                          : 'bg-ok-tint text-ok border-ok-tint'
                       }`}
                     >
                       {job.priorityTier} Priority (Score: {job.priorityScore})
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs">
+                  <div className="flex items-center gap-3 text-[13px]">
                     <span
-                      className={`px-2 py-0.5 rounded text-[11px] font-mono border font-medium ${
+                      className={`px-2 py-0.5 rounded-md text-[13px] tabular-nums border font-medium ${
                         job.status === 'Verified'
-                          ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
+                          ? 'bg-ok-tint text-ok border-ok-tint'
                           : job.status === 'Inspecting'
-                          ? 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]'
+                          ? 'bg-amber-tint text-amber border-amber-tint'
                           : job.status === 'Repair Required'
-                          ? 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
-                          : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]'
+                          ? 'bg-wet-tint text-wet border-wet-tint'
+                          : 'bg-page text-ink-3 border-line'
                       }`}
                     >
                       {job.status === 'Verified' ? 'Completed & Reported' : job.status}
                     </span>
-                    <span className="text-[#64748B] flex items-center gap-1 font-mono text-[11px]">
+                    <span className="text-ink-3 flex items-center gap-1 tabular-nums text-[13px]">
                       <Clock className="w-3.5 h-3.5" />
-                      Due: {job.dueDate}
+                      Due: {shortDate(job.dueDate)}
                     </span>
                   </div>
                 </div>
 
                 {/* Problem & Urgency Details */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-3 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] space-y-1">
-                    <span className="text-[10px] font-medium text-[#64748B] block">
-                      Current Reported Problem
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
+                  <div className="p-3 bg-page rounded-md border border-line space-y-1">
+                    <span className="text-[13px] font-medium text-ink-3 block">
+                      Problem
                     </span>
-                    <p className="text-[#0F172A] font-medium leading-relaxed">
+                    <p className="text-ink font-medium leading-relaxed">
                       {job.urgencyReason}
                     </p>
                   </div>
 
-                  <div className="p-3 bg-[#F8FAFC] rounded-md border border-[#E2E8F0] space-y-1">
-                    <span className="text-[10px] font-medium text-[#64748B] block">
-                      Recommended Engineering Action
+                  <div className="p-3 bg-page rounded-md border border-line space-y-1">
+                    <span className="text-[13px] font-medium text-ink-3 block">
+                      What to do
                     </span>
-                    <p className="text-[#0F172A] font-medium leading-relaxed">
+                    <p className="text-ink font-medium leading-relaxed">
                       {job.recommendedAction}
                     </p>
                   </div>
@@ -207,43 +194,43 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
 
                 {/* Findings If Logged */}
                 {job.findings && (
-                  <div className="p-3 bg-[#EFF6FF] rounded-md border border-[#BFDBFE] text-xs space-y-1">
-                    <span className="font-medium text-[#1E40AF] block">
+                  <div className="p-3 bg-water-tint rounded-md border border-water-tint text-[13px] space-y-1">
+                    <span className="font-medium text-water-deep block">
                       Field Diagnostics Logged by {job.findings.inspector}:
                     </span>
-                    <p className="text-[#1E3A5F]">
+                    <p className="text-ink">
                       <strong>Confirmed:</strong> {job.findings.leakConfirmed} • <strong>Cause:</strong> {job.findings.causeSuspected}
                     </p>
                     {job.findings.notes && (
-                      <p className="text-[#1E3A5F]">"{job.findings.notes}"</p>
+                      <p className="text-ink">"{job.findings.notes}"</p>
                     )}
                   </div>
                 )}
 
                 {/* Repair Summary If Completed */}
                 {job.repair && (
-                  <div className="p-3 bg-[#F0FDF4] rounded-md border border-[#BBF7D0] text-xs space-y-1">
-                    <span className="font-medium text-[#166534] flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
+                  <div className="p-3 bg-ok-tint rounded-md border border-ok-tint text-[13px] space-y-1">
+                    <span className="font-medium text-ok flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-ok" />
                       <span>Repair Completed & Reported to Admin by {job.repair.technician}</span>
                     </span>
-                    <p className="text-[#14532D]">
+                    <p className="text-ink">
                       <strong>Work Done:</strong> {job.repair.repairDescription}
                     </p>
-                    <p className="text-[#14532D]">
+                    <p className="text-ink">
                       <strong>Parts:</strong> {job.repair.partsReplaced || 'N/A'} • <strong>Cost:</strong> RM {job.repair.costRM}
                     </p>
                   </div>
                 )}
 
                 {/* Repair Worker Action Controls */}
-                <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-[#E2E8F0]">
+                <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-line">
                   {job.status === 'Assigned' && (
                     <button
                       onClick={() => updateInspectionStatus(job.id, 'Inspecting')}
-                      className="px-3.5 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium rounded transition-colors cursor-pointer shadow-2xs"
+                      className="px-3.5 py-1.5 bg-ink hover:bg-ink-2 text-white text-[13px] font-medium rounded-md transition-colors cursor-pointer"
                     >
-                      Start On-Site Inspection
+                      Start inspection
                     </button>
                   )}
 
@@ -251,34 +238,34 @@ export const TechnicianDashboardPage: React.FC<TechnicianDashboardPageProps> = (
                     <>
                       <button
                         onClick={() => setSelectedInspectionForFindings(job)}
-                        className="px-3 py-1.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] text-xs font-medium rounded transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        className="px-3 py-1.5 bg-white hover:bg-page text-ink border border-line text-[13px] font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5"
                       >
-                        <FileText className="w-3.5 h-3.5 text-[#1A64C8]" />
-                        <span>Update Diagnostic Notes</span>
+                        <FileText className="w-3.5 h-3.5 text-water" />
+                        <span>Add findings</span>
                       </button>
 
                       <button
                         onClick={() => updateInspectionStatus(job.id, 'Repair Required', 'Escalated: Specialized parts or contractor required')}
-                        className="px-3 py-1.5 bg-white hover:bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-xs font-medium rounded transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        className="px-3 py-1.5 bg-white hover:bg-wet-tint text-wet border border-wet-tint text-[13px] font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5"
                       >
                         <XCircle className="w-3.5 h-3.5" />
-                        <span>Escalate to Contractor</span>
+                        <span>Send to contractor</span>
                       </button>
 
                       <button
                         onClick={() => setSelectedInspectionForRepair(job)}
-                        className="px-3.5 py-1.5 bg-[#059669] hover:bg-[#047857] text-white text-xs font-medium rounded transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        className="px-3.5 py-1.5 bg-ok hover:bg-ok text-white text-[13px] font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5"
                       >
                         <CheckSquare className="w-3.5 h-3.5" />
-                        <span>Mark Solved & Report</span>
+                        <span>Mark solved</span>
                       </button>
                     </>
                   )}
 
                   {job.status === 'Verified' && (
-                    <span className="text-xs font-medium text-[#059669] flex items-center gap-1.5 font-mono py-1">
-                      <CheckCircle2 className="w-4 h-4 text-[#059669]" />
-                      <span>Completed & Verified</span>
+                    <span className="text-[13px] font-medium text-ok flex items-center gap-1.5 tabular-nums py-1">
+                      <CheckCircle2 className="w-4 h-4 text-ok" />
+                      <span>Repaired and checked</span>
                     </span>
                   )}
                 </div>

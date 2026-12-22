@@ -24,6 +24,7 @@ import {
   SensorSubscriptionStatus,
 } from '../services/sensorReadings';
 import { calculateBuildingPriorityScore } from '../services/priorityScorer';
+import { pageFromPath } from '../lib/pages';
 import { verifyRepairOutcome } from '../services/verificationEngine';
 import {
   isSupabaseConfigured,
@@ -261,7 +262,16 @@ const STORAGE_KEYS = {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState<NavigationPage>('sensors');
+  const [currentPage, setCurrentPage] = useState<NavigationPage>(() => {
+    const linked = pageFromPath(window.location.pathname);
+    if (linked) return linked;
+    try {
+      const role = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_SESSION) || 'null')?.role;
+      if (role === 'resident') return 'resident_portal';
+      if (role === 'technician') return 'technician_view';
+    } catch (e) {}
+    return 'sensors';
+  });
   const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(null);
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [selectedInspectionId, setSelectedInspectionId] = useState<string | null>(null);
@@ -362,7 +372,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const configured = isSupabaseConfigured();
     setSupabaseConfigured(configured);
     setSupabaseUrl(url);
-    showToast(configured ? 'Supabase connected!' : 'Supabase configuration saved.');
+    showToast(configured ? 'Supabase connected' : 'Supabase settings saved');
   };
 
   const signInWithSupabaseAuth = async (email: string, password: string) => {
@@ -401,7 +411,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { success: false, error: res.error };
     }
     if (res.emailConfirmationRequired) {
-      showToast('Registration successful! Please check your email inbox to confirm.');
+      showToast('Check your email to confirm the account');
       return { success: true, confirmationRequired: true };
     }
     if (res.user) {
@@ -466,7 +476,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setHasSupabaseSession(false);
     setIsAuthenticated(false);
     localStorage.removeItem(STORAGE_KEYS.USER_SESSION);
-    showToast('Signed out of Aqua Sentinel session.');
+    showToast('Signed out');
   };
 
   const switchRole = (newRole: UserRole) => {
@@ -482,7 +492,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCurrentPage('sensors');
     }
 
-    showToast(`Switched active view to ${user.roleTitle}`);
+    showToast(`Viewing as ${user.roleTitle}`);
   };
 
   // Initial state setup from demo data or localStorage
@@ -547,7 +557,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // ---------------------------------------------------------------------------
   // Live ESP sensor feed (Supabase sensor_readings + realtime)
   // ---------------------------------------------------------------------------
-  const MAX_SENSOR_READINGS = 2000;
+  const MAX_SENSOR_READINGS = 10000;
   const [sensorReadings, setSensorReadings] = useState<SensorReading[]>([]);
   const [sensorFeedStatus, setSensorFeedStatus] = useState<SensorSubscriptionStatus>('closed');
 
@@ -631,7 +641,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
       const first = newWetAlerts[0];
       showToast(
-        `CRITICAL: water detected by sensor ${first.deviceId} in ${first.buildingName}` +
+        `Water detected by sensor ${first.deviceId} in ${first.buildingName}` +
           (newWetAlerts.length > 1 ? ` (+${newWetAlerts.length - 1} more)` : '')
       );
     }
@@ -688,7 +698,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : a
       )
     );
-    showToast(`Alert acknowledged successfully.`);
+    showToast(`Alert acknowledged`);
   };
 
   const resolveAlert = (alertId: string, notes: string) => {
@@ -704,7 +714,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : a
       )
     );
-    showToast(`Alert resolved.`);
+    showToast(`Alert resolved`);
   };
 
   const markAlertFalsePositive = (alertId: string, reason: string) => {
@@ -720,7 +730,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : a
       )
     );
-    showToast(`Alert marked as False Positive.`);
+    showToast(`Marked as a false alarm`);
   };
 
   // Inspection Actions
@@ -804,7 +814,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       )
     );
 
-    showToast(`Inspection ticket ${newId} created successfully.`);
+    showToast(`${newId} dispatched`);
     return newInspection;
   };
 
@@ -873,7 +883,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return ins;
       })
     );
-    showToast(`Inspection findings recorded.`);
+    showToast(`Findings saved`);
   };
 
   const recordRepair = (id: string, repair: RepairRecord) => {
@@ -939,7 +949,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
-    showToast(`Repair recorded as completed and reported to admin.`);
+    showToast(`Repair recorded`);
   };
 
   const verifyInspectionRepair = (id: string) => {
@@ -1042,7 +1052,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateSettings = (newSettings: Partial<AppSettings>) => {
     const merged = { ...settings, ...newSettings };
     setSettings(merged);
-    showToast(`Settings updated.`);
+    showToast(`Settings saved`);
   };
 
   const rerunDetection = () => {
@@ -1087,7 +1097,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setResidentReports(INITIAL_RESIDENT_REPORTS);
     setRegisteredResidents(INITIAL_REGISTERED_RESIDENTS);
 
-    showToast(`All data reset to factory demo campus dataset.`);
+    showToast(`Demo data reset`);
   };
 
   // Resident Registration Actions
@@ -1153,7 +1163,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       status: 'Reported',
     };
     setResidentReports((prev) => [newReport, ...prev]);
-    showToast(`Leak report #${newReport.id} logged! Facilities team notified.`);
+    showToast(`Report ${newReport.id} sent to the repair team`);
   };
 
   const updateResidentReportStatus = (id: string, status: ResidentReport['status']) => {

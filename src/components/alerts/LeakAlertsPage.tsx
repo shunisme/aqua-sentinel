@@ -96,68 +96,50 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
-            Active Leak Alerts
-          </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Real-time flags for abnormal water spikes and continuous overnight flow across campus.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-xs font-medium font-mono">
-            {activeCount} Active Unresolved
-          </span>
-        </div>
-      </div>
-
       {/* Resident House Context Banner */}
       {isResident && (
-        <div className="bg-white border border-[#E2E8F0] rounded-md p-4 flex items-center justify-between">
+        <div className="bg-white border border-line rounded-md p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-[#EFF6FF] text-[#0F2744] flex items-center justify-center border border-[#BFDBFE]">
+            <div className="w-8 h-8 rounded-md bg-water-tint text-ink flex items-center justify-center border border-water-tint">
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-medium text-[#0F172A]">
+              <p className="text-[13px] font-medium text-ink">
                 My Residence: {residentBuilding?.name || 'Hostel Block C'}
               </p>
-              <p className="text-[11px] text-[#64748B]">
-                Isolated telemetry events for meter {residentBuilding?.meterId || 'MTR-102'}.
+              <p className="text-[13px] text-ink-3">
+                Alerts from meter {residentBuilding?.meterId || 'MTR-102'}.
               </p>
             </div>
           </div>
-          <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#0F2744] border border-[#BFDBFE]">
+          <span className="text-[13px] tabular-nums px-2 py-0.5 rounded-md bg-water-tint text-ink border border-water-tint">
             {activeCount} Active Alert{activeCount !== 1 ? 's' : ''}
           </span>
         </div>
       )}
 
       {/* Controls Bar */}
-      <div className="bg-white p-3.5 rounded-md border border-[#E2E8F0]">
+      <div className="bg-white p-3.5 rounded-md border border-line">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[240px]">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search alerts by ID, facility, or rule..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded outline-none focus:border-[#1A64C8] focus:bg-white text-[#0F172A] placeholder:text-[#94A3B8]"
+              className="w-full pl-9 pr-3 py-1.5 text-[13px] bg-page border border-line rounded-md outline-none focus:border-water focus:bg-white text-ink placeholder:text-ink-3"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-[13px]">
             {/* Severity Filter */}
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded text-xs font-medium text-[#0F172A] outline-none cursor-pointer"
+              className="bg-white border border-line px-2.5 py-1.5 rounded-md text-[13px] font-medium text-ink outline-none cursor-pointer"
             >
-              <option value="ALL">All Severities</option>
+              <option value="ALL">Any severity</option>
               <option value="Critical">Critical</option>
               <option value="High">High</option>
               <option value="Medium">Medium</option>
@@ -168,9 +150,9 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded text-xs font-medium text-[#0F172A] outline-none cursor-pointer"
+              className="bg-white border border-line px-2.5 py-1.5 rounded-md text-[13px] font-medium text-ink outline-none cursor-pointer"
             >
-              <option value="ALL">All Statuses</option>
+              <option value="ALL">Any status</option>
               <option value="New">New</option>
               <option value="Acknowledged">Acknowledged</option>
               <option value="Under Investigation">Under Investigation</option>
@@ -179,16 +161,16 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
             </select>
 
             {/* Sort */}
-            <div className="flex items-center gap-1.5 bg-[#F8FAFC] px-2.5 py-1.5 rounded border border-[#E2E8F0] text-xs">
-              <ArrowUpDown className="w-3.5 h-3.5 text-[#64748B]" />
+            <div className="flex items-center gap-1.5 bg-page px-2.5 py-1.5 rounded-md border border-line text-[13px]">
+              <ArrowUpDown className="w-3.5 h-3.5 text-ink-3" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent font-medium text-[#0F172A] outline-none cursor-pointer"
+                className="bg-transparent font-medium text-ink outline-none cursor-pointer"
               >
-                <option value="excess">Excess Volume</option>
-                <option value="date">Detection Time</option>
-                <option value="severity">Severity Level</option>
+                <option value="excess">Most water lost</option>
+                <option value="date">Newest</option>
+                <option value="severity">Most severe</option>
               </select>
             </div>
           </div>
@@ -196,16 +178,16 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
       </div>
 
       {/* Alerts Table */}
-      <div className="bg-white rounded-md border border-[#E2E8F0] overflow-hidden">
+      <div className="bg-white rounded-md border border-line overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="enterprise-table">
+          <table className="enterprise-table min-w-[920px]">
             <thead>
               <tr>
-                <th>Alert ID & Facility</th>
-                <th>Detection Rule</th>
-                <th>Severity vs Evidence</th>
-                <th>Flow Telemetry</th>
-                <th>Potential Excess</th>
+                <th>Building</th>
+                <th>What was noticed</th>
+                <th>Severity</th>
+                <th>Flow</th>
+                <th>Extra water</th>
                 <th>Duration</th>
                 <th>Status</th>
                 <th className="text-right">Actions</th>
@@ -214,15 +196,15 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
             <tbody>
               {filteredAlerts.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-[#64748B] text-xs">
-                    No leak alerts match the current filter criteria.
+                  <td colSpan={8} className="py-10 text-center text-ink-3 text-[13px]">
+                    No alerts match these filters
                   </td>
                 </tr>
               ) : (
                 filteredAlerts.map((a) => (
                   <tr
                     key={a.id}
-                    className="hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                    className="hover:bg-page transition-colors cursor-pointer"
                     onClick={() => {
                       setSelectedAlertId(a.id);
                       setDetailAlert(a);
@@ -230,74 +212,74 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
                   >
                     <td>
                       <div>
-                        <p className="font-medium text-[#0F172A] hover:text-[#1A64C8] transition-colors">
+                        <p className="font-medium text-ink hover:text-water transition-colors">
                           {a.buildingName}
                         </p>
-                        <p className="text-[11px] text-[#64748B] font-mono mt-0.5">
+                        <p className="text-[13px] text-ink-3 tabular-nums mt-0.5">
                           {a.id} • {a.detectedAt.slice(0, 10)}
                         </p>
                       </div>
                     </td>
 
-                    <td className="text-xs text-[#0F172A]">
+                    <td className="text-[13px] text-ink">
                       {a.ruleName}
                     </td>
 
                     <td>
                       <div className="flex items-center gap-1.5">
                         <span
-                          className={`text-[10px] font-mono px-1.5 py-0.2 rounded border ${
+                          className={`text-[13px] tabular-nums px-1.5 py-0.2 rounded-md border ${
                             a.severity === 'Critical'
-                              ? 'bg-[#FBECEC] text-[#B54747] border-[#EDBEBE]'
+                              ? 'bg-wet-tint text-wet border-wet-tint'
                               : a.severity === 'High'
-                              ? 'bg-[#FAF3E7] text-[#B9822B] border-[#ECD9B7]'
+                              ? 'bg-amber-tint text-amber border-amber-tint'
                               : a.severity === 'Medium'
-                              ? 'bg-[#EFF6FF] text-[#1A64C8] border-[#BFDBFE]'
-                              : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]'
+                              ? 'bg-water-tint text-water border-water-tint'
+                              : 'bg-page text-ink-3 border-line'
                           }`}
                         >
                           {a.severity}
                         </span>
-                        <span className="text-[10px] text-[#64748B] font-mono">
+                        <span className="text-[13px] text-ink-3 tabular-nums">
                           ({a.evidenceStrength})
                         </span>
                       </div>
                     </td>
 
-                    <td className="font-mono tabular-nums text-xs">
-                      <p className="font-medium text-[#0F172A]">
+                    <td className="tabular-nums text-[13px]">
+                      <p className="font-medium text-ink">
                         {Math.round(a.actualLitres).toLocaleString()} L/hr
                       </p>
-                      <p className="text-[10px] text-[#64748B]">
+                      <p className="text-[13px] text-ink-3">
                         Baseline: {Math.round(a.expectedLitres).toLocaleString()} L/hr
                       </p>
                     </td>
 
-                    <td className="font-mono tabular-nums text-xs">
-                      <p className="font-medium text-[#B9822B]">
+                    <td className="tabular-nums text-[13px]">
+                      <p className="font-medium text-amber">
                         +{Math.round(a.estimatedExcessLitres).toLocaleString()} L
                       </p>
-                      <p className="text-[10px] text-[#64748B]">
+                      <p className="text-[13px] text-ink-3">
                         ≈ RM {((a.estimatedExcessLitres / 1000) * settings.waterTariffRMPerM3).toFixed(2)}
                       </p>
                     </td>
 
-                    <td className="font-mono tabular-nums text-xs text-[#0F172A]">
+                    <td className="tabular-nums text-[13px] text-ink">
                       {a.durationHours} hr{a.durationHours > 1 ? 's' : ''}
                     </td>
 
                     <td>
                       <span
-                        className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
+                        className={`px-1.5 py-0.2 rounded-md text-[13px] tabular-nums border ${
                           a.status === 'Resolved'
-                            ? 'bg-[#EFF6FF] text-[#2D6A4F] border-[#BFDBFE]'
+                            ? 'bg-water-tint text-ok border-water-tint'
                             : a.status === 'False Positive'
-                            ? 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]'
+                            ? 'bg-page text-ink-3 border-line'
                             : a.status === 'Acknowledged'
-                            ? 'bg-[#EFF6FF] text-[#1A64C8] border-[#BFDBFE]'
+                            ? 'bg-water-tint text-water border-water-tint'
                             : a.status === 'Under Investigation' || a.status === 'Inspection Created'
-                            ? 'bg-[#FAF3E7] text-[#B9822B] border-[#ECD9B7]'
-                            : 'bg-[#FBECEC] text-[#B54747] border-[#EDBEBE]'
+                            ? 'bg-amber-tint text-amber border-amber-tint'
+                            : 'bg-wet-tint text-wet border-wet-tint'
                         }`}
                       >
                         {a.status}
@@ -309,7 +291,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
                         {a.status === 'New' && (
                           <button
                             onClick={() => acknowledgeAlert(a.id)}
-                            className="px-2.5 py-1 text-white bg-[#0F2744] hover:bg-[#1E3A5F] font-medium rounded text-xs transition-colors cursor-pointer"
+                            className="px-2.5 py-1 text-white bg-ink hover:bg-ink-2 font-medium rounded-md text-[13px] transition-colors cursor-pointer"
                           >
                             Ack
                           </button>
@@ -319,7 +301,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
                             setSelectedAlertId(a.id);
                             setDetailAlert(a);
                           }}
-                          className="px-2.5 py-1 text-[#0F172A] bg-white hover:bg-[#F8FAFC] font-medium rounded text-xs transition-colors border border-[#E2E8F0] cursor-pointer"
+                          className="px-2.5 py-1 text-ink bg-white hover:bg-page font-medium rounded-md text-[13px] transition-colors border border-line cursor-pointer"
                         >
                           Audit
                         </button>

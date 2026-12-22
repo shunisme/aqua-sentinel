@@ -97,51 +97,41 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
 
   return (
     <div className="space-y-6 w-full">
-      {/* Page Header */}
-      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
-            Campus Facilities Directory
-          </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Overview of university buildings, water meter IDs, and live inspection statuses.
-          </p>
-        </div>
-
+      <div className="flex justify-end">
         <button
           onClick={() => {
             setBuildingToEdit(null);
             setIsRegisterOpen(true);
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded text-xs font-medium transition-colors cursor-pointer shadow-2xs"
+          className="btn-quiet"
         >
-          <PlusCircle className="w-3.5 h-3.5" />
-          <span>Register Facility</span>
+          <PlusCircle className="h-[18px] w-[18px]" strokeWidth={1.5} />
+          Register building
         </button>
       </div>
 
       {/* Controls Bar */}
-      <div className="bg-white p-4 rounded-lg border border-[#E2E8F0]">
+      <div className="bg-white p-4 rounded-lg border border-line">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 min-w-[240px]">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search facilities by name, ID, zone..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md outline-none focus:border-[#1A64C8] focus:bg-white text-[#0F172A]"
+              className="w-full pl-9 pr-3 py-1.5 text-[13px] bg-page border border-line rounded-md outline-none focus:border-water focus:bg-white text-ink"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             {/* View Mode Switcher */}
-            <div className="flex items-center bg-[#F8FAFC] p-0.5 rounded-md border border-[#E2E8F0]">
+            <div className="flex items-center bg-page p-0.5 rounded-md border border-line">
               <button
                 onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
-                  viewMode === 'table' ? 'bg-white text-[#0F172A] shadow-xs' : 'text-[#64748B]'
+                className={`p-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
+                  viewMode === 'table' ? 'bg-white text-ink' : 'text-ink-3'
                 }`}
                 title="Table View"
               >
@@ -149,8 +139,8 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
               </button>
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
-                  viewMode === 'grid' ? 'bg-white text-[#0F172A] shadow-xs' : 'text-[#64748B]'
+                className={`p-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
+                  viewMode === 'grid' ? 'bg-white text-ink' : 'text-ink-3'
                 }`}
                 title="Grid View"
               >
@@ -159,17 +149,17 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
             </div>
 
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-1.5 bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded-md text-xs">
-              <ArrowUpDown className="w-3.5 h-3.5 text-[#64748B]" />
+            <div className="flex items-center gap-1.5 bg-white border border-line px-2.5 py-1.5 rounded-md text-[13px]">
+              <ArrowUpDown className="w-3.5 h-3.5 text-ink-3" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent font-medium text-[#0F172A] outline-none cursor-pointer"
+                className="bg-transparent font-medium text-ink outline-none cursor-pointer"
               >
-                <option value="priority">Priority Urgency</option>
-                <option value="consumption">Daily Usage</option>
-                <option value="excess">Excess Waste Flow</option>
-                <option value="name">Building Name</option>
+                <option value="priority">Most urgent</option>
+                <option value="consumption">Used per day</option>
+                <option value="excess">Most extra water</option>
+                <option value="name">Name</option>
               </select>
             </div>
 
@@ -177,9 +167,9 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
             <select
               value={selectedAnomalyStatus}
               onChange={(e) => setSelectedAnomalyStatus(e.target.value)}
-              className="bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded-md text-xs font-medium text-[#0F172A] outline-none cursor-pointer focus:border-[#1A64C8]"
+              className="bg-white border border-line px-2.5 py-1.5 rounded-md text-[13px] font-medium text-ink outline-none cursor-pointer focus:border-water"
             >
-              <option value="ALL">All Statuses</option>
+              <option value="ALL">Any status</option>
               <option value="Normal">Normal</option>
               <option value="Suspected Leak">Suspected Leak</option>
               <option value="High Flow">High Flow</option>
@@ -191,26 +181,26 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
 
       {/* Buildings Content: Table or Grid */}
       {viewMode === 'table' ? (
-        <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
+        <div className="bg-white rounded-lg border border-line overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-medium text-[10px]">
+            <table className="w-full min-w-[920px] text-left text-[13px]">
+              <thead className="bg-page border-b border-line text-ink-3 font-medium text-[13px]">
                 <tr>
-                  <th className="py-2.5 px-3.5">Facility ID & Name</th>
-                  <th className="py-2.5 px-3.5">Category / Zone</th>
-                  <th className="py-2.5 px-3.5">Daily Usage</th>
-                  <th className="py-2.5 px-3.5">Baseline Expected</th>
-                  <th className="py-2.5 px-3.5">Est. Excess</th>
-                  <th className="py-2.5 px-3.5">Anomaly Status</th>
-                  <th className="py-2.5 px-3.5">Urgency Score</th>
+                  <th className="py-2.5 px-3.5">Building</th>
+                  <th className="py-2.5 px-3.5">Type and zone</th>
+                  <th className="py-2.5 px-3.5">Used per day</th>
+                  <th className="py-2.5 px-3.5">Normal</th>
+                  <th className="py-2.5 px-3.5">Extra water</th>
+                  <th className="py-2.5 px-3.5">Status</th>
+                  <th className="py-2.5 px-3.5">Urgency</th>
                   <th className="py-2.5 px-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-line">
                 {filteredBuildings.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-xs text-[#64748B]">
-                      No facilities match the active filter criteria.
+                    <td colSpan={8} className="py-8 text-center text-[13px] text-ink-3">
+                      No buildings match these filters
                     </td>
                   </tr>
                 ) : (
@@ -220,7 +210,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                     return (
                       <tr
                         key={b.id}
-                        className="hover:bg-[#F8FAFC]/60 transition-colors group cursor-pointer"
+                        className="hover:bg-page/60 transition-colors group cursor-pointer"
                         onClick={() => {
                           setSelectedBuildingId(b.id);
                           setDetailBuilding(b);
@@ -228,14 +218,14 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                       >
                         <td className="py-3 px-3.5">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-md bg-[#F8FAFC] text-[#64748B] group-hover:text-[#0F2744] flex items-center justify-center flex-shrink-0">
+                            <div className="w-7 h-7 rounded-md bg-page text-ink-3 group-hover:text-ink flex items-center justify-center flex-shrink-0">
                               <Building2 className="w-3.5 h-3.5" />
                             </div>
                             <div>
-                              <p className="font-medium text-xs text-[#0F172A] group-hover:text-[#0F2744] transition-colors">
+                              <p className="font-medium text-[13px] text-ink group-hover:text-ink transition-colors">
                                 {b.name}
                               </p>
-                              <p className="text-[10px] text-[#64748B] font-mono">
+                              <p className="text-[13px] text-ink-3 tabular-nums">
                                 {b.id} • {b.meterId}
                               </p>
                             </div>
@@ -243,38 +233,38 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                         </td>
 
                         <td className="py-3 px-3.5">
-                          <p className="font-medium text-xs text-[#0F172A]">{b.category === 'Hostel' ? 'Residential' : b.category}</p>
-                          <p className="text-[10px] text-[#64748B]">{b.zone}</p>
+                          <p className="font-medium text-[13px] text-ink">{b.category === 'Hostel' ? 'Residential' : b.category}</p>
+                          <p className="text-[13px] text-ink-3">{b.zone}</p>
                         </td>
 
-                        <td className="py-3 px-3.5 font-mono font-medium text-xs text-[#0F172A] tabular-nums">
+                        <td className="py-3 px-3.5 tabular-nums font-medium text-[13px] text-ink">
                           {Math.round(b.currentDailyLitres).toLocaleString()} L
                         </td>
 
-                        <td className="py-3 px-3.5 text-[#64748B] font-mono tabular-nums">
+                        <td className="py-3 px-3.5 text-ink-3 tabular-nums">
                           {Math.round(b.expectedDailyLitres).toLocaleString()} L
                         </td>
 
                         <td className="py-3 px-3.5">
                           {excess > 0 ? (
-                            <span className="font-mono font-medium text-[#B54747] tabular-nums">
+                            <span className="tabular-nums font-medium text-wet">
                               +{Math.round(excess).toLocaleString()} L
                             </span>
                           ) : (
-                            <span className="text-[11px] text-[#64748B]">Within baseline</span>
+                            <span className="text-[13px] text-ink-3">Normal</span>
                           )}
                         </td>
 
                         <td className="py-3 px-3.5">
                           <span
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded font-medium ${
+                            className={`text-[13px] tabular-nums px-2 py-0.5 rounded-md font-medium ${
                               b.anomalyStatus === 'Suspected Leak'
-                                ? 'bg-[#FBECEC] text-[#B54747] border border-[#EDBEBE]'
+                                ? 'bg-wet-tint text-wet border border-wet-tint'
                                 : b.anomalyStatus === 'High Flow'
-                                ? 'bg-[#FAF3E7] text-[#B9822B] border border-[#ECD9B7]'
+                                ? 'bg-amber-tint text-amber border border-amber-tint'
                                 : b.anomalyStatus === 'Under Inspection'
-                                ? 'bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]'
-                                : 'bg-[#EFF6FF] text-[#2D6A4F] border border-[#BFDBFE]'
+                                ? 'bg-page text-ink border border-line'
+                                : 'bg-water-tint text-ok border border-water-tint'
                             }`}
                           >
                             {b.anomalyStatus}
@@ -284,24 +274,24 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                         <td className="py-3 px-3.5">
                           <div className="flex items-center gap-2">
                             <span
-                              className={`font-mono font-medium tabular-nums ${
+                              className={`tabular-nums font-medium ${
                                 b.priorityScore >= 80
-                                  ? 'text-[#B54747]'
+                                  ? 'text-wet'
                                   : b.priorityScore >= 60
-                                  ? 'text-[#B9822B]'
-                                  : 'text-[#2D6A4F]'
+                                  ? 'text-amber'
+                                  : 'text-ok'
                               }`}
                             >
                               {b.priorityScore}
                             </span>
-                            <div className="w-12 bg-[#E2E8F0] rounded h-1.5 overflow-hidden">
+                            <div className="w-12 bg-line rounded-md h-1.5 overflow-hidden">
                               <div
                                 className={`h-full ${
                                   b.priorityScore >= 80
-                                    ? 'bg-[#B54747]'
+                                    ? 'bg-wet'
                                     : b.priorityScore >= 60
-                                    ? 'bg-[#B9822B]'
-                                    : 'bg-[#2D6A4F]'
+                                    ? 'bg-amber'
+                                    : 'bg-ok'
                                 }`}
                                 style={{ width: `${b.priorityScore}%` }}
                               />
@@ -315,9 +305,9 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                               setSelectedBuildingId(b.id);
                               setDetailBuilding(b);
                             }}
-                            className="px-2.5 py-1 text-xs font-medium bg-white hover:bg-[#F8FAFC] text-[#0F172A] rounded-md border border-[#E2E8F0] cursor-pointer"
+                            className="px-2.5 py-1 text-[13px] font-medium bg-white hover:bg-page text-ink rounded-md border border-line cursor-pointer"
                           >
-                            Telemetry
+                            Readings
                           </button>
                         </td>
                       </tr>
@@ -341,82 +331,82 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
                   setSelectedBuildingId(b.id);
                   setDetailBuilding(b);
                 }}
-                className="bg-white p-4 rounded-lg border border-[#E2E8F0] hover:border-[#1A64C8] transition-colors cursor-pointer flex flex-col justify-between group space-y-3"
+                className="bg-white p-4 rounded-lg border border-line hover:border-water transition-colors cursor-pointer flex flex-col justify-between group space-y-3"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-md bg-[#F8FAFC] group-hover:bg-[#EFF6FF] text-[#64748B] group-hover:text-[#0F2744] flex items-center justify-center transition-colors">
+                      <div className="w-8 h-8 rounded-md bg-page group-hover:bg-water-tint text-ink-3 group-hover:text-ink flex items-center justify-center transition-colors">
                         <Building2 className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="font-medium text-xs text-[#0F172A] group-hover:text-[#0F2744] transition-colors">
+                        <h3 className="font-medium text-[13px] text-ink group-hover:text-ink transition-colors">
                           {b.name}
                         </h3>
-                        <p className="text-[10px] text-[#64748B] font-mono">
+                        <p className="text-[13px] text-ink-3 tabular-nums">
                           {b.id} • {b.zone}
                         </p>
                       </div>
                     </div>
 
                     <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded font-medium ${
+                      className={`text-[13px] tabular-nums px-2 py-0.5 rounded-md font-medium ${
                         b.anomalyStatus === 'Suspected Leak'
-                          ? 'bg-[#FBECEC] text-[#B54747] border border-[#EDBEBE]'
+                          ? 'bg-wet-tint text-wet border border-wet-tint'
                           : b.anomalyStatus === 'High Flow'
-                          ? 'bg-[#FAF3E7] text-[#B9822B] border border-[#ECD9B7]'
-                          : 'bg-[#EFF6FF] text-[#2D6A4F] border border-[#BFDBFE]'
+                          ? 'bg-amber-tint text-amber border border-amber-tint'
+                          : 'bg-water-tint text-ok border border-water-tint'
                       }`}
                     >
                       {b.anomalyStatus}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 p-2.5 bg-[#F8FAFC] rounded-md text-xs mb-2">
+                  <div className="grid grid-cols-2 gap-2 p-2.5 bg-page rounded-md text-[13px] mb-2">
                     <div>
-                      <span className="text-[10px] text-[#64748B] block">Current Flow</span>
-                      <p className="font-mono font-medium text-[#0F172A] tabular-nums">
+                      <span className="text-[13px] text-ink-3 block">Used per day</span>
+                      <p className="tabular-nums font-medium text-ink">
                         {Math.round(b.currentDailyLitres).toLocaleString()} L
                       </p>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[#64748B] block">Baseline</span>
-                      <p className="font-mono font-medium text-[#64748B] tabular-nums">
+                      <span className="text-[13px] text-ink-3 block">Baseline</span>
+                      <p className="tabular-nums font-medium text-ink-3">
                         {Math.round(b.expectedDailyLitres).toLocaleString()} L
                       </p>
                     </div>
                   </div>
 
                   {excess > 0 ? (
-                    <div className="text-xs text-[#B54747] font-mono font-medium flex items-center justify-between">
+                    <div className="text-[13px] text-wet tabular-nums font-medium flex items-center justify-between">
                       <span>Potential Excess:</span>
                       <span className="tabular-nums">+{Math.round(excess).toLocaleString()} L/day</span>
                     </div>
                   ) : (
-                    <div className="text-xs text-[#2D6A4F] font-medium flex items-center justify-between">
+                    <div className="text-[13px] text-ok font-medium flex items-center justify-between">
                       <span>Consumption:</span>
-                      <span>Optimal Baseline</span>
+                      <span>Normal</span>
                     </div>
                   )}
                 </div>
 
-                <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+                <div className="pt-2 border-t border-line flex items-center justify-between text-[13px]">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[#64748B] text-[11px]">Score:</span>
+                    <span className="text-ink-3 text-[13px]">Score:</span>
                     <span
-                      className={`font-mono font-medium tabular-nums ${
+                      className={`tabular-nums font-medium ${
                         b.priorityScore >= 80
-                          ? 'text-[#B54747]'
+                          ? 'text-wet'
                           : b.priorityScore >= 60
-                          ? 'text-[#B9822B]'
-                          : 'text-[#2D6A4F]'
+                          ? 'text-amber'
+                          : 'text-ok'
                       }`}
                     >
                       {b.priorityScore}/100
                     </span>
                   </div>
 
-                  <span className="text-[#0F2744] font-medium flex items-center gap-0.5 text-xs">
+                  <span className="text-ink font-medium flex items-center gap-0.5 text-[13px]">
                     <span>Inspect</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </span>

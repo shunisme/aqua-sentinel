@@ -63,7 +63,7 @@ export const DemoScenarioRunner: React.FC = () => {
       setActiveStep(1);
       setSelectedBuildingId('BLD-102');
       setCurrentPage('alerts');
-      showToast('Nocturnal Continuous Flow Alert Triggered on BLD-102 (+185 L/hr)');
+      showToast('Night leak found in Kolej Kediaman 5, 185 L an hour');
     }, 400);
   };
 
@@ -88,7 +88,7 @@ export const DemoScenarioRunner: React.FC = () => {
       setIsSimulating(false);
       setActiveStep(2);
       setCurrentPage('maintenance');
-      showToast(`Work Order ${newInspection.id} dispatched to Plumber Ahmad Faiz`);
+      showToast(`${newInspection.id} sent to Ahmad Faiz`);
     }, 400);
   };
 
@@ -139,7 +139,7 @@ export const DemoScenarioRunner: React.FC = () => {
     resetToDemoData();
     setActiveStep(0);
     setCurrentPage('overview');
-    showToast('Reset all campus facilities and telemetry to baseline state.');
+    showToast('Demo data reset');
   };
 
   return (
@@ -147,24 +147,24 @@ export const DemoScenarioRunner: React.FC = () => {
       {!isExpanded ? (
         <button
           onClick={() => setIsExpanded(true)}
-          className="h-9 flex items-center gap-2 px-3 bg-white hover:bg-[#F8FAFC] text-[#0F172A] rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] border border-[#E2E8F0] text-[13px] transition-colors cursor-pointer"
+          className="h-9 flex items-center gap-2 px-3 bg-white hover:bg-page text-ink rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] border border-line text-[13px] transition-colors cursor-pointer"
           title="Open Pitch Demo Scenario Controller"
         >
-          <PlayCircle className="w-3.5 h-3.5 text-[#64748B]" />
+          <PlayCircle className="w-3.5 h-3.5 text-ink-3" />
           <span>Demo scenario</span>
-          <ChevronUp className="w-3.5 h-3.5 text-[#94A3B8] ml-0.5" />
+          <ChevronUp className="w-3.5 h-3.5 text-ink-3 ml-0.5" />
         </button>
       ) : (
-        <div className="bg-white rounded-lg shadow-xl border border-[#E2E8F0] w-80 sm:w-92 overflow-hidden">
+        <div className="bg-white rounded-lg shadow-xl border border-line w-80 sm:w-92 overflow-hidden">
           {/* Header */}
-          <div className="px-4 py-3 bg-white text-[#0F172A] flex items-center justify-between border-b border-[#E2E8F0]">
+          <div className="px-4 py-3 bg-white text-ink flex items-center justify-between border-b border-line">
             <div className="flex items-center gap-2">
-              <PlayCircle className="w-3.5 h-3.5 text-[#94A3B8]" />
-              <span className="font-medium text-[13px] text-[#0F172A]">Demo scenario</span>
+              <PlayCircle className="w-3.5 h-3.5 text-ink-3" />
+              <span className="font-medium text-[13px] text-ink">Demo scenario</span>
             </div>
             <button
               onClick={() => setIsExpanded(false)}
-              className="text-[#64748B] hover:text-[#0F172A] p-0.5 rounded transition-colors cursor-pointer"
+              className="text-ink-3 hover:text-ink p-0.5 rounded-md transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -172,79 +172,79 @@ export const DemoScenarioRunner: React.FC = () => {
 
           {/* Body */}
           <div className="p-4 space-y-3">
-            <p className="text-[11px] text-[#64748B] leading-snug">
-              Demonstrate the complete <strong>Anomaly $\to$ Alert $\to$ Dispatch $\to$ Verified Savings</strong> lifecycle:
+            <p className="text-[13px] text-ink-3 leading-snug">
+              Walk one leak through the dashboard, from the first alert to the checked repair.
             </p>
 
             {/* Scenario 1: Step-by-Step Flow */}
-            <div className="space-y-2 border border-[#E2E8F0] rounded-md p-3 bg-[#F8FAFC]">
-              <span className="text-[10px] font-medium text-[#64748B] block">
-                Scenario: Hostel Cistern Leak (BLD-102)
+            <div className="space-y-2 border border-line rounded-md p-3 bg-page">
+              <span className="text-[13px] font-medium text-ink-3 block">
+                Running toilet in Kolej Kediaman 5
               </span>
 
               {/* Step 1 Button */}
               <button
                 onClick={handleTriggerHostelLeak}
                 disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-[13px] font-medium transition-colors cursor-pointer ${
                   activeStep === 0
-                    ? 'bg-[#B54747] text-white shadow-xs'
-                    : 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]'
+                    ? 'bg-wet text-white'
+                    : 'bg-white hover:bg-page text-ink border border-line'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>1. Trigger Midnight Leak</span>
+                  <span>1. Start a night leak</span>
                 </div>
-                {activeStep >= 1 && <CheckCircle2 className="w-3.5 h-3.5 text-[#2D6A4F]" />}
+                {activeStep >= 1 && <CheckCircle2 className="w-3.5 h-3.5 text-ok" />}
               </button>
 
               {/* Step 2 Button */}
               <button
                 onClick={handleDispatchPlumber}
                 disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-[13px] font-medium transition-colors cursor-pointer ${
                   activeStep === 1
-                    ? 'bg-[#B9822B] text-white shadow-xs'
-                    : 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]'
+                    ? 'bg-amber text-white'
+                    : 'bg-white hover:bg-page text-ink border border-line'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <Wrench className="w-3.5 h-3.5" />
-                  <span>2. Dispatch Plumber Ahmad</span>
+                  <span>2. Send a plumber</span>
                 </div>
-                {activeStep >= 2 && <CheckCircle2 className="w-3.5 h-3.5 text-[#2D6A4F]" />}
+                {activeStep >= 2 && <CheckCircle2 className="w-3.5 h-3.5 text-ok" />}
               </button>
 
               {/* Step 3 Button */}
               <button
                 onClick={handleCompleteRepairAndVerify}
                 disabled={isSimulating}
-                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between p-2 rounded-md text-left text-[13px] font-medium transition-colors cursor-pointer ${
                   activeStep === 2
-                    ? 'bg-[#2D6A4F] text-white shadow-xs'
-                    : 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]'
+                    ? 'bg-ok text-white'
+                    : 'bg-white hover:bg-page text-ink border border-line'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <TrendingDown className="w-3.5 h-3.5" />
-                  <span>3. Complete Repair & Verify</span>
+                  <span>3. Repair and check</span>
                 </div>
-                {activeStep >= 3 && <CheckCircle2 className="w-3.5 h-3.5 text-[#2D6A4F]" />}
+                {activeStep >= 3 && <CheckCircle2 className="w-3.5 h-3.5 text-ok" />}
               </button>
             </div>
 
             {/* Quick Reset */}
-            <div className="pt-1 flex items-center justify-between text-xs">
-              <span className="text-[11px] text-[#64748B]">
-                Reset environment?
+            <div className="pt-1 flex items-center justify-between text-[13px]">
+              <span className="text-[13px] text-ink-3">
+                Start over
               </span>
               <button
                 onClick={handleReset}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-[#0F172A] hover:text-black font-medium bg-[#F8FAFC] hover:bg-[#E2E8F0] rounded-md transition-colors cursor-pointer border border-[#E2E8F0]"
+                className="flex items-center gap-1.5 px-2.5 py-1 text-ink hover:text-black font-medium bg-page hover:bg-line rounded-md transition-colors cursor-pointer border border-line"
               >
-                <RotateCcw className="w-3 h-3 text-[#64748B]" />
-                <span>Reset to Baseline</span>
+                <RotateCcw className="w-3 h-3 text-ink-3" />
+                <span>Reset</span>
               </button>
             </div>
           </div>

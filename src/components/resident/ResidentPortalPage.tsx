@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
+import { shortDate } from '../../lib/dates';
 import { ResidentIssueType } from '../../types';
 import {
   CheckCircle2,
@@ -104,22 +105,15 @@ export const ResidentPortalPage: React.FC = () => {
   return (
     <div className="space-y-6 w-full">
       {/* Page Header with Residence Selector */}
-      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-medium text-[#0F172A] tracking-tight">
-            Resident Water Portal
-          </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Report leaking taps or running fixtures and track repair progress for your dorm.
-          </p>
-        </div>
+      <div className="bg-white p-5 rounded-lg border border-line flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-ink-2">Reports go straight to the repair team for this building</p>
 
         <div className="flex items-center gap-2">
-          <Building2 className="w-4 h-4 text-[#64748B]" />
+          <Building2 className="w-4 h-4 text-ink-3" />
           <select
             value={selectedBuildingId}
             onChange={(e) => setSelectedBuildingId(e.target.value)}
-            className="text-xs font-medium bg-[#F8FAFC] text-[#0F172A] px-3 py-2 rounded-md border border-[#CBD5E1] outline-none cursor-pointer focus:border-[#1A64C8]"
+            className="text-[13px] font-medium bg-page text-ink px-3 py-2 rounded-md border border-line outline-none cursor-pointer focus:border-water"
           >
             {buildings.map((b) => (
               <option key={b.id} value={b.id}>
@@ -131,29 +125,26 @@ export const ResidentPortalPage: React.FC = () => {
       </div>
 
       {/* 1. REPORT WATER LEAK SECTION */}
-      <div className="bg-white p-6 rounded-lg border border-[#E2E8F0] shadow-2xs space-y-5">
-        <div className="border-b border-[#E2E8F0] pb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white p-6 rounded-lg border border-line space-y-5">
+        <div className="border-b border-line pb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1A64C8] flex-shrink-0">
-              <Droplets className="w-5 h-5 text-[#1A64C8]" />
+            <div className="w-10 h-10 rounded-md bg-water-tint border border-water-tint flex items-center justify-center text-water flex-shrink-0">
+              <Droplets className="w-5 h-5 text-water" />
             </div>
             <div>
-              <h2 className="text-base font-medium text-[#0F172A]">
-                Report a Plumbing Leak or Fixture Issue
+              <h2 className="text-base font-medium text-ink">
+                What is leaking?
               </h2>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                Notice a toilet cistern running, tap dripping, or dampness? Submit a ticket directly to facilities plumbing dispatch.
+              <p className="text-[13px] text-ink-3 mt-0.5">
+                Pick the closest match and say where it is
               </p>
             </div>
           </div>
-          <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-[#EFF6FF] text-[#1A64C8] border border-[#BFDBFE] font-medium">
-            Fast Track Dispatch
-          </span>
         </div>
 
         {reportSuccess && (
-          <div className="p-3.5 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] rounded text-xs font-medium flex items-center gap-2.5 animate-in fade-in">
-            <CheckCircle2 className="w-4 h-4 text-[#1A64C8] flex-shrink-0" />
+          <div className="p-3.5 bg-water-tint border border-water-tint text-water-deep rounded-md text-[13px] font-medium flex items-center gap-2.5 animate-in fade-in">
+            <CheckCircle2 className="w-4 h-4 text-water flex-shrink-0" />
             <span>
               Ticket successfully dispatched. Campus plumbing repair worker has been alerted for {selectedBuilding.name}.
             </span>
@@ -162,8 +153,8 @@ export const ResidentPortalPage: React.FC = () => {
 
         {/* Quick Issue Selector Chips */}
         <div>
-          <label className="block text-xs font-medium text-[#0F172A] mb-2 text-[11px]">
-            1. Select Issue Category
+          <label className="block text-[13px] font-medium text-ink mb-2 text-[13px]">
+            Type of leak
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {COMMON_ISSUES.map((issue) => {
@@ -176,12 +167,12 @@ export const ResidentPortalPage: React.FC = () => {
                   onClick={() => setIssueType(issue.value)}
                   className={`p-3 rounded-md border text-left transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-2 ${
                     isSelected
-                      ? 'border-[#1A64C8] bg-[#EFF6FF] text-[#1A64C8] font-medium'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white text-[#475569] hover:text-[#0F172A]'
+                      ? 'border-water bg-water-tint text-water font-medium'
+                      : 'border-line bg-page hover:bg-white text-ink-2 hover:text-ink'
                   }`}
                 >
-                  <Icon className={`w-5 h-5 ${isSelected ? 'text-[#1A64C8]' : 'text-[#64748B]'}`} />
-                  <span className="text-xs">{issue.label}</span>
+                  <Icon className={`w-5 h-5 ${isSelected ? 'text-water' : 'text-ink-3'}`} />
+                  <span className="text-[13px]">{issue.label}</span>
                 </button>
               );
             })}
@@ -193,7 +184,7 @@ export const ResidentPortalPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {/* Reporter Name (Editable as requested) */}
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
+              <label className="block text-[13px] font-medium text-ink mb-1">
                 Reported By (Your Name) *
               </label>
               <input
@@ -202,19 +193,19 @@ export const ResidentPortalPage: React.FC = () => {
                 value={reporterName}
                 onChange={(e) => setReporterName(e.target.value)}
                 placeholder="Enter reporter name"
-                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white font-medium text-[#0F172A]"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water bg-white font-medium text-ink"
               />
             </div>
 
             {/* Floor / Level */}
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
+              <label className="block text-[13px] font-medium text-ink mb-1">
                 Floor / Level *
               </label>
               <select
                 value={floor}
                 onChange={(e) => setFloor(parseInt(e.target.value) || 1)}
-                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white font-medium text-[#0F172A] cursor-pointer"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water bg-white font-medium text-ink cursor-pointer"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((f) => (
                   <option key={f} value={f}>
@@ -226,24 +217,24 @@ export const ResidentPortalPage: React.FC = () => {
 
             {/* Severity */}
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">
-                Observed Severity
+              <label className="block text-[13px] font-medium text-ink mb-1">
+                How bad is it?
               </label>
               <select
                 value={urgency}
                 onChange={(e) => setUrgency(e.target.value as any)}
-                className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white font-medium text-[#0F172A] cursor-pointer"
+                className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water bg-white font-medium text-ink cursor-pointer"
               >
-                <option value="Low">Low (Slow or intermittent drip)</option>
-                <option value="Medium">Medium (Steady flow / dripping)</option>
-                <option value="High">High (Continuous running)</option>
-                <option value="Emergency">Emergency (Active flooding)</option>
+                <option value="Low">Slow drip</option>
+                <option value="Medium">Steady drip</option>
+                <option value="High">Running all the time</option>
+                <option value="Emergency">Flooding</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0F172A] mb-1">
+            <label className="block text-[13px] font-medium text-ink mb-1">
               Specific Location in Residence *
             </label>
             <input
@@ -252,30 +243,30 @@ export const ResidentPortalPage: React.FC = () => {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. Level 3 Washroom - Cubicle 2 or Pantry Left Sink"
-              className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white text-[#0F172A]"
+              className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water bg-white text-ink"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0F172A] mb-1">
-              Diagnostic Details / Observations
+            <label className="block text-[13px] font-medium text-ink mb-1">
+              Anything else?
             </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe symptoms, e.g. continuous hiss all night, loose valve handle, water pooling on tile floor..."
-              className="w-full text-xs px-3 py-2 border border-[#CBD5E1] rounded outline-none focus:border-[#1A64C8] bg-white text-[#0F172A]"
+              className="w-full text-[13px] px-3 py-2 border border-line rounded-md outline-none focus:border-water bg-white text-ink"
             />
           </div>
 
           <div className="pt-2 flex items-center justify-end">
             <button
               type="submit"
-              className="w-full sm:w-auto px-5 py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium rounded transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              className="w-full sm:w-auto px-5 py-2 bg-ink hover:bg-ink-2 text-white text-[13px] font-medium rounded-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Submit Leak Report</span>
+              <span>Send report</span>
             </button>
           </div>
         </form>
@@ -286,53 +277,53 @@ export const ResidentPortalPage: React.FC = () => {
       {/* Grid: Ongoing Maintenance & Reports History */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Ongoing Plumbing Repairs in this Residence */}
-        <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-3">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-1.5">
-              <Wrench className="w-3.5 h-3.5 text-[#1A64C8]" />
-              <span>Current Ongoing Maintenance ({activeWorkOrders.length})</span>
+        <div className="bg-white p-5 rounded-lg border border-line space-y-3">
+          <div className="flex items-center justify-between border-b border-line pb-2.5">
+            <h2 className="text-[13px] font-medium text-ink flex items-center gap-1.5">
+              <Wrench className="w-3.5 h-3.5 text-water" />
+              <span>Open repairs ({activeWorkOrders.length})</span>
             </h2>
-            <span className="text-[11px] text-[#64748B]">{selectedBuilding.name}</span>
+            <span className="text-[13px] text-ink-3">{selectedBuilding.name}</span>
           </div>
 
           {activeWorkOrders.length === 0 ? (
-            <div className="p-4 text-center text-xs text-[#64748B] border border-dashed border-[#E2E8F0] rounded-md bg-[#F8FAFC]">
-              No active maintenance tickets pending in your residence.
+            <div className="p-4 text-center text-[13px] text-ink-3 border border-dashed border-line rounded-md bg-page">
+              No repairs going on in this building
             </div>
           ) : (
             <div className="space-y-2.5 max-h-56 overflow-y-auto">
               {activeWorkOrders.map((ins) => (
                 <div
                   key={ins.id}
-                  className="p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5"
+                  className="p-3 rounded-md bg-page border border-line space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] font-medium text-[#0F172A]">
+                      <span className="tabular-nums text-[13px] font-medium text-ink">
                         {ins.id}
                       </span>
                       <span
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded font-medium ${
+                        className={`text-[13px] tabular-nums px-2 py-0.5 rounded-md font-medium ${
                           ins.priorityTier === 'Critical'
-                            ? 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]'
-                            : 'bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]'
+                            ? 'bg-wet-tint text-wet border border-wet-tint'
+                            : 'bg-amber-tint text-amber border border-amber-tint'
                         }`}
                       >
                         {ins.priorityTier}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-white text-[#0F172A] border border-[#E2E8F0]">
+                    <span className="text-[13px] tabular-nums font-medium px-2 py-0.5 rounded-md bg-white text-ink border border-line">
                       {ins.status}
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#0F172A] font-medium">
+                  <p className="text-[13px] text-ink font-medium">
                     {ins.urgencyReason}
                   </p>
 
-                  <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1 border-t border-[#E2E8F0]">
-                    <span>Plumber: <strong className="text-[#0F172A] font-medium">{ins.assignedInspector}</strong></span>
-                    <span className="font-mono">Target: {ins.dueDate}</span>
+                  <div className="flex items-center justify-between text-[13px] text-ink-3 pt-1 border-t border-line">
+                    <span>Plumber: <strong className="text-ink font-medium">{ins.assignedInspector}</strong></span>
+                    <span className="tabular-nums">Target: {shortDate(ins.dueDate)}</span>
                   </div>
                 </div>
               ))}
@@ -341,41 +332,41 @@ export const ResidentPortalPage: React.FC = () => {
         </div>
 
         {/* Occupant Submissions Log */}
-        <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] space-y-3">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-            <h2 className="text-xs font-medium text-[#0F172A] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#1A64C8]" />
-              <span>Logged Reports ({buildingReports.length})</span>
+        <div className="bg-white p-5 rounded-lg border border-line space-y-3">
+          <div className="flex items-center justify-between border-b border-line pb-2.5">
+            <h2 className="text-[13px] font-medium text-ink flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-water" />
+              <span>Your building&rsquo;s reports ({buildingReports.length})</span>
             </h2>
           </div>
 
           {buildingReports.length === 0 ? (
-            <div className="p-4 text-center text-xs text-[#64748B] border border-dashed border-[#E2E8F0] rounded-md bg-[#F8FAFC]">
-              No reports submitted yet for this facility.
+            <div className="p-4 text-center text-[13px] text-ink-3 border border-dashed border-line rounded-md bg-page">
+              No reports for this building yet
             </div>
           ) : (
             <div className="space-y-2 max-h-56 overflow-y-auto">
               {buildingReports.map((r) => (
                 <div
                   key={r.id}
-                  className="p-2.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-xs flex items-center justify-between"
+                  className="p-2.5 rounded-md bg-page border border-line text-[13px] flex items-center justify-between"
                 >
                   <div>
-                    <div className="font-medium text-[#0F172A]">
+                    <div className="font-medium text-ink">
                       {r.issueType} — Level {r.floor}
                     </div>
-                    <div className="text-[11px] text-[#64748B]">
-                      {r.location} • By {r.reporterName} • <span className="font-mono">{r.reportedAt.slice(0, 10)}</span>
+                    <div className="text-[13px] text-ink-3">
+                      {r.location} • By {r.reporterName} • <span className="tabular-nums">{shortDate(r.reportedAt)}</span>
                     </div>
                   </div>
 
                   <span
-                    className={`text-[10px] font-mono font-medium px-2 py-0.5 rounded border ${
+                    className={`text-[13px] tabular-nums font-medium px-2 py-0.5 rounded-md border ${
                       r.status === 'Resolved'
-                        ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
+                        ? 'bg-ok-tint text-ok border-ok-tint'
                         : r.status === 'Assigned'
-                        ? 'bg-[#EFF6FF] text-[#1A64C8] border-[#BFDBFE]'
-                        : 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]'
+                        ? 'bg-water-tint text-water border-water-tint'
+                        : 'bg-amber-tint text-amber border-amber-tint'
                     }`}
                   >
                     {r.status}

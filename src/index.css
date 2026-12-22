@@ -4,111 +4,90 @@
 
 @layer base {
   body {
-    font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #0F172A;
-    background-color: #F8FAFC;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @apply bg-page font-sans text-ink antialiased;
   }
 
   h1, h2, h3, h4 {
-    font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-weight: 500;
-    letter-spacing: 0;
+    font-weight: 560;
   }
 
-  /* Force tabular numerals for measurements, meters, and telemetry */
-  .tabular-nums,
-  [data-tabular="true"] {
-    font-variant-numeric: tabular-nums;
+  button, a, select, summary {
+    transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-}
 
-/* Restrained industrial scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #F1F5F9;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
-}
-
-/* Clean 1px border card styling */
-.enterprise-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.enterprise-card-header {
-  border-bottom: 1px solid #E2E8F0;
-  padding: 16px 20px;
-}
-
-.enterprise-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.enterprise-table th {
-  background-color: #F8FAFC;
-  color: #64748B;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  padding: 8px 16px;
-  border-bottom: 1px solid #E2E8F0;
-  text-align: left;
-}
-
-.enterprise-table td {
-  padding: 12px 16px;
-  border-bottom: 1px solid #F1F5F9;
-  font-size: 13px;
-  color: #0F172A;
-}
-
-.enterprise-table tr:hover td {
-  background-color: #F8FAFC;
-}
-
-/* Quiet, purposeful transitions */
-button, a {
-  transition-property: color, background-color, border-color, box-shadow, opacity;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  transition-duration: 150ms;
-}
-
-/* Single clean entrance animation */
-@keyframes quiet-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+  :focus-visible {
+    outline: 2px solid theme('colors.water.DEFAULT');
+    outline-offset: 2px;
   }
-  to {
+
+  ::placeholder {
+    color: theme('colors.ink.3');
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-.animate-fade-in {
-  animation: quiet-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@layer components {
+  /* Headlines are set wide, like the lettering on a plant-room nameplate. */
+  .display {
+    font-stretch: 116%;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .btn {
+    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply btn bg-ink text-white hover:bg-ink-2;
+  }
+  .btn-quiet {
+    @apply btn border border-line bg-white text-ink hover:bg-page;
+  }
+  .btn-large {
+    @apply h-12 px-5 text-base;
+  }
+
+  .field {
+    @apply h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink outline-none focus:border-water;
+  }
+
+  .segmented {
+    @apply inline-flex rounded-lg bg-raised p-0.5;
+  }
+  .segmented > button {
+    @apply h-8 cursor-pointer rounded-md px-3 text-sm text-ink-2 hover:text-ink;
+  }
+  .segmented > button[aria-pressed='true'] {
+    @apply bg-white font-medium text-ink;
+  }
+
+  .enterprise-card {
+    @apply rounded-xl border border-line bg-white;
+  }
+  .enterprise-card-header {
+    @apply border-b border-line px-5 py-4;
+  }
+  .enterprise-table {
+    @apply w-full border-collapse;
+  }
+  .enterprise-table th {
+    @apply border-b border-line px-4 py-2 text-left text-[13px] font-normal text-ink-3;
+  }
+  .enterprise-table td {
+    @apply border-b border-raised px-4 py-3 text-[13px] text-ink;
+  }
+  .enterprise-table tr:hover td {
+    @apply bg-page;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid rgba(26, 100, 200, 0.45);
-  outline-offset: 2px;
+@keyframes settle {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.animate-fade-in {
+  animation: settle 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

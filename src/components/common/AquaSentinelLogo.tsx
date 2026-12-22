@@ -3,50 +3,19 @@ import React from 'react';
 interface AquaSentinelLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showText?: boolean;
-  textColor?: string;
   className?: string;
 }
 
-export const AquaSentinelLogo: React.FC<AquaSentinelLogoProps> = ({
-  size = 'md',
-  showText = false,
-  textColor = 'text-current',
-  className = '',
-}) => {
-  const sizeMap = {
-    sm: { box: 'w-6 h-6', icon: 'w-4 h-4', text: 'text-sm font-medium' },
-    md: { box: 'w-8 h-8', icon: 'w-5 h-5', text: 'text-base font-medium' },
-    lg: { box: 'w-10 h-10', icon: 'w-6 h-6', text: 'text-lg font-medium' },
-    xl: { box: 'w-12 h-12', icon: 'w-7 h-7', text: 'text-xl font-medium' },
-  };
+const SIZE = { sm: 24, md: 28, lg: 36, xl: 44 };
 
-  const currentSize = sizeMap[size];
-
-  return (
-    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      {/* Flat utilitarian telemetry shield & water drop mark */}
-      <div className={`${currentSize.box} flex-shrink-0 flex items-center justify-center rounded-lg bg-[#1A64C8] text-white`}>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={currentSize.icon}
-        >
-          {/* Shield contour */}
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          {/* Water droplet inside shield */}
-          <path d="M12 7c-1.5 2-3 4-3 5.5a3 3 0 0 0 6 0C15 11 13.5 9 12 7z" fill="currentColor" stroke="none" />
-        </svg>
-      </div>
-
-      {showText && (
-        <span className={`tracking-tight ${currentSize.text} ${textColor}`}>
-          Aqua Sentinel
-        </span>
-      )}
-    </div>
-  );
-};
+/** A drop sitting on a line: water that has reached the floor. */
+export const AquaSentinelLogo: React.FC<AquaSentinelLogoProps> = ({ size = 'md', showText = false, className = '' }) => (
+  <span className={`inline-flex items-center gap-2.5 ${className}`}>
+    <svg width={SIZE[size]} height={SIZE[size]} viewBox="0 0 32 32" aria-hidden="true" className="flex-shrink-0">
+      <rect width="32" height="32" rx="7" className="fill-ink" />
+      <path d="M16 5c4.2 5.4 6.6 8.7 6.6 12a6.6 6.6 0 0 1-13.2 0C9.4 13.7 11.8 10.4 16 5Z" fill="#fff" />
+      <path d="M7 26.5h18" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+    {showText && <span className="whitespace-nowrap text-[17px] font-semibold">Aqua Sentinel</span>}
+  </span>
+);

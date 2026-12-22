@@ -27,24 +27,24 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
   const evidenceContribution = Math.round(breakdown.evidenceScore * breakdown.evidenceWeight);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-xl rounded-md shadow-lg border border-[#E2E8F0] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4">
+      <div className="bg-white w-full max-w-xl rounded-md shadow-lg border border-line overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 bg-[#0F2744] text-white flex items-center justify-between border-b border-[#1E3A5F]">
+        <div className="px-5 py-4 bg-ink text-white flex items-center justify-between border-b border-ink">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-[#0A1B30] border border-[#235249] flex items-center justify-center text-[#63C79A]">
+            <div className="w-8 h-8 rounded-md bg-ink border border-ink flex items-center justify-center text-ok">
               <Calculator className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-medium text-sm text-white">Priority Score Audit</h3>
-              <p className="text-xs text-[#94A3B8] font-mono">
+              <h3 className="font-medium text-sm text-white">How this score was made</h3>
+              <p className="text-[13px] text-ink-3 tabular-nums">
                 {buildingName} ({buildingId})
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 text-[#94A3B8] hover:text-white rounded hover:bg-[#1E4841] transition-colors"
+            className="p-1 text-ink-3 hover:text-white rounded-md hover:bg-ink-2 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -53,34 +53,34 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
         {/* Modal Content */}
         <div className="p-5 space-y-5">
           {/* Big Score Card */}
-          <div className="p-4 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
+          <div className="p-4 rounded-md bg-page border border-line flex items-center justify-between">
             <div>
-              <span className="text-xs font-medium text-[#64748B]">
-                Computed Urgency Score
+              <span className="text-[13px] font-medium text-ink-3">
+                Urgency score
               </span>
               <div className="flex items-baseline gap-2 mt-1">
                 <span
-                  className={`text-3xl font-mono tabular-nums font-medium ${
+                  className={`text-3xl tabular-nums font-medium ${
                     priorityScore >= 80
-                      ? 'text-[#B54747]'
+                      ? 'text-wet'
                       : priorityScore >= 60
-                      ? 'text-[#B9822B]'
-                      : 'text-[#2D6A4F]'
+                      ? 'text-amber'
+                      : 'text-ok'
                   }`}
                 >
                   {priorityScore}
                 </span>
-                <span className="text-xs text-[#64748B] font-mono">/ 100</span>
+                <span className="text-[13px] text-ink-3 tabular-nums">/ 100</span>
               </div>
             </div>
             <div className="text-right">
               <span
-                className={`text-xs font-mono font-medium px-2 py-0.5 rounded border ${
+                className={`text-[13px] tabular-nums font-medium px-2 py-0.5 rounded-md border ${
                   priorityScore >= 80
-                    ? 'bg-[#FBECEC] text-[#B54747] border-[#EDBEBE]'
+                    ? 'bg-wet-tint text-wet border-wet-tint'
                     : priorityScore >= 60
-                    ? 'bg-[#FAF3E7] text-[#B9822B] border-[#ECD9B7]'
-                    : 'bg-[#EFF6FF] text-[#2D6A4F] border-[#BFDBFE]'
+                    ? 'bg-amber-tint text-amber border-amber-tint'
+                    : 'bg-water-tint text-ok border-water-tint'
                 }`}
               >
                 {priorityScore >= 80
@@ -91,98 +91,98 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   ? 'Medium Urgency'
                   : 'Low Urgency'}
               </span>
-              <p className="text-[11px] text-[#64748B] mt-1 font-mono">Multi-factor Weighted</p>
+              <p className="text-[13px] text-ink-3 mt-1 tabular-nums">Weighted from four parts</p>
             </div>
           </div>
 
           {/* Contributing Factors Grid */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-medium text-[#0F172A] flex items-center gap-1.5">
-              <Scale className="w-3.5 h-3.5 text-[#1A64C8]" />
-              <span>Factor Contributions</span>
+            <h4 className="text-[13px] font-medium text-ink flex items-center gap-1.5">
+              <Scale className="w-3.5 h-3.5 text-water" />
+              <span>What went into it</span>
             </h4>
 
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 text-[13px]">
               {/* Factor 1: Excess Volume */}
-              <div className="p-3 rounded border border-[#E2E8F0] bg-white space-y-1.5">
+              <div className="p-3 rounded-md border border-line bg-white space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-[#0F172A]">
+                  <span className="font-medium text-ink">
                     Excess Consumption Volume (Weight: {Math.round(breakdown.excessWeight * 100)}%)
                   </span>
-                  <span className="font-mono tabular-nums font-medium text-[#0F172A]">
+                  <span className="tabular-nums font-medium text-ink">
                     +{excessContribution} pts
                   </span>
                 </div>
-                <div className="w-full bg-[#F8FAFC] rounded h-1.5 overflow-hidden border border-[#E2E8F0]">
+                <div className="w-full bg-page rounded-md h-1.5 overflow-hidden border border-line">
                   <div
-                    className="bg-[#0F2744] h-full"
+                    className="bg-ink h-full"
                     style={{ width: `${breakdown.excessScore}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[13px] text-ink-3">
                   Raw score: {breakdown.excessScore}/100 • Evaluated against facility baseline
                 </p>
               </div>
 
               {/* Factor 2: Persistence */}
-              <div className="p-3 rounded border border-[#E2E8F0] bg-white space-y-1.5">
+              <div className="p-3 rounded-md border border-line bg-white space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-[#0F172A]">
+                  <span className="font-medium text-ink">
                     Anomaly Persistence & Duration (Weight: {Math.round(breakdown.persistenceWeight * 100)}%)
                   </span>
-                  <span className="font-mono tabular-nums font-medium text-[#0F172A]">
+                  <span className="tabular-nums font-medium text-ink">
                     +{persistenceContribution} pts
                   </span>
                 </div>
-                <div className="w-full bg-[#F8FAFC] rounded h-1.5 overflow-hidden border border-[#E2E8F0]">
+                <div className="w-full bg-page rounded-md h-1.5 overflow-hidden border border-line">
                   <div
-                    className="bg-[#1A64C8] h-full"
+                    className="bg-water h-full"
                     style={{ width: `${breakdown.persistenceScore}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[13px] text-ink-3">
                   Raw score: {breakdown.persistenceScore}/100 • Evaluated by hours of uninterrupted abnormal flow
                 </p>
               </div>
 
               {/* Factor 3: Severity */}
-              <div className="p-3 rounded border border-[#E2E8F0] bg-white space-y-1.5">
+              <div className="p-3 rounded-md border border-line bg-white space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-[#0F172A]">
+                  <span className="font-medium text-ink">
                     Alert Severity Level (Weight: {Math.round(breakdown.severityWeight * 100)}%)
                   </span>
-                  <span className="font-mono tabular-nums font-medium text-[#0F172A]">
+                  <span className="tabular-nums font-medium text-ink">
                     +{severityContribution} pts
                   </span>
                 </div>
-                <div className="w-full bg-[#F8FAFC] rounded h-1.5 overflow-hidden border border-[#E2E8F0]">
+                <div className="w-full bg-page rounded-md h-1.5 overflow-hidden border border-line">
                   <div
-                    className="bg-[#B9822B] h-full"
+                    className="bg-amber h-full"
                     style={{ width: `${breakdown.severityScore}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[13px] text-ink-3">
                   Raw score: {breakdown.severityScore}/100 • Determined by detection rule risk tier
                 </p>
               </div>
 
               {/* Factor 4: Evidence Strength */}
-              <div className="p-3 rounded border border-[#E2E8F0] bg-white space-y-1.5">
+              <div className="p-3 rounded-md border border-line bg-white space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-[#0F172A]">
+                  <span className="font-medium text-ink">
                     Evidence Strength (Weight: {Math.round(breakdown.evidenceWeight * 100)}%)
                   </span>
-                  <span className="font-mono tabular-nums font-medium text-[#0F172A]">
+                  <span className="tabular-nums font-medium text-ink">
                     +{evidenceContribution} pts
                   </span>
                 </div>
-                <div className="w-full bg-[#F8FAFC] rounded h-1.5 overflow-hidden border border-[#E2E8F0]">
+                <div className="w-full bg-page rounded-md h-1.5 overflow-hidden border border-line">
                   <div
-                    className="bg-[#2D6A4F] h-full"
+                    className="bg-ok h-full"
                     style={{ width: `${breakdown.evidenceScore}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[13px] text-ink-3">
                   Raw score: {breakdown.evidenceScore}/100 • Multiple concurring meter anomaly alerts
                 </p>
               </div>
@@ -190,8 +190,8 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
           </div>
 
           {/* Explanation Text */}
-          <div className="p-3 rounded bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2 text-xs text-[#64748B]">
-            <Info className="w-3.5 h-3.5 text-[#1A64C8] flex-shrink-0 mt-0.5" />
+          <div className="p-3 rounded-md bg-page border border-line flex items-start gap-2 text-[13px] text-ink-3">
+            <Info className="w-3.5 h-3.5 text-water flex-shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               {breakdown.explanation}
             </p>
@@ -199,12 +199,12 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3 bg-[#F8FAFC] border-t border-[#E2E8F0] flex justify-end">
+        <div className="px-5 py-3 bg-page border-t border-line flex justify-end">
           <button
             onClick={onClose}
-            className="px-3.5 py-1.5 bg-[#0F2744] hover:bg-[#1E3A5F] text-white text-xs font-medium rounded transition-colors"
+            className="px-3.5 py-1.5 bg-ink hover:bg-ink-2 text-white text-[13px] font-medium rounded-md transition-colors"
           >
-            Close Audit
+            Close
           </button>
         </div>
       </div>

@@ -8,15 +8,12 @@ interface AquaSentinelLogoProps {
 
 const SIZE = { sm: 26, md: 30, lg: 40, xl: 48 };
 
-/** A drop with an eye in it: water, and something watching it. The favicon in index.html repeats these paths. */
+/** The A of Aqua as a bent pipe, with a drop caught under it. The favicon in index.html repeats these paths. */
 export const AquaSentinelLogo: React.FC<AquaSentinelLogoProps> = ({ size = 'md', showText = false, className = '' }) => (
   <span className={`inline-flex items-center gap-2 ${className}`}>
-    <svg width={SIZE[size]} height={SIZE[size]} viewBox="0 0 32 32" aria-hidden="true" className="flex-shrink-0 fill-water">
-      <path
-        fillRule="evenodd"
-        d="M16 1C20.6 7.2 27.2 13.4 27.2 19.8a11.2 11.2 0 0 1-22.4 0C4.8 13.4 11.4 7.2 16 1ZM7.6 19.6c2.2-3.5 5-5.3 8.4-5.3s6.2 1.8 8.4 5.3c-2.2 3.5-5 5.3-8.4 5.3s-6.2-1.8-8.4-5.3Z"
-      />
-      <circle cx="16" cy="19.6" r="3.2" />
+    <svg width={SIZE[size]} height={SIZE[size]} viewBox="0 0 32 32" aria-hidden="true" className="flex-shrink-0">
+      <path className="fill-ink" d="M.99 30 10.9 5.44a5.5 5.5 0 0 1 10.2 0L31.01 30H25.62L16.46 7.31a.5.5 0 0 0-.92 0L6.38 30Z" />
+      <path className="fill-water" d="M16 15c2.28 3.24 5.16 6.36 5.16 9.84a5.16 5.16 0 0 1-10.32 0C10.84 21.36 13.72 18.24 16 15Z" />
     </svg>
     {showText && <span className="whitespace-nowrap text-[17px] font-semibold">Aqua Sentinel</span>}
   </span>

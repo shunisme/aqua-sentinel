@@ -75,8 +75,21 @@
   .enterprise-table th {
     @apply border-b border-line px-4 py-2 text-left text-[13px] font-normal text-ink-3;
   }
+  .enterprise-table th.text-right {
+    text-align: right;
+  }
   .enterprise-table td {
     @apply border-b border-raised px-4 py-3 text-[13px] text-ink;
+  }
+  /* Short lists: a name, two or three facts, details behind the row. */
+  .simple-table td {
+    @apply px-5 py-4 text-sm;
+  }
+  .simple-table th {
+    @apply px-5 py-3;
+  }
+  .simple-table tbody tr:last-child td {
+    @apply border-b-0;
   }
   .enterprise-table tr:hover td {
     @apply bg-page;

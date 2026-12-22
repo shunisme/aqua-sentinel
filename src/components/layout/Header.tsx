@@ -63,14 +63,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
     setQuery('');
   };
 
-  const title = currentPage === 'maintenance' && currentUser.role !== 'admin' ? (currentUser.role === 'resident' ? 'Repairs' : 'History') : TITLES[currentPage] ?? 'Water use';
+  const title = currentPage === 'monitoring' && currentUser.role === 'resident' ? 'Water use' : currentPage === 'maintenance' && currentUser.role !== 'admin' ? (currentUser.role === 'resident' ? 'Repairs' : 'History') : TITLES[currentPage] ?? 'Water use';
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-page px-4 print:hidden sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-2 sm:gap-3 border-b border-line bg-page px-4 print:hidden sm:px-6 lg:px-8">
       <button onClick={onOpenMenu} aria-label="Open menu" className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center lg:hidden">
         <Menu className="h-5 w-5" strokeWidth={1.5} />
       </button>
-      <h1 className="display min-w-0 flex-1 truncate text-xl">{title}</h1>
+      <h1 className="display min-w-0 flex-1 truncate text-base sm:text-xl">{title}</h1>
 
       <button onClick={() => setSearching(true)} aria-label="Search" className="btn-quiet w-9 px-0">
         <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />

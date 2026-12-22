@@ -273,7 +273,6 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
             />
             See inside the pipe
           </label>
-          <p className="text-[13px] text-ink-3 xl:ml-auto">{following ? 'Drag to turn the model' : 'Simulation, water sped up. Drag to turn the model'}</p>
         </div>
         </div>
 

@@ -51,7 +51,7 @@ const MainLayout: React.FC = () => {
             currentUser.role === 'resident' ? (
               <ResidentPortalPage />
             ) : (
-              <OverviewPage onOpenCreateInspection={(bId, aId) => handleOpenCreateInspection(bId, aId)} />
+              <OverviewPage />
             )
           )}
           {currentPage === 'buildings' && (
@@ -73,16 +73,16 @@ const MainLayout: React.FC = () => {
           )}
           {currentPage === 'queue' && (
             currentUser.role === 'resident' ? (
-              <MaintenancePage onOpenCreateInspection={() => handleOpenCreateInspection()} />
+              <MaintenancePage />
             ) : (
               <InspectionQueuePage onOpenCreateInspection={(bId) => handleOpenCreateInspection(bId)} />
             )
           )}
           {currentPage === 'maintenance' && (
-            <MaintenancePage onOpenCreateInspection={() => handleOpenCreateInspection()} />
+            <MaintenancePage />
           )}
           {(currentPage === 'impact' || currentPage === 'data') && (
-            <OverviewPage onOpenCreateInspection={(bId, aId) => handleOpenCreateInspection(bId, aId)} />
+            <OverviewPage />
           )}
           {currentPage === 'settings' && (
             currentUser.role === 'admin' ? (

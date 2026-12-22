@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
 
   return (
     <>
-      {open && <button aria-label="Close menu" onClick={onClose} className="fixed inset-0 z-40 bg-ink/40 lg:hidden" />}
+      {open && <button aria-label="Close menu" onClick={onClose} className="fixed inset-0 z-40 bg-black/50 lg:hidden" />}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-60 flex-col border-r border-line bg-page print:hidden lg:z-30 lg:flex ${open ? 'flex' : 'hidden'}`}
       >
@@ -93,13 +93,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
                   return (
                     <button
                       key={id}
+                      data-guide={`nav-${id}`}
                       aria-current={active ? 'page' : undefined}
                       onClick={() => {
                         setCurrentPage(id);
                         onClose();
                       }}
                       className={`flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-sm ${
-                        active ? 'bg-white font-medium text-ink ring-1 ring-line' : 'text-ink-2 hover:bg-raised hover:text-ink'
+                        active ? 'bg-surface font-medium text-ink ring-1 ring-line' : 'text-ink-2 hover:bg-raised hover:text-ink'
                       }`}
                     >
                       <Icon className="h-[18px] w-[18px] flex-shrink-0" strokeWidth={1.5} />

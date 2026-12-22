@@ -17,6 +17,7 @@ export const FindingsForm: React.FC<{ job: Inspection; onClose: () => void }> = 
       title="Add findings"
       note={job.buildingName}
       submit="Save findings"
+      guide={`findings-${job.id}`}
       onClose={onClose}
       onSubmit={() => {
         recordInspectionFindings(job.id, { causeSuspected: cause.trim(), leakConfirmed, notes: notes.trim(), inspectedAt: new Date().toISOString(), inspector });
@@ -25,7 +26,7 @@ export const FindingsForm: React.FC<{ job: Inspection; onClose: () => void }> = 
     >
       <Choice label="Did you find a leak?" value={leakConfirmed} onChange={setLeakConfirmed} options={[['Yes', 'Yes'], ['No', 'No'], ['Inconclusive', 'Not sure']]} />
       <Field label={leakConfirmed === 'No' ? 'What did you find?' : 'What is causing it?'}>
-        <input className="field" list="common-causes" required pattern=".*\S.*" value={cause} onChange={(e) => setCause(e.target.value)} />
+        <input className="field" data-guide="field-cause" list="common-causes" required pattern=".*\S.*" value={cause} onChange={(e) => setCause(e.target.value)} />
         <datalist id="common-causes">{COMMON_CAUSES.map((c) => <option key={c} value={c} />)}</datalist>
       </Field>
       <Field label="Notes, if any">

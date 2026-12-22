@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { ALERT_STATUS, isAlertOpen, litres, RULE_LABEL, URGENCY_TONE } from '../../lib/labels';
-import type { AlertSeverity } from '../../types';
+import { ALERT_STATUS, byUrgency, isAlertOpen, litres, RULE_LABEL, URGENCY_TONE } from '../../lib/labels';
 import { Status } from '../common/Status';
 import { AlertPanel } from './AlertPanel';
 
@@ -10,13 +9,11 @@ interface LeakAlertsPageProps {
   onOpenCreateInspection: (buildingId: string, alertId?: string) => void;
 }
 
-const ORDER: AlertSeverity[] = ['Critical', 'High', 'Medium', 'Low'];
-
 export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInspection }) => {
   const { alerts, selectedAlertId, setSelectedAlertId } = useApp();
   const [show, setShow] = useState<'open' | 'closed'>('open');
 
-  const sorted = [...alerts].sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity) || b.estimatedExcessLitres - a.estimatedExcessLitres);
+  const sorted = [...alerts].sort((a, b) => byUrgency(a.severity, b.severity) || Number(b.rule === 'SENSOR_WET') - Number(a.rule === 'SENSOR_WET') || b.estimatedExcessLitres - a.estimatedExcessLitres);
   const lists = { open: sorted.filter(isAlertOpen), closed: sorted.filter((a) => !isAlertOpen(a)) };
   const rows = lists[show];
   // Search and other pages open an alert by setting the same id.
@@ -25,7 +22,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
   return (
     <div className="space-y-4">
       <div className="segmented">
-        <button aria-pressed={show === 'open'} onClick={() => setShow('open')}>Open ({lists.open.length})</button>
+        <button data-guide={show === 'open' ? undefined : 'tab-open'} aria-pressed={show === 'open'} onClick={() => setShow('open')}>Open ({lists.open.length})</button>
         <button aria-pressed={show === 'closed'} onClick={() => setShow('closed')}>Closed ({lists.closed.length})</button>
       </div>
 
@@ -42,7 +39,7 @@ export const LeakAlertsPage: React.FC<LeakAlertsPageProps> = ({ onOpenCreateInsp
           </thead>
           <tbody>
             {rows.map((a) => (
-              <tr key={a.id} className="cursor-pointer" onClick={() => setSelectedAlertId(a.id)}>
+              <tr key={a.id} data-guide={`alert-${a.id}`} className="cursor-pointer" onClick={() => setSelectedAlertId(a.id)}>
                 <td>
                   <button className="cursor-pointer text-left font-medium">{a.buildingName}</button>
                   <p className="mt-0.5 text-[13px] text-ink-3">{RULE_LABEL[a.rule]}</p>

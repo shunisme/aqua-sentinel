@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { dayMonth } from '../../lib/dates';
-import { isJobClosed, JOB_STATUS, jobProblem } from '../../lib/labels';
+import { byUrgency, isJobClosed, JOB_STATUS, jobProblem } from '../../lib/labels';
 import type { Inspection } from '../../types';
 import { Status } from '../common/Status';
 import { FindingsForm } from '../maintenance/FindingsForm';
@@ -17,7 +17,7 @@ export const TechnicianDashboardPage: React.FC = () => {
   const [form, setForm] = useState<{ kind: 'findings' | 'repair'; job: Inspection } | null>(null);
 
   const firstName = currentUser.name.toLowerCase().split(' ')[0];
-  const all = inspections.filter((j) => !isJobClosed(j)).sort((a, b) => b.priorityScore - a.priorityScore);
+  const all = inspections.filter((j) => !isJobClosed(j)).sort((a, b) => byUrgency(a.priorityTier, b.priorityTier) || b.priorityScore - a.priorityScore);
   // The demo's jobs belong to Ahmad, whoever is signed in.
   const mine = all.filter((j) => j.assignedInspector.toLowerCase().includes(firstName) || j.assignedInspector.includes('Ahmad'));
   const rows = show === 'mine' ? mine : all;

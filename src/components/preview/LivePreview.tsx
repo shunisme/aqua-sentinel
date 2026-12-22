@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LeakSimulation, LeakSize, LiveReading, PREVIEW_WET_AT, PreviewSnapshot, TRACE_SECONDS } from './leakSimulation';
+import { useUsbBoard } from '../../services/usbBoard';
+import { ConnectPanel } from './ConnectPanel';
 import type { LabelName, LeakScene, ViewName } from './LeakScene';
 
 interface LivePreviewProps {
@@ -30,7 +32,13 @@ const LABELS: Array<{ id: LabelName; title: string; dx: number; dy: number }> = 
   { id: 'dashboard', title: 'Dashboard', dx: 64, dy: -54 },
 ];
 
-export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName, className = '' }) => {
+export const LivePreview: React.FC<LivePreviewProps> = ({ live: wifi = null, liveName: wifiName, className = '' }) => {
+  const usb = useUsbBoard();
+  const onUsb = usb.status === 'on';
+  // A board on the cable is what the person is holding, so it comes first.
+  const live = usb.reading ?? wifi;
+  const liveName = usb.reading ? 'your ESP32' : wifiName;
+  const [connecting, setConnecting] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<LeakScene | null>(null);
@@ -189,10 +197,10 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
   const current = steps.findIndex((s) => !s.done);
 
   return (
-    <div ref={rootRef} className={`overflow-hidden rounded-xl border border-line bg-white ${className}`}>
+    <div ref={rootRef} className={`overflow-hidden rounded-xl border border-line bg-surface ${className}`}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
-        <div className="relative bg-gradient-to-b from-[#E9EDED] to-[#CFD8D9]">
+        <div className="relative bg-gradient-to-b from-[var(--stage-top)] to-[var(--stage-bottom)]">
           <div ref={stageRef} className="h-[380px] w-full cursor-grab active:cursor-grabbing sm:h-[540px] lg:h-[640px]" />
           <span className="sr-only">
             3D model of a sink cabinet. A copper pipe can leak into a tray holding a water sensor, which is wired to an ESP32 that updates a dashboard.
@@ -208,10 +216,10 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
                 >
                   <svg className="absolute left-0 top-0 overflow-visible" width="1" height="1">
                     <line x1="0" y1="0" x2={l.dx} y2={l.dy} className="stroke-ink" strokeWidth="1" />
-                    <circle r="3" className="fill-white stroke-ink" strokeWidth="1.5" />
+                    <circle r="3" className="fill-surface stroke-ink" strokeWidth="1.5" />
                   </svg>
                   <div
-                    className="absolute whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[13px] leading-4 text-white"
+                    className="absolute whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[13px] leading-4 text-on-ink"
                     style={{ left: l.dx, top: l.dy, transform: `translate(${l.dx < 0 ? '-100%' : '0'}, -50%)` }}
                   >
                     {l.title}
@@ -227,7 +235,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
             </div>
           )}
 
-          <div className="absolute left-3 top-3 flex max-w-[calc(100%-24px)] gap-1 overflow-x-auto rounded-lg bg-white/90 p-1" role="group" aria-label="Camera">
+          <div className="absolute left-3 top-3 flex max-w-[calc(100%-24px)] gap-1 overflow-x-auto rounded-lg bg-surface/90 p-1" role="group" aria-label="Camera">
             {VIEW_NAMES.map(([id, name]) => (
               <button
                 key={id}
@@ -236,7 +244,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
                   setView(id);
                   sceneRef.current?.look(id);
                 }}
-                className={`h-8 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-[13px] ${view === id ? 'bg-ink text-white' : 'text-ink-2 hover:text-ink'}`}
+                className={`h-8 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-[13px] ${view === id ? 'bg-ink text-on-ink' : 'text-ink-2 hover:text-ink'}`}
               >
                 {name}
               </button>
@@ -245,7 +253,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3">
           {following ? (
-            <p className="text-sm text-ink-2">The board decides what happens here. Pick the simulation to run a leak yourself.</p>
+            <p className="text-sm text-ink-2">{onUsb ? 'Wet your sensor and watch the model follow' : 'Following a real board. Pick the simulated leak to run one yourself.'}</p>
           ) : (
             <>
               {snap.leaking ? (
@@ -274,6 +282,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
             />
             See inside the pipe
           </label>
+          <button className="btn-quiet sm:ml-auto" onClick={() => setConnecting(true)}>{onUsb ? 'Your ESP32' : 'Connect your ESP32'}</button>
         </div>
         </div>
 
@@ -284,7 +293,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
                 {i < steps.length - 1 && <span className={`absolute left-[7px] top-5 h-[calc(100%-16px)] w-0.5 ${steps[i + 1].done ? 'bg-water' : 'bg-line'}`} aria-hidden="true" />}
                 <span
                   className={`relative mt-0.5 h-4 w-4 flex-shrink-0 rounded-full border-2 ${
-                    s.done ? (i === 3 ? 'border-wet bg-wet' : 'border-water bg-water') : i === current ? 'border-water bg-white' : 'border-line bg-white'
+                    s.done ? (i === 3 ? 'border-wet bg-wet' : 'border-water bg-water') : i === current ? 'border-water bg-surface' : 'border-line bg-surface'
                   }`}
                   aria-hidden="true"
                 />
@@ -312,6 +321,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ live = null, liveName,
         </div>
       </div>
 
+      {connecting && <ConnectPanel onClose={() => setConnecting(false)} />}
       <p className="sr-only" role="status">{snap.dashboardWet ? 'Dashboard: water detected' : 'Dashboard: dry'}</p>
     </div>
   );

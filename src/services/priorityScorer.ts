@@ -140,6 +140,9 @@ export function calculateBuildingPriorityScore(
     tier = 'Medium';
   }
 
+  // A building is never less urgent than its worst open alert, so both lists use the same word.
+  if (severityPoints[highestSeverity] > severityPoints[tier]) tier = highestSeverity;
+
   // Generate explanation
   const explanation = `Score ${finalScore}/100: Excess (${Math.round(excessScore)} × ${Math.round(
     wExcess * 100

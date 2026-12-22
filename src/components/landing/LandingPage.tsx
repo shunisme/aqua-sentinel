@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { linkTo, navigate } from '../../lib/router';
 import { AquaSentinelLogo } from '../common/AquaSentinelLogo';
+import { ThemeButton } from '../common/ThemeChoice';
 import { LivePreview } from '../preview/LivePreview';
 
 const REPO = 'https://github.com/shunisme/aqua-sentinel';
@@ -25,8 +26,9 @@ export const LandingPage: React.FC = () => {
     <div className="min-h-screen bg-page text-ink">
       <header className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
         <a {...linkTo('/')} aria-label="Aqua Sentinel, home"><AquaSentinelLogo showText /></a>
-        <nav className="flex items-center gap-6 text-sm text-ink-2">
-          <a href="#live-preview" className="hidden hover:text-ink sm:block">Live preview</a>
+        <nav className="flex items-center gap-3 text-sm text-ink-2">
+          <a href="#live-preview" className="mr-3 hidden hover:text-ink sm:block">Live preview</a>
+          <ThemeButton />
           {isAuthenticated ? (
             <a {...linkTo('/app')} className="btn-primary">Open dashboard</a>
           ) : (
@@ -37,7 +39,7 @@ export const LandingPage: React.FC = () => {
 
       <main>
         <section className="mx-auto grid max-w-[1280px] items-end gap-x-16 gap-y-6 px-4 pb-10 pt-12 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:pb-14 lg:pt-20">
-          <h1 className="display text-[40px] leading-[1.04] sm:text-[56px] lg:text-[68px]">Catch the leak while it still fits in a tray</h1>
+          <h1 className="display text-[40px] leading-[1.04] sm:text-[56px] lg:text-[68px]">Small leaks, caught early</h1>
           <div>
             <p className="max-w-[34rem] text-lg leading-7 text-ink-2">
               Aqua Sentinel puts a water sensor and an ESP32 under the sink. When the sensor gets wet, the campus repair team sees which building it is in and how urgent it is.

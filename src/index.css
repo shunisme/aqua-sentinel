@@ -3,6 +3,50 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --ink: 20 25 27;
+    --ink-2: 70 80 85;
+    --ink-3: 98 108 113;
+    --on-ink: 255 255 255;
+    --surface: 255 255 255;
+    --line: 221 225 226;
+    --page: 243 245 245;
+    --raised: 234 237 237;
+    --water: 11 107 143;
+    --water-deep: 8 82 110;
+    --water-tint: 225 238 243;
+    --wet: 194 48 28;
+    --wet-tint: 251 233 230;
+    --amber: 143 91 0;
+    --ok: 29 115 72;
+    --ok-tint: 228 242 234;
+    --stage-top: #E9EDED;
+    --stage-bottom: #CFD8D9;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --ink: 232 236 237;
+    --ink-2: 176 185 189;
+    --ink-3: 141 152 157;
+    --on-ink: 20 25 27;
+    --surface: 27 31 33;
+    --line: 46 52 55;
+    --page: 19 22 23;
+    --raised: 39 44 47;
+    --water: 79 176 211;
+    --water-deep: 154 212 234;
+    --water-tint: 23 54 66;
+    --wet: 242 112 92;
+    --wet-tint: 61 29 24;
+    --amber: 217 164 65;
+    --ok: 88 185 139;
+    --ok-tint: 23 51 42;
+    --stage-top: #2B3235;
+    --stage-bottom: #3A4347;
+  }
+
   body {
     @apply bg-page font-sans text-ink antialiased;
   }
@@ -40,17 +84,17 @@
     @apply inline-flex active:scale-[0.98] h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45;
   }
   .btn-primary {
-    @apply btn bg-ink text-white hover:bg-ink-2;
+    @apply btn bg-ink text-on-ink hover:bg-ink-2;
   }
   .btn-quiet {
-    @apply btn border border-line bg-white text-ink hover:bg-page;
+    @apply btn border border-line bg-surface text-ink hover:bg-page;
   }
   .btn-large {
     @apply h-12 px-5 text-base;
   }
 
   .field {
-    @apply h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink outline-none focus:border-water;
+    @apply h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none focus:border-water;
   }
 
   textarea.field {
@@ -67,11 +111,11 @@
     @apply h-8 cursor-pointer rounded-md px-3 text-sm text-ink-2 hover:text-ink;
   }
   .segmented > button[aria-pressed='true'] {
-    @apply bg-white font-medium text-ink;
+    @apply bg-surface font-medium text-ink dark:bg-line;
   }
 
   .enterprise-card {
-    @apply rounded-xl border border-line bg-white;
+    @apply rounded-xl border border-line bg-surface;
   }
   .enterprise-card-header {
     @apply border-b border-line px-5 py-4;

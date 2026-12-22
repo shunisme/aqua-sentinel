@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { fetchRegisteredDevices } from '../services/sensorReadings';
+import { USB_DEVICE_ID } from './useUsbReadings';
 import {
   DEMO_REGISTRY,
   HISTORY_HOURS,
@@ -20,11 +21,13 @@ export interface SensorFeed extends SensorSnapshot {
   lastRowAt: number | null;
 }
 
+const USB_BOARD: RegisteredDevice = { device_id: USB_DEVICE_ID, building_id: '', label: 'Your ESP32, by USB', last_seen_at: null };
+
 const DEMO_CHECK_MS = 60 * 1000;
 
 /** Device state for the Sensors page, from the one feed held in AppContext. */
 export function useSensorFeed(): SensorFeed {
-  const { sensorReadings, sensorFeedStatus } = useApp();
+  const { sensorReadings, localReadings, sensorFeedStatus } = useApp();
   const live = sensorFeedStatus !== 'closed';
 
   const [now, setNow] = useState(() => Date.now());
@@ -59,14 +62,17 @@ export function useSensorFeed(): SensorFeed {
     return () => window.clearInterval(id);
   }, [live, anchor]);
 
-  const rows = useMemo(
-    () => (live ? sensorReadings.map(rowFromReading) : demoRows),
-    [live, sensorReadings, demoRows]
-  );
+  const rows = useMemo(() => {
+    if (live) return sensorReadings.map(rowFromReading);
+    // Once the guided demo takes over a sample sensor, its simulated readings stop.
+    const taken = new Map<string, number>();
+    for (const r of localReadings) if (!taken.has(r.deviceId)) taken.set(r.deviceId, Date.parse(r.timestamp));
+    return [...demoRows.filter((r) => Date.parse(r.timestamp) < (taken.get(r.device_id) ?? Infinity)), ...localReadings.map(rowFromReading)];
+  }, [live, sensorReadings, localReadings, demoRows]);
 
   const coarseNow = Math.floor(now / 5000) * 5000;
   const snapshot = useMemo(
-    () => deriveSnapshot(rows, live ? registered : DEMO_REGISTRY, coarseNow),
+    () => deriveSnapshot(rows, [...(live ? registered : DEMO_REGISTRY), USB_BOARD], Math.max(coarseNow, Date.now())),
     [rows, live, registered, coarseNow]
   );
 

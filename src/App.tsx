@@ -14,7 +14,8 @@ import { SettingsPage } from './components/settings/SettingsPage';
 import { ResidentPortalPage } from './components/resident/ResidentPortalPage';
 import { TechnicianDashboardPage } from './components/technician/TechnicianDashboardPage';
 import { DispatchForm } from './components/maintenance/DispatchForm';
-import { DemoScenarioRunner } from './components/common/DemoScenarioRunner';
+import { DemoGuide } from './components/common/DemoGuide';
+import { useUsbReadings } from './hooks/useUsbReadings';
 import { LandingPage } from './components/landing/LandingPage';
 import { LivePreviewPage } from './components/preview/LivePreviewPage';
 import { navigate, usePath } from './lib/router';
@@ -81,7 +82,7 @@ const MainLayout: React.FC = () => {
             currentUser.role === 'admin' ? (
               <SettingsPage />
             ) : (
-              <p className="rounded-xl border border-line bg-white p-8 text-sm text-ink-2">Only facility admins can change settings</p>
+              <p className="rounded-xl border border-line bg-surface p-8 text-sm text-ink-2">Only facility admins can change settings</p>
             )
           )}
           {currentPage === 'resident_portal' && <ResidentPortalPage />}
@@ -93,13 +94,14 @@ const MainLayout: React.FC = () => {
       </div>
 
       {dispatch && <DispatchForm buildingId={dispatch.buildingId} alertId={dispatch.alertId} onClose={() => setDispatch(null)} />}
-      {demoOpen && <DemoScenarioRunner onClose={() => setDemoOpen(false)} />}
+      {demoOpen && <DemoGuide onClose={() => setDemoOpen(false)} />}
     </div>
   );
 };
 
 /** `/` is the website, `/signin` the sign-in page and `/app/<page>` the dashboard. */
 const Routes: React.FC = () => {
+  useUsbReadings();
   const path = usePath();
   const { isAuthenticated, currentPage, setCurrentPage } = useApp();
   const inApp = path === '/app' || path.startsWith('/app/');

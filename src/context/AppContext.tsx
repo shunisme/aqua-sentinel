@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useCallback, useState, useEffect, useMemo } from 'react';
 import { JOB_STATUS } from '../lib/labels';
 import {
   Building,
@@ -169,8 +169,11 @@ interface AppContextType {
   buildings: Building[];
   readings: MeterReading[];
   alerts: AnomalyAlert[];
-  /** Live ESP water-sensor readings from Supabase (last 24h, oldest first). Empty in guest/demo mode. */
+  /** ESP water-sensor readings, oldest first: the last 24 h from Supabase, plus localReadings. */
   sensorReadings: SensorReading[];
+  /** Readings that never went through Supabase: a board on USB, or the guided demo. */
+  localReadings: SensorReading[];
+  addLocalReading: (reading: Omit<SensorReading, 'id' | 'timestamp'>) => void;
   /** 'closed' when there is no signed-in Supabase session. */
   sensorFeedStatus: SensorSubscriptionStatus;
   inspections: Inspection[];
@@ -243,9 +246,7 @@ interface AppContextType {
   submitResidentReport: (report: Omit<ResidentReport, 'id' | 'reportedAt' | 'status'>) => void;
   updateResidentReportStatus: (id: string, status: ResidentReport['status']) => void;
 
-  // Theme & Design Revert
   themeMode: ThemeMode;
-  toggleThemeMode: () => void;
   setThemeMode: (mode: ThemeMode) => void;
 }
 
@@ -259,6 +260,8 @@ const STORAGE_KEYS = {
   RESIDENT_REPORTS: 'aqua_sentinel_resident_reports_v5',
   REGISTERED_RESIDENTS: 'aqua_sentinel_registered_residents_v4',
 };
+
+const THEME_KEY = 'aqua_sentinel_theme';
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
@@ -323,29 +326,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 4000);
   };
 
-  // Theme & Design Revert State (Default to handcrafted editorial design as requested)
+  // index.html applies the same choice before the first paint, so keep the two in step.
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
-    return (localStorage.getItem('aqua_sentinel_theme') as ThemeMode) || 'handcrafted';
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved === 'dark' || saved === 'auto' ? saved : 'light';
   });
 
-  const toggleThemeMode = () => {
-    setThemeMode((prev) => {
-      const next = prev === 'handcrafted' ? 'classic' : 'handcrafted';
-      localStorage.setItem('aqua_sentinel_theme', next);
-      showToast(next === 'handcrafted' ? 'Switched to Handcrafted Editorial Design' : 'Reverted to Classic Enterprise Design');
-      return next;
-    });
-  };
-
   useEffect(() => {
-    localStorage.setItem('aqua_sentinel_theme', themeMode);
-    if (themeMode === 'handcrafted') {
-      document.documentElement.classList.add('theme-handcrafted');
-      document.documentElement.classList.remove('theme-classic');
-    } else {
-      document.documentElement.classList.add('theme-classic');
-      document.documentElement.classList.remove('theme-handcrafted');
-    }
+    localStorage.setItem(THEME_KEY, themeMode);
+    const device = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => document.documentElement.classList.toggle('dark', themeMode === 'dark' || (themeMode === 'auto' && device.matches));
+    apply();
+    device.addEventListener('change', apply);
+    return () => device.removeEventListener('change', apply);
   }, [themeMode]);
 
   // Supabase Configuration State
@@ -559,19 +552,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Live ESP sensor feed (Supabase sensor_readings + realtime)
   // ---------------------------------------------------------------------------
   const MAX_SENSOR_READINGS = 10000;
-  const [sensorReadings, setSensorReadings] = useState<SensorReading[]>([]);
+  const [cloudReadings, setCloudReadings] = useState<SensorReading[]>([]);
+  const [localReadings, setLocalReadings] = useState<SensorReading[]>([]);
+  const sensorReadings = useMemo(
+    () => [...cloudReadings, ...localReadings].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp)),
+    [cloudReadings, localReadings],
+  );
+  const addLocalReading = useCallback((reading: Omit<SensorReading, 'id' | 'timestamp'>) => {
+    setLocalReadings((prev) => [...prev.slice(-999), { ...reading, id: `local-${Date.now()}-${prev.length}`, timestamp: new Date().toISOString() }]);
+  }, []);
   const [sensorFeedStatus, setSensorFeedStatus] = useState<SensorSubscriptionStatus>('closed');
 
   useEffect(() => {
     if (!supabaseConfigured || !hasSupabaseSession) {
-      setSensorReadings([]);
+      setCloudReadings([]);
       setSensorFeedStatus('closed');
       return;
     }
 
     let cancelled = false;
     const mergeReadings = (incoming: SensorReading[]) => {
-      setSensorReadings((prev) => {
+      setCloudReadings((prev) => {
         const byId = new Map(prev.map((r) => [r.id, r]));
         incoming.forEach((r) => byId.set(r.id, r));
         return Array.from(byId.values())
@@ -642,7 +643,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
       const first = newWetAlerts[0];
       showToast(
-        `Water detected by sensor ${first.deviceId} in ${first.buildingName}` +
+        `Water detected in ${first.buildingName}` +
           (newWetAlerts.length > 1 ? ` (+${newWetAlerts.length - 1} more)` : '')
       );
     }
@@ -768,7 +769,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           recommendedAction: data.recommendedAction || 'Execute on-site piping inspection.',
         };
 
-    const newId = `INS-2026-${String(inspections.length + 1).padStart(3, '0')}`;
+    const lastNumber = Math.max(0, ...inspections.map((i) => Number(i.id.match(/\d+$/)?.[0]) || 0));
+    const newId = `INS-2026-${String(lastNumber + 1).padStart(3, '0')}`;
     const newInspection: Inspection = {
       id: newId,
       alertId: data.alertId,
@@ -782,7 +784,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       dueDate: data.dueDate,
       urgencyReason: data.urgencyReason || scoreResult.urgencyReason,
       recommendedAction: data.recommendedAction || scoreResult.recommendedAction,
-      estimatedExcessLitresDay: alert ? alert.estimatedExcessLitres * 24 : 2000,
+      estimatedExcessLitresDay: alert ? alert.estimatedExcessLitres * 24 : 0,
       timeSinceAnomaly: 'Active',
       scoreBreakdown: scoreResult.breakdown,
       timeline: [
@@ -889,7 +891,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const recordRepair = (id: string, repair: RepairRecord) => {
     const target = inspections.find((i) => i.id === id);
-    const dailySaved = target?.estimatedExcessLitresDay || 2400;
+    const dailySaved = target?.estimatedExcessLitresDay ?? 0;
 
     setInspections((prev) =>
       prev.map((ins) => {
@@ -1181,6 +1183,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         readings,
         alerts,
         sensorReadings,
+        localReadings,
+        addLocalReading,
         sensorFeedStatus,
         inspections,
         settings,
@@ -1231,7 +1235,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         submitResidentReport,
         updateResidentReportStatus,
         themeMode,
-        toggleThemeMode,
         setThemeMode,
       }}
     >

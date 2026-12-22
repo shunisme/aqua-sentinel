@@ -194,7 +194,7 @@ const DayStrip: React.FC<{ device: SensorDevice; now: number }> = ({ device, now
   );
 };
 
-const TICK = { fill: '#626C71', fontSize: 12, fontFamily: 'Archivo Variable, sans-serif' };
+const TICK = { fill: 'rgb(var(--ink-3))', fontSize: 12, fontFamily: 'Archivo Variable, sans-serif' };
 const BUCKET = 2 * 60_000;
 
 interface LevelPoint {
@@ -230,25 +230,25 @@ const LevelChart: React.FC<{ device: SensorDevice; now: number }> = ({ device, n
       <div className="h-44">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={points} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-            <CartesianGrid stroke="#EAEDED" vertical={false} />
-            {wet.map(([a, b]) => <ReferenceArea key={a} x1={a} x2={b} y1={0} y2={100} fill="#C2301C" fillOpacity={0.08} stroke="none" ifOverflow="hidden" />)}
-            <XAxis dataKey="t" type="number" scale="time" domain={[start, end]} ticks={ticks} tickFormatter={clock} tick={TICK} tickLine={false} tickMargin={8} stroke="#DDE1E2" />
+            <CartesianGrid stroke="rgb(var(--raised))" vertical={false} />
+            {wet.map(([a, b]) => <ReferenceArea key={a} x1={a} x2={b} y1={0} y2={100} fill="rgb(var(--wet))" fillOpacity={0.08} stroke="none" ifOverflow="hidden" />)}
+            <XAxis dataKey="t" type="number" scale="time" domain={[start, end]} ticks={ticks} tickFormatter={clock} tick={TICK} tickLine={false} tickMargin={8} stroke="rgb(var(--line))" />
             <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v) => `${v}%`} tick={TICK} tickLine={false} axisLine={false} width={48} />
-            <ReferenceLine y={WET_THRESHOLD} stroke="#626C71" strokeDasharray="3 3" />
+            <ReferenceLine y={WET_THRESHOLD} stroke="rgb(var(--ink-3))" strokeDasharray="3 3" />
             <Tooltip
               isAnimationActive={false}
               content={({ active, payload }) => {
                 const p = active ? (payload?.[0]?.payload as LevelPoint | undefined) : undefined;
                 if (!p || p.level === null) return null;
                 return (
-                  <div className="rounded-lg bg-ink px-3 py-2 text-[13px] leading-5 text-white">
-                    <p className="text-white/75">{clock(p.t)}</p>
+                  <div className="rounded-lg bg-ink px-3 py-2 text-[13px] leading-5 text-on-ink">
+                    <p className="text-on-ink/75">{clock(p.t)}</p>
                     <p className="tabular-nums">{Math.round(p.level)}% water</p>
                   </div>
                 );
               }}
             />
-            <Line type="monotone" dataKey="level" stroke="#0B6B8F" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
+            <Line type="monotone" dataKey="level" stroke="rgb(var(--water))" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

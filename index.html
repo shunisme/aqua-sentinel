@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Aqua Sentinel, water leak detection for campus buildings</title>
     <meta name="description" content="Leak sensors, water meters and repair dispatch for campus buildings." />
+    <script>
+      // Before the first paint, so a dark page never flashes white. AppContext keeps it up to date.
+      try {
+        var t = localStorage.getItem('aqua_sentinel_theme');
+        if (t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

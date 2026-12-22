@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, Plus, Search } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { RULE_LABEL } from '../../lib/labels';
+import { byUrgency, RULE_LABEL } from '../../lib/labels';
 import { navigate } from '../../lib/router';
+import { ThemeChoice } from '../common/ThemeChoice';
 import type { NavigationPage, UserRole } from '../../types';
 
 interface HeaderProps {
@@ -58,7 +59,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
   const q = query.trim().toLowerCase();
   const has = (...fields: string[]) => q !== '' && fields.some((f) => f.toLowerCase().includes(q));
   const foundBuildings = buildings.filter((b) => has(b.name, b.id, b.zone));
-  const foundAlerts = alerts.filter((a) => has(a.buildingName, a.id, RULE_LABEL[a.rule]));
+  const foundAlerts = alerts.filter((a) => has(a.buildingName, a.id, RULE_LABEL[a.rule])).sort((a, b) => byUrgency(a.severity, b.severity));
   const closeSearch = () => {
     setSearching(false);
     setQuery('');
@@ -68,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-2 sm:gap-3 border-b border-line bg-page px-4 print:hidden sm:px-6 lg:px-8">
-      <button onClick={onOpenMenu} aria-label="Open menu" className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center lg:hidden">
+      <button onClick={onOpenMenu} data-guide="menu" aria-label="Open menu" className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center lg:hidden">
         <Menu className="h-5 w-5" strokeWidth={1.5} />
       </button>
       <h1 className="display min-w-0 flex-1 truncate text-base sm:text-xl">{title}</h1>
@@ -85,11 +86,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
 
       <div className="relative" ref={menuRef}>
         <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Account" className="flex h-9 cursor-pointer items-center gap-1 rounded-lg pl-1 text-ink-2 hover:text-ink">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-water text-[13px] font-medium text-white">{currentUser.avatarInitials}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-water text-[13px] font-medium text-on-ink">{currentUser.avatarInitials}</span>
           <ChevronDown className="h-4 w-4" strokeWidth={1.5} />
         </button>
         {menu && (
-          <div className="animate-fade-in absolute right-0 top-11 w-64 rounded-xl border border-line bg-white p-2 shadow-[0_8px_24px_rgba(20,25,27,0.08)]">
+          <div className="animate-fade-in absolute right-0 top-11 w-64 rounded-xl border border-line bg-surface p-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
             <div className="px-3 pb-3 pt-2">
               <p className="truncate text-sm font-medium">{currentUser.name}</p>
               <p className="truncate text-[13px] text-ink-3">{currentUser.email}</p>
@@ -108,6 +109,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
                 {name}
               </button>
             ))}
+            <div className="mt-2 border-t border-line px-3 pb-1 pt-3">
+              <p className="pb-2 text-[13px] text-ink-3">Appearance</p>
+              <ThemeChoice />
+            </div>
             <button
               onClick={() => {
                 setMenu(false);
@@ -123,8 +128,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
       </div>
 
       {searching && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/40 px-4 pt-20" onMouseDown={(e) => e.target === e.currentTarget && closeSearch()}>
-          <div role="dialog" aria-label="Search" className="animate-fade-in w-full max-w-xl overflow-hidden rounded-xl bg-white">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-20" onMouseDown={(e) => e.target === e.currentTarget && closeSearch()}>
+          <div role="dialog" aria-label="Search" className="animate-fade-in w-full max-w-xl overflow-hidden rounded-xl bg-surface">
             <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Building, zone or alert" className="h-14 w-full border-b border-line px-5 text-base outline-none" />
             <div className="max-h-96 overflow-y-auto p-2">
               {foundBuildings.map((b) => (
@@ -150,7 +155,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCreateInspection, onOpenMe
       )}
 
       {toastMessage && (
-        <div role="status" className="animate-fade-in fixed inset-x-4 bottom-6 z-50 mx-auto w-fit rounded-lg bg-ink px-4 py-3 text-sm text-white">
+        <div role="status" className="animate-fade-in fixed inset-x-4 bottom-6 z-50 mx-auto w-fit rounded-lg bg-ink px-4 py-3 text-sm text-on-ink">
           {toastMessage}
         </div>
       )}

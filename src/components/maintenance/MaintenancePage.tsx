@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import type { Inspection } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { dayMonth } from '../../lib/dates';
-import { isJobClosed, JOB_STATUS, jobProblem } from '../../lib/labels';
+import { byUrgency, isJobClosed, JOB_STATUS, jobProblem } from '../../lib/labels';
 import { Status } from '../common/Status';
 import { JobPanel } from './JobPanel';
 import { FindingsForm } from './FindingsForm';
@@ -21,7 +21,7 @@ export const MaintenancePage: React.FC = () => {
 
   const jobs = inspections
     .filter((j) => !isResident || j.buildingId === (currentUser.assignedBuildingId || 'BLD-102'))
-    .sort((a, b) => b.priorityScore - a.priorityScore);
+    .sort((a, b) => byUrgency(a.priorityTier, b.priorityTier) || b.priorityScore - a.priorityScore);
   const lists = { open: jobs.filter((j) => !isJobClosed(j)), done: jobs.filter(isJobClosed) };
   const rows = lists[show];
   const open = inspections.find((j) => j.id === openId);
@@ -39,7 +39,7 @@ export const MaintenancePage: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="segmented">
-        <button aria-pressed={show === 'open'} onClick={() => setShow('open')}>Open ({lists.open.length})</button>
+        <button data-guide={show === 'open' ? undefined : 'tab-open'} aria-pressed={show === 'open'} onClick={() => setShow('open')}>Open ({lists.open.length})</button>
         <button aria-pressed={show === 'done'} onClick={() => setShow('done')}>Done ({lists.done.length})</button>
       </div>
 
@@ -56,7 +56,7 @@ export const MaintenancePage: React.FC = () => {
           </thead>
           <tbody>
             {rows.map((job) => (
-              <tr key={job.id} className="cursor-pointer" onClick={() => setOpenId(job.id)}>
+              <tr key={job.id} data-guide={`job-${job.id}`} className="cursor-pointer" onClick={() => setOpenId(job.id)}>
                 <td>
                   <button className="cursor-pointer text-left font-medium">{isResident ? jobProblem(job, alerts) : job.buildingName}</button>
                   {!isResident && <p className="mt-0.5 text-[13px] text-ink-3">{jobProblem(job, alerts)}</p>}
@@ -82,6 +82,7 @@ export const MaintenancePage: React.FC = () => {
             openStep && (
               <button
                 className="btn-primary"
+                data-guide={`step-${open.id}`}
                 onClick={() => {
                   openStep.run();
                   if (openStep.label !== 'Start inspection') setOpenId(null);

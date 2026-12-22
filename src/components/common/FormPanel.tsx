@@ -26,7 +26,7 @@ export const Choice = <T extends string>({ label, value, options, onChange, colu
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={`h-10 cursor-pointer rounded-lg border px-2 text-sm ${value === id ? 'border-water bg-water-tint font-medium text-water-deep' : 'border-line bg-white text-ink-2 hover:bg-page hover:text-ink'}`}
+          className={`h-10 cursor-pointer rounded-lg border px-2 text-sm ${value === id ? 'border-water bg-water-tint font-medium text-water-deep' : 'border-line bg-surface text-ink-2 hover:bg-page hover:text-ink'}`}
         >
           {name}
         </button>
@@ -39,13 +39,15 @@ interface FormPanelProps {
   title: string;
   note?: string;
   submit: string;
+  /** Name the demo guide finds the submit button by. */
+  guide?: string;
   onSubmit: () => void;
   onClose: () => void;
   children: React.ReactNode;
 }
 
 /** The side panel as a form, so every pop-up opens in the same place. */
-export const FormPanel: React.FC<FormPanelProps> = ({ title, note, submit, onSubmit, onClose, children }) => {
+export const FormPanel: React.FC<FormPanelProps> = ({ title, note, submit, guide, onSubmit, onClose, children }) => {
   const id = useId();
   return (
     <DetailPanel
@@ -54,7 +56,7 @@ export const FormPanel: React.FC<FormPanelProps> = ({ title, note, submit, onSub
       onClose={onClose}
       actions={
         <>
-          <button type="submit" form={id} className="btn-primary">{submit}</button>
+          <button type="submit" form={id} data-guide={guide} className="btn-primary">{submit}</button>
           <button type="button" className="btn-quiet" onClick={onClose}>Cancel</button>
         </>
       }

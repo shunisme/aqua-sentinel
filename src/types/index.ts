@@ -232,7 +232,8 @@ export type NavigationPage =
 
 export type UserRole = 'admin' | 'technician' | 'resident';
 
-export type ThemeMode = 'handcrafted' | 'classic';
+/** 'auto' follows the device. */
+export type ThemeMode = 'light' | 'dark' | 'auto';
 
 export interface UserProfile {
   name: string;

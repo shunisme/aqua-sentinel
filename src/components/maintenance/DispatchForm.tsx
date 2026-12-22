@@ -33,6 +33,7 @@ export const DispatchForm: React.FC<DispatchFormProps> = ({ buildingId, alertId,
     <FormPanel
       title="Dispatch inspection"
       submit="Dispatch"
+      guide={`send-${building}`}
       onClose={onClose}
       onSubmit={() => {
         createInspection({

@@ -23,7 +23,7 @@ You can switch between 3 different perspectives anytime:
 
 1.  **Facility Admin 
    - Oversee the buildings, total water used today and active leak alerts.
-   - Looks at a list of buildings sorted by urgency (1 to 100) so they know where to send plumbers first.
+   - Looks at a list of buildings sorted from critical to low so they know where to send plumbers first.
    - Dispatches repair tickets .
 
 2.  **Repair Worker 
@@ -51,11 +51,23 @@ Aqua Sentinel gives each issue a score from **1 (Minor)** to **100 (Emergency)**
 - **How dangerous it is** (20% weight — Critical vs Low)
 - **How sure the data is** (15% weight — multiple meter checks)
 
-The highest score jumps straight to the top of the list!
+The list runs from critical to low, and the highest score comes first within each level. A building is never ranked lower than its worst open alert.
 
 ### 3. The Wet Sensor (live ESP readings)
 - **What it means:** An ESP water sensor on the floor or under a pipe reports **wet**.
 - **What happens:** That is physical proof of water, so it becomes a **Critical** alert immediately and the building is ranked Critical, no litres needed. Consecutive wet readings from one sensor count as one alert until it reports dry again.
+
+---
+
+## Try Your Own ESP32 in the Live Preview (USB)
+
+No Wi-Fi or account needed. Works in browsers that can read USB serial ports, such as Chrome and Edge on a computer.
+
+1. Wire the sensor: VCC to 3V3, GND to GND, AO (or S) to GPIO 34.
+2. Upload `firmware/usb_test/usb_test.ino`, or use the full firmware.
+3. Open **Live preview**, press **Connect your ESP32** and pick the port. Close the Serial Monitor first.
+
+The model follows the sensor, and a wet sensor also shows up under Sensors and Leak alerts in that browser.
 
 ---
 

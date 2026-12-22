@@ -58,6 +58,8 @@
 #define LEVEL_CHANGE_PCT        10                     // also post when level moves this much...
 #define LEVEL_MIN_POST_GAP_MS   30000UL                // ...but at most once every 30 s
 
+#define USB_LIVE_INTERVAL_MS    500                    // reading printed for the website's USB live preview, 0 for off
+
 // ---------- Time ----------
 #define NTP_SERVER_1  "pool.ntp.org"
 #define NTP_SERVER_2  "time.google.com"

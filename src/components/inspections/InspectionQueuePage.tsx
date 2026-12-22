@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { extraPerDay, isJobClosed, JOB_STATUS, litres, mainAlert, RULE_LABEL, URGENCY_TONE } from '../../lib/labels';
+import { byUrgency, extraPerDay, isJobClosed, JOB_STATUS, litres, mainAlert, RULE_LABEL, URGENCY_TONE } from '../../lib/labels';
 import { calculateBuildingPriorityScore } from '../../services/priorityScorer';
 import { DetailPanel, Facts, Note } from '../common/DetailPanel';
 import { Status } from '../common/Status';
@@ -28,7 +28,7 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({ onOpen
             ...calculateBuildingPriorityScore(building, alerts, settings),
           };
         })
-        .sort((a, b) => b.score - a.score),
+        .sort((a, b) => byUrgency(a.tier, b.tier) || b.score - a.score),
     [buildings, alerts, inspections, settings],
   );
 
@@ -104,7 +104,7 @@ export const InspectionQueuePage: React.FC<InspectionQueuePageProps> = ({ onOpen
         >
           <Facts
             rows={[
-              ['Urgency', <Status tone={URGENCY_TONE[open.tier]}>{open.tier}, {open.score} of 100</Status>],
+              ['Urgency', <Status tone={URGENCY_TONE[open.tier]}>{open.tier}</Status>],
               ['Extra water', open.extra > 0 ? `${litres(open.extra)}/day, about RM ${((open.extra / 1000) * settings.waterTariffRMPerM3).toFixed(2)}` : 'None'],
               ['Assigned to', open.job?.assignedInspector ?? 'Nobody yet'],
               open.job ? ['Status', JOB_STATUS[open.job.status].label] : null,

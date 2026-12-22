@@ -1,17 +1,23 @@
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      // The values live in src/index.css, once for light and once for dark.
       colors: {
-        ink: { DEFAULT: '#14191B', 2: '#465055', 3: '#626C71' },
-        line: '#DDE1E2',
-        page: '#F3F5F5',
-        raised: '#EAEDED',
-        water: { DEFAULT: '#0B6B8F', deep: '#08526E', tint: '#E1EEF3' },
-        wet: { DEFAULT: '#C2301C', tint: '#FBE9E6' },
-        amber: { DEFAULT: '#8F5B00', tint: '#FAF0DB' },
-        ok: { DEFAULT: '#1D7348', tint: '#E4F2EA' },
+        ink: { DEFAULT: token('ink'), 2: token('ink-2'), 3: token('ink-3') },
+        'on-ink': token('on-ink'),
+        surface: token('surface'),
+        line: token('line'),
+        page: token('page'),
+        raised: token('raised'),
+        water: { DEFAULT: token('water'), deep: token('water-deep'), tint: token('water-tint') },
+        wet: { DEFAULT: token('wet'), tint: token('wet-tint') },
+        amber: { DEFAULT: token('amber') },
+        ok: { DEFAULT: token('ok'), tint: token('ok-tint') },
       },
       fontFamily: {
         sans: ['"Archivo Variable"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],

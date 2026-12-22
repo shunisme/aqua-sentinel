@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { BUILDING_STATUS, litres } from '../../lib/labels';
+import { BUILDING_STATUS, byUrgency, litres, mainAlert } from '../../lib/labels';
 import type { Building } from '../../types';
 import { Status } from '../common/Status';
 import { BuildingForm } from './BuildingForm';
@@ -12,7 +12,7 @@ interface BuildingsPageProps {
 }
 
 export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspection }) => {
-  const { buildings, selectedBuildingId, setSelectedBuildingId } = useApp();
+  const { buildings, alerts, selectedBuildingId, setSelectedBuildingId } = useApp();
   const [search, setSearch] = useState('');
   const [form, setForm] = useState<{ building?: Building } | null>(null);
   // Search and other pages open a building by setting the same id.
@@ -21,7 +21,7 @@ export const BuildingsPage: React.FC<BuildingsPageProps> = ({ onOpenCreateInspec
   const q = search.trim().toLowerCase();
   const rows = buildings
     .filter((b) => [b.name, b.id, b.zone].some((f) => f.toLowerCase().includes(q)))
-    .sort((a, b) => b.priorityScore - a.priorityScore);
+    .sort((a, b) => byUrgency(mainAlert(alerts, a.id)?.severity ?? 'Low', mainAlert(alerts, b.id)?.severity ?? 'Low') || b.priorityScore - a.priorityScore);
 
   return (
     <div className="space-y-4">

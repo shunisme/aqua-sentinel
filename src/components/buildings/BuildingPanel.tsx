@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { dayMonth } from '../../lib/dates';
-import { ALERT_STATUS, BUILDING_STATUS, isAlertOpen, isJobClosed, JOB_STATUS, jobProblem, litres, RULE_LABEL } from '../../lib/labels';
+import { ALERT_STATUS, BUILDING_STATUS, byUrgency, isAlertOpen, isJobClosed, JOB_STATUS, jobProblem, litres, RULE_LABEL } from '../../lib/labels';
 import { groupUsage, lastDays } from '../../lib/usage';
 import type { Building } from '../../types';
 import { DetailPanel, Facts } from '../common/DetailPanel';
@@ -19,7 +19,7 @@ interface BuildingPanelProps {
 export const BuildingPanel: React.FC<BuildingPanelProps> = ({ building, onClose, onDispatch, onEdit }) => {
   const { readings, alerts, inspections, currentUser, setSelectedAlertId, setCurrentPage } = useApp();
   const week = useMemo(() => groupUsage(lastDays(readings.filter((r) => r.buildingId === building.id), 7), 'hour'), [readings, building.id]);
-  const openAlerts = alerts.filter((a) => a.buildingId === building.id && isAlertOpen(a));
+  const openAlerts = alerts.filter((a) => a.buildingId === building.id && isAlertOpen(a)).sort((a, b) => byUrgency(a.severity, b.severity));
   const jobs = inspections.filter((j) => j.buildingId === building.id).sort((a, b) => Number(isJobClosed(a)) - Number(isJobClosed(b)));
   const status = BUILDING_STATUS[building.anomalyStatus];
 

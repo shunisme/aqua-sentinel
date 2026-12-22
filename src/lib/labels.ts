@@ -48,6 +48,9 @@ export const isAlertOpen = (a: AnomalyAlert) => a.status !== 'Resolved' && a.sta
 
 const SEVERITY: AlertSeverity[] = ['Critical', 'High', 'Medium', 'Low'];
 
+/** Sorts critical first and low last. */
+export const byUrgency = (a: AlertSeverity, b: AlertSeverity) => SEVERITY.indexOf(a) - SEVERITY.indexOf(b);
+
 /** What a job is about in a few words. */
 export function jobProblem(job: Inspection, alerts: AnomalyAlert[]): string {
   const alert = alerts.find((a) => a.id === job.alertId);
@@ -58,7 +61,7 @@ export function jobProblem(job: Inspection, alerts: AnomalyAlert[]): string {
 export function mainAlert(alerts: AnomalyAlert[], buildingId: string): AnomalyAlert | undefined {
   return alerts
     .filter((a) => a.buildingId === buildingId && isAlertOpen(a))
-    .sort((a, b) => SEVERITY.indexOf(a.severity) - SEVERITY.indexOf(b.severity))[0];
+    .sort((a, b) => byUrgency(a.severity, b.severity))[0];
 }
 
 /** Extra litres a day, worked out the same way the urgency score does it. */

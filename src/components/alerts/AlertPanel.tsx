@@ -54,7 +54,7 @@ export const AlertPanel: React.FC<AlertPanelProps> = ({ alert, onClose, onDispat
 
   const actions = open ? (
     <>
-      {!alert.inspectionId && <button className="btn-primary" onClick={onDispatch}>Dispatch inspection</button>}
+      {!alert.inspectionId && <button className="btn-primary" data-guide={`dispatch-${alert.id}`} onClick={onDispatch}>Dispatch inspection</button>}
       {alert.status === 'New' && <button className="btn-quiet" onClick={() => acknowledgeAlert(alert.id)}>Mark as seen</button>}
       <button className="btn-quiet" onClick={() => setClosing(true)}>Close alert</button>
     </>

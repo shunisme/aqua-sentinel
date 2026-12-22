@@ -3,6 +3,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { linkTo } from '../../lib/router';
 import type { UserRole } from '../../types';
+import { ThemeButton } from '../common/ThemeChoice';
 import { AquaSentinelLogo } from '../common/AquaSentinelLogo';
 import { Field } from '../common/FormPanel';
 
@@ -67,12 +68,13 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-page">
-      <header className="flex h-16 items-center px-4 sm:px-8">
+      <header className="flex h-16 items-center justify-between px-4 sm:px-8">
         <a {...linkTo('/')} aria-label="Aqua Sentinel, home"><AquaSentinelLogo showText /></a>
+        <ThemeButton />
       </header>
 
       <main className="mx-auto grid w-full max-w-[880px] flex-1 content-start gap-6 px-4 py-8 sm:py-16 md:grid-cols-[1fr_300px]">
-        <section className="rounded-xl border border-line bg-white p-6 sm:p-8">
+        <section className="rounded-xl border border-line bg-surface p-6 sm:p-8">
           <h1 className="display text-2xl">{mode === 'signin' ? 'Sign in' : 'Create an account'}</h1>
 
           {!supabaseConfigured || connecting ? (

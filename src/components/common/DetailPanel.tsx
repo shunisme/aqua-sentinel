@@ -28,14 +28,14 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ title, note, onClose, 
   }, []);
 
   return createPortal(
-    <div className="animate-appear fixed inset-0 z-50 flex justify-end bg-ink/40" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="animate-slide-in flex h-full w-full max-w-[440px] flex-col bg-white outline-none">
+    <div className="animate-appear fixed inset-0 z-50 flex justify-end bg-black/50" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="animate-slide-in flex h-full w-full max-w-[440px] flex-col bg-surface outline-none">
         <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
           <div>
             <h2 className="text-xl leading-7">{title}</h2>
             {note && <p className="mt-1 text-[13px] text-ink-3">{note}</p>}
           </div>
-          <button onClick={onClose} aria-label="Close" className="-mr-2 flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-2 hover:bg-page hover:text-ink">
+          <button onClick={onClose} data-guide="panel-close" aria-label="Close" className="-mr-2 flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-2 hover:bg-page hover:text-ink">
             <X className="h-[18px] w-[18px]" strokeWidth={1.5} />
           </button>
         </div>

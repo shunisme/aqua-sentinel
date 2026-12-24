@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useCallback, useState, useEffect, useMemo } from 'react';
-import { isAlertOpen, JOB_STATUS } from '../lib/labels';
+import { isAlertOpen, isJobClosed, JOB_STATUS } from '../lib/labels';
 import { sameProblem } from '../lib/leaks';
 import {
   Building,
@@ -175,6 +175,8 @@ interface AppContextType {
   /** Readings that never went through Supabase: a board on USB, or the guided demo. */
   localReadings: SensorReading[];
   addLocalReading: (reading: Omit<SensorReading, 'id' | 'timestamp'>) => void;
+  /** Drops a device's local readings, with its open alerts and the unfinished jobs they led to. */
+  forgetLocalDevice: (deviceId: string) => void;
   /** 'closed' when there is no signed-in Supabase session. */
   sensorFeedStatus: SensorSubscriptionStatus;
   inspections: Inspection[];
@@ -561,6 +563,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addLocalReading = useCallback((reading: Omit<SensorReading, 'id' | 'timestamp'>) => {
     setLocalReadings((prev) => [...prev.slice(-999), { ...reading, id: `local-${Date.now()}-${prev.length}`, timestamp: new Date().toISOString() }]);
   }, []);
+  const forgetLocalDevice = (deviceId: string) => {
+    const open = alerts.filter((a) => a.deviceId === deviceId && isAlertOpen(a));
+    const isTheirs = (job: Inspection) => !isJobClosed(job) && open.some((a) => a.id === job.alertId || a.inspectionId === job.id);
+    setLocalReadings((prev) => prev.filter((r) => r.deviceId !== deviceId));
+    setAlerts((prev) => prev.filter((a) => !open.some((o) => o.id === a.id)));
+    setInspections((prev) => prev.filter((job) => !isTheirs(job)));
+  };
   const [sensorFeedStatus, setSensorFeedStatus] = useState<SensorSubscriptionStatus>('closed');
 
   useEffect(() => {
@@ -1185,6 +1194,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sensorReadings,
         localReadings,
         addLocalReading,
+        forgetLocalDevice,
         sensorFeedStatus,
         inspections,
         settings,

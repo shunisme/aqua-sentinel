@@ -218,6 +218,7 @@ export interface AppSettings {
 export type NavigationPage =
   | 'sensors'
   | 'preview'
+  | 'leak_demo'
   | 'overview'
   | 'buildings'
   | 'monitoring'

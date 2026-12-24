@@ -13,6 +13,7 @@ interface HeaderProps {
 const TITLES: Partial<Record<NavigationPage, string>> = {
   sensors: 'Sensors',
   preview: 'Live preview',
+  leak_demo: 'Leak demo',
   overview: 'Water use',
   buildings: 'Buildings',
   monitoring: 'Meter readings',

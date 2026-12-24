@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Building2, Droplets, LineChart, Play, Radio, Settings, User, Wrench, X, type LucideIcon } from 'lucide-react';
+import { Box, Building2, Droplet, Droplets, LineChart, Play, Radio, Settings, User, Wrench, X, type LucideIcon } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useLeaks } from '../../hooks/useLeaks';
 import { linkTo } from '../../lib/router';
@@ -34,6 +34,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
 
   const leaks: Item = { id: 'alerts', label: 'Leaks and repairs', icon: Wrench, count: openLeaks };
   const preview: Item = { id: 'preview', label: 'Live preview', icon: Box };
+  const leakDemo: Item = { id: 'leak_demo', label: 'Leak demo', icon: Droplet };
   const groups: Array<{ title: string; items: Item[] }> =
     role === 'resident'
       ? [
@@ -42,11 +43,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
             { id: 'monitoring', label: 'Water use', icon: LineChart, count: openAlerts },
             { id: 'maintenance', label: 'Repairs', icon: Wrench, count: openJobs },
           ] },
-          { title: 'How it works', items: [preview] },
+          { title: 'How it works', items: [preview, leakDemo] },
         ]
       : role === 'technician'
       ? [
-          { title: 'Leaks', items: [leaks, { id: 'sensors', label: 'Sensors', icon: Radio }, preview] },
+          { title: 'Leaks', items: [leaks, { id: 'sensors', label: 'Sensors', icon: Radio }, preview, leakDemo] },
           { title: 'Water', items: [
             { id: 'monitoring', label: 'Meter readings', icon: LineChart },
             { id: 'buildings', label: 'Buildings', icon: Building2 },
@@ -57,6 +58,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, onOpenDemo }) =
             leaks,
             { id: 'sensors', label: 'Sensors', icon: Radio },
             preview,
+            leakDemo,
           ] },
           { title: 'Water', items: [
             { id: 'overview', label: 'Water use', icon: Droplets },

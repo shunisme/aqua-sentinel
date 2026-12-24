@@ -2,7 +2,8 @@
  * Simulated leak for the live preview. It follows the same rules as the ESP32
  * sketch in firmware/aqua_sentinel_node: sample every 200 ms, wait 2 s before
  * trusting a wet/dry change, then post the raw ADC value to Supabase.
- * Only the water is sped up.
+ * Only the water is sped up. The live preview uses the same class to move the
+ * model to a real board's readings, and nothing is simulated then.
  */
 import { levelPctFromRaw, rawFromLevelPct } from '../../services/sensorFeed';
 
@@ -31,7 +32,7 @@ export interface PreviewPost {
   sentAt: number;
 }
 
-/** What a real sensor reports, when the preview follows one. */
+/** What a real sensor reports. */
 export interface LiveReading {
   wet: boolean;
   level: number;
@@ -67,6 +68,9 @@ export class LeakSimulation {
   dashboardWet = false;
   dashboardLevel = 0;
   live: LiveReading | null = null;
+  /** What the tablet says under "Dry", and in place of it when there is no reading. */
+  place = 'Under the kitchen sink';
+  idleTitle = 'No board yet';
 
   private level = 0;
   private raw = rawFromLevelPct(0);
@@ -79,7 +83,8 @@ export class LeakSimulation {
   private delivered = 0;
   private nextId = 1;
 
-  constructor() {
+  /** 'demo' runs the made-up leak, 'live' only ever shows a real board. */
+  constructor(readonly mode: 'demo' | 'live' = 'demo') {
     this.post('boot');
   }
 
@@ -98,7 +103,10 @@ export class LeakSimulation {
   }
 
   follow(reading: LiveReading | null) {
-    if (this.live && !reading) this.wipe();
+    if (this.live && !reading) {
+      this.wipe();
+      this.trace = [];
+    }
     this.live = reading;
   }
 
@@ -115,6 +123,14 @@ export class LeakSimulation {
       this.wet = this.dashboardWet = wet;
       this.dashboardLevel = level;
       if (this.t >= this.nextSample) this.sampleTrace();
+      return;
+    }
+
+    if (this.mode === 'live') {
+      this.volume = Math.max(0, this.volume - 4.5 * dt);
+      this.level = this.dashboardLevel = 0;
+      this.raw = rawFromLevelPct(0);
+      this.wet = this.dashboardWet = false;
       return;
     }
 

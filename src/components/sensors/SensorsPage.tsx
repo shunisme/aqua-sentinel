@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { duration } from '../../lib/dates';
 import { ChevronRight } from 'lucide-react';
 import { ComposedChart, CartesianGrid, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useApp } from '../../context/AppContext';
@@ -25,13 +26,6 @@ const EVENT_TEXT: Record<SensorEvent['kind'], string> = {
 const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 /** "8 s", "4 min", "2 h" */
-const duration = (ms: number) => {
-  const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s} s`;
-  const m = Math.round(s / 60);
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h`;
-};
-
 function statusText(d: SensorDevice, now: number): string {
   if (d.status === 'offline') return `Offline for ${duration(now - d.lastSeen)}`;
   if (d.status === 'dry') return 'Dry';

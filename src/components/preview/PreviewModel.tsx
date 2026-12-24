@@ -1,0 +1,263 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { LeakSimulation, PREVIEW_WET_AT, PreviewSnapshot, TRACE_SECONDS } from './leakSimulation';
+import type { LabelName, LeakScene, ViewName } from './LeakScene';
+
+interface PreviewModelProps {
+  sim: LeakSimulation;
+  /** A second line on the labels in the model. */
+  notes?: Partial<Record<LabelName, string>>;
+  /** Buttons under the model. `act` runs a change and shows its result at once. */
+  controls: (snap: PreviewSnapshot, act: (change: () => void) => () => void) => React.ReactNode;
+  /** The column beside the model. */
+  side: (snap: PreviewSnapshot) => React.ReactNode;
+}
+
+const VIEW_NAMES: Array<[ViewName, string]> = [
+  ['all', 'All'],
+  ['joint', 'Pipe'],
+  ['sensor', 'Sensor'],
+  ['board', 'ESP32'],
+  ['dashboard', 'Dashboard'],
+];
+
+const LABELS: Array<{ id: LabelName; title: string; dx: number; dy: number }> = [
+  { id: 'joint', title: 'Pipe joint', dx: -150, dy: -34 },
+  { id: 'sensor', title: 'Water sensor', dx: 40, dy: 56 },
+  { id: 'board', title: 'ESP32', dx: 44, dy: 40 },
+  { id: 'dashboard', title: 'Dashboard', dx: 64, dy: -54 },
+];
+
+/** The 3D model with its camera buttons. Shared by the live preview and the leak demo. */
+export const PreviewModel: React.FC<PreviewModelProps> = ({ sim, notes, controls, side }) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<LeakScene | null>(null);
+  const labelRefs = useRef<Partial<Record<LabelName, HTMLDivElement | null>>>({});
+  const [snap, setSnap] = useState<PreviewSnapshot>(() => sim.snapshot());
+  const [scene, setScene] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [view, setView] = useState<ViewName>('all');
+  const [xray, setXray] = useState(false);
+
+  // Load three.js only once the section is close, and run only while it is on screen.
+  useEffect(() => {
+    const root = rootRef.current!;
+    const stage = stageRef.current!;
+    let cancelled = false;
+    let requested = false;
+    let frame = 0;
+    let last = 0;
+    let sinceSnap = 0;
+    let visible = false;
+    let autoStarted = false;
+    let failed = false;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const placeLabels = (s: LeakScene) => {
+      for (const { id, dx, dy } of LABELS) {
+        const el = labelRefs.current[id];
+        if (!el) continue;
+        const p = s.project(id);
+        el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+        el.style.setProperty('--dx', `${dx}px`);
+        el.style.setProperty('--dy', `${dy}px`);
+      }
+    };
+
+    const advance = (dt: number) => {
+      const s = sceneRef.current;
+      if (s) s.step(dt);
+      else sim.step(dt);
+      sinceSnap += dt;
+      if (sinceSnap >= 0.1) {
+        sinceSnap = 0;
+        setSnap(sim.snapshot());
+      }
+    };
+    const draw = () => {
+      const s = sceneRef.current;
+      if (!s) return;
+      s.render();
+      placeLabels(s);
+    };
+
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      const passed = (now - last) / 1000 || 0;
+      const dt = Math.min(0.05, passed);
+      last = now;
+      if (!sceneRef.current && !failed) return;
+      if (!autoStarted && !calm && sim.t > 2.4) {
+        autoStarted = true;
+        if (sim.mode === 'demo' && sim.volume === 0) sim.start();
+      }
+      sceneRef.current?.keepUp(passed);
+      advance(dt);
+      draw();
+    };
+    const setRunning = (on: boolean) => {
+      cancelAnimationFrame(frame);
+      if (!on) return;
+      last = performance.now();
+      frame = requestAnimationFrame(loop);
+    };
+
+    const load = () => {
+      if (requested) return;
+      requested = true;
+      import('./LeakScene')
+        .then(({ LeakScene }) => {
+          if (cancelled) return;
+          const s = new LeakScene(stage, sim, calm);
+          sceneRef.current = s;
+          setScene('ready');
+          if (import.meta.env.DEV) {
+            Object.assign(window, { __preview: { sim, scene: s, stop: () => setRunning(false), advance, draw, snap: () => setSnap(sim.snapshot()) } });
+          }
+        })
+        .catch((err) => {
+          console.warn('3D preview unavailable:', err);
+          failed = true;
+          if (!cancelled) setScene('failed');
+        });
+    };
+
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: '600px' });
+    const onScreen = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      setRunning(visible && !document.hidden);
+    });
+    const onHide = () => setRunning(visible && !document.hidden);
+    const size = new ResizeObserver(() => {
+      sceneRef.current?.resize();
+      draw();
+    });
+    near.observe(root);
+    onScreen.observe(root);
+    size.observe(stage);
+    document.addEventListener('visibilitychange', onHide);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      near.disconnect();
+      onScreen.disconnect();
+      size.disconnect();
+      document.removeEventListener('visibilitychange', onHide);
+      sceneRef.current?.dispose();
+      sceneRef.current = null;
+    };
+  }, [sim]);
+
+  const act = (change: () => void) => () => {
+    change();
+    setSnap(sim.snapshot());
+  };
+
+  return (
+    <div ref={rootRef} className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
+        <div className="relative bg-gradient-to-b from-[var(--stage-top)] to-[var(--stage-bottom)]">
+          <div ref={stageRef} className="h-[380px] w-full cursor-grab active:cursor-grabbing sm:h-[540px] lg:h-[640px]" />
+          <span className="sr-only">
+            3D model of a sink cabinet. A copper pipe can leak into a tray holding a water sensor, which is wired to an ESP32 that updates a dashboard.
+          </span>
+
+          {scene === 'ready' && (
+            <div className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block" aria-hidden="true">
+              {LABELS.map((l) => (
+                <div
+                  key={l.id}
+                  ref={(el) => (labelRefs.current[l.id] = el)}
+                  className={`absolute left-0 top-0 transition-opacity duration-200 ${view === 'all' ? 'opacity-100' : 'opacity-0'}`}
+                >
+                  <svg className="absolute left-0 top-0 overflow-visible" width="1" height="1">
+                    <line x1="0" y1="0" x2={l.dx} y2={l.dy} className="stroke-ink" strokeWidth="1" />
+                    <circle r="3" className="fill-surface stroke-ink" strokeWidth="1.5" />
+                  </svg>
+                  <div
+                    className="absolute whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[13px] leading-4 text-on-ink"
+                    style={{ left: l.dx, top: l.dy, transform: `translate(${l.dx < 0 ? '-100%' : '0'}, -50%)` }}
+                  >
+                    {l.title}
+                    {notes?.[l.id] && <span className="block font-medium tabular-nums">{notes[l.id]}</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {scene !== 'ready' && (
+            <div className="absolute inset-0 flex items-center justify-center p-8 text-center text-sm text-ink-2">
+              {scene === 'loading' ? 'Loading the 3D model' : 'This browser cannot show the 3D model. The controls and readings still work.'}
+            </div>
+          )}
+
+          <div className="absolute left-3 top-3 flex max-w-[calc(100%-24px)] gap-1 overflow-x-auto rounded-lg bg-surface/90 p-1" role="group" aria-label="Camera">
+            {VIEW_NAMES.map(([id, name]) => (
+              <button
+                key={id}
+                aria-pressed={view === id}
+                onClick={() => {
+                  setView(id);
+                  sceneRef.current?.look(id);
+                }}
+                className={`h-8 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-[13px] ${view === id ? 'bg-ink text-on-ink' : 'text-ink-2 hover:text-ink'}`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3">
+          {controls(snap, act)}
+          <label className="flex h-9 cursor-pointer items-center gap-2 text-sm text-ink-2">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-water"
+              checked={xray}
+              disabled={scene !== 'ready'}
+              onChange={(e) => {
+                setXray(e.target.checked);
+                if (sceneRef.current) sceneRef.current.xray = e.target.checked;
+              }}
+            />
+            See inside the pipe
+          </label>
+        </div>
+        </div>
+        <div className="flex flex-col border-t border-line lg:border-l lg:border-t-0">{side(snap)}</div>
+      </div>
+    </div>
+  );
+};
+
+export const WaterLevel: React.FC<{ snap: PreviewSnapshot }> = ({ snap }) => (
+  <div className="flex flex-1 flex-col border-t border-line px-5 py-4">
+    <div className="flex items-baseline justify-between text-sm">
+      <span className="font-medium">Water level</span>
+      <span className="tabular-nums">
+        {Math.round(snap.level)}%<span className={`ml-2 ${snap.wet ? 'text-wet' : 'text-ink-3'}`}>{snap.wet ? 'wet' : 'dry'}</span>
+      </span>
+    </div>
+    <Trace snap={snap} />
+  </div>
+);
+
+/** Level over the last 40 seconds, with the line where the sensor trips. */
+const Trace: React.FC<{ snap: PreviewSnapshot }> = ({ snap }) => {
+  const W = 300;
+  const H = 72;
+  const d = useMemo(() => {
+    const start = snap.t - TRACE_SECONDS;
+    return snap.trace.map(([t, v], i) => `${i ? 'L' : 'M'}${(((t - start) / TRACE_SECONDS) * W).toFixed(1)} ${(H - 2 - (v / 100) * (H - 4)).toFixed(1)}`).join('');
+  }, [snap]);
+  const wetY = H - 2 - (PREVIEW_WET_AT / 100) * (H - 4);
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mt-3 h-[72px] w-full lg:h-auto lg:min-h-[72px] lg:max-h-60 lg:flex-1 lg:basis-0" role="img" aria-label="Water level over the last 40 seconds">
+      <line x1="0" x2={W} y1={H - 1} y2={H - 1} className="stroke-line" vectorEffect="non-scaling-stroke" />
+      <line x1="0" x2={W} y1={wetY} y2={wetY} className="stroke-ink-3" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" className={snap.wet ? 'stroke-wet' : 'stroke-water'} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+};

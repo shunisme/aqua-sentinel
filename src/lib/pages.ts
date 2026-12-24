@@ -3,6 +3,7 @@ import type { NavigationPage } from '../types';
 const PAGES: NavigationPage[] = [
   'sensors',
   'preview',
+  'leak_demo',
   'overview',
   'buildings',
   'monitoring',

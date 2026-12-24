@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { linkTo, navigate } from '../../lib/router';
 import { AquaSentinelLogo } from '../common/AquaSentinelLogo';
 import { ThemeButton } from '../common/ThemeChoice';
+import { useUsbBoard } from '../../services/usbBoard';
+import { LeakDemo } from '../preview/LeakDemo';
 import { LivePreview } from '../preview/LivePreview';
 
 const REPO = 'https://github.com/shunisme/aqua-sentinel';
@@ -15,6 +17,9 @@ const METER_RULES: Array<[string, string]> = [
 
 export const LandingPage: React.FC = () => {
   const { isAuthenticated, login } = useApp();
+  const usb = useUsbBoard();
+  // Most visitors have no board, so the demo comes first unless one is plugged in.
+  const [part, setPart] = useState<'demo' | 'live'>(usb.status === 'on' ? 'live' : 'demo');
 
   const openDemo = () => {
     login('admin');
@@ -27,7 +32,7 @@ export const LandingPage: React.FC = () => {
       <header className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
         <a {...linkTo('/')} aria-label="Aqua Sentinel, home"><AquaSentinelLogo showText /></a>
         <nav className="flex items-center gap-3 text-sm text-ink-2">
-          <a href="#live-preview" className="mr-3 hidden hover:text-ink sm:block">Live preview</a>
+          <a href="#live-preview" onClick={() => setPart('live')} className="mr-3 hidden hover:text-ink sm:block">Live preview</a>
           <ThemeButton />
           {isAuthenticated ? (
             <a {...linkTo('/app')} className="btn-primary">Open dashboard</a>
@@ -45,18 +50,21 @@ export const LandingPage: React.FC = () => {
               Aqua Sentinel puts a water sensor and an ESP32 under the sink. When the sensor gets wet, the campus repair team sees which building it is in and how urgent it is.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#live-preview" className="btn-primary btn-large">See it work</a>
+              <a href="#live-preview" onClick={() => setPart('demo')} className="btn-primary btn-large">See it work</a>
               <button onClick={() => (isAuthenticated ? navigate('/app') : openDemo())} className="btn-quiet btn-large">Open the dashboard</button>
             </div>
           </div>
         </section>
 
         <section id="live-preview" className="mx-auto max-w-[1280px] scroll-mt-4 px-2 sm:px-8" aria-labelledby="live-preview-title">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 px-2 sm:px-0">
-            <h2 id="live-preview-title" className="display text-2xl sm:text-[28px]">Live preview</h2>
-            <p className="text-[15px] text-ink-2">Start the leak, close the valve and watch what the board and the dashboard do</p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-2 sm:px-0">
+            <h2 id="live-preview-title" className="display text-2xl sm:text-[28px]">{part === 'demo' ? 'Leak demo' : 'Live preview'}</h2>
+            <div className="segmented" role="group" aria-label="What to show">
+              <button aria-pressed={part === 'demo'} onClick={() => setPart('demo')}>Leak demo</button>
+              <button aria-pressed={part === 'live'} onClick={() => setPart('live')}>Live preview</button>
+            </div>
           </div>
-          <LivePreview />
+          {part === 'demo' ? <LeakDemo /> : <LivePreview />}
         </section>
 
         <section className="mx-auto grid max-w-[1280px] gap-x-20 gap-y-10 px-4 py-24 sm:px-8 lg:grid-cols-2 lg:py-32">

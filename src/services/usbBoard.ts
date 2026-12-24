@@ -27,6 +27,8 @@ export interface UsbBoard {
   status: 'off' | 'connecting' | 'on';
   /** Null until the first line that holds a reading. */
   reading: UsbReading | null;
+  /** When that reading came in. */
+  heardAt: number | null;
   /** The board decides wet or dry itself, so it needs no calibration here. */
   decides: boolean;
   error: string | null;
@@ -73,7 +75,7 @@ function loadCalibration() {
 }
 
 let calibration = loadCalibration();
-let state: UsbBoard = { status: 'off', reading: null, decides: false, error: null };
+let state: UsbBoard = { status: 'off', reading: null, heardAt: null, decides: false, error: null };
 let port: SerialPortLike | null = null;
 let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
 let candidate: { wet: boolean; since: number } | null = null;
@@ -90,7 +92,7 @@ function take(line: string) {
   const fromRaw = p.raw === null ? null : Math.max(0, Math.min(100, ((p.raw - calibration.dry) / (calibration.wet - calibration.dry)) * 100));
 
   if (p.wet !== null) {
-    set({ decides: true, reading: { wet: p.wet, level: p.level ?? fromRaw ?? (p.wet ? 100 : 0), raw: p.raw } });
+    set({ decides: true, heardAt: Date.now(), reading: { wet: p.wet, level: p.level ?? fromRaw ?? (p.wet ? 100 : 0), raw: p.raw } });
     return;
   }
   if (state.decides || fromRaw === null) return;
@@ -99,7 +101,7 @@ function take(line: string) {
   if (!candidate || candidate.wet !== reads) candidate = { wet: reads, since: now };
   const before = state.reading?.wet;
   const wet = before === undefined || now - candidate.since >= SETTLE_MS ? reads : before;
-  set({ reading: { wet, level: fromRaw, raw: p.raw } });
+  set({ heardAt: now, reading: { wet, level: fromRaw, raw: p.raw } });
 }
 
 async function readAll(from: SerialPortLike) {
@@ -129,7 +131,7 @@ async function readAll(from: SerialPortLike) {
 export async function connectUsb() {
   const { serial } = navigator as SerialNavigator;
   if (!serial || state.status !== 'off') return;
-  set({ status: 'connecting', error: null, reading: null, decides: false });
+  set({ status: 'connecting', error: null, reading: null, heardAt: null, decides: false });
   candidate = null;
   let chosen: SerialPortLike;
   try {
@@ -159,7 +161,7 @@ export async function connectUsb() {
   }
   if (port === chosen) port = null;
   await chosen.close().catch(() => {});
-  set({ status: 'off', reading: null, error: lost ? 'The board was unplugged.' : null });
+  set({ status: 'off', reading: null, heardAt: null, error: lost ? 'The board was unplugged.' : null });
 }
 
 export async function disconnectUsb() {

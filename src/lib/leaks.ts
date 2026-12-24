@@ -51,12 +51,13 @@ export function buildLeaks(alerts: AnomalyAlert[], jobs: Inspection[], buildings
   const add = (list: AnomalyAlert[], job?: Inspection) => {
     const alert = list.find((a) => a.id === job?.alertId) ?? list[0];
     const buildingId = job?.buildingId ?? alert.buildingId;
+    const stage = job ? jobStage(job) : isAlertOpen(alert) ? 'new' : 'done';
     leaks.push({
       id: job ? job.alertId ?? job.id : alert.id,
       buildingId,
       buildingName: job?.buildingName ?? alert.buildingName,
-      problem: alert ? RULE_LABEL[alert.rule] : job?.findings?.causeSuspected || job?.repair?.repairDescription || 'Routine check',
-      stage: job ? jobStage(job) : isAlertOpen(alert) ? 'new' : 'done',
+      problem: alert ? (stage === 'done' && alert.rule === 'SENSOR_WET' ? 'Sensor was wet' : RULE_LABEL[alert.rule]) : job?.findings?.causeSuspected || job?.repair?.repairDescription || 'Routine check',
+      stage,
       urgency: list[0]?.severity ?? job!.priorityTier,
       score: scores.get(buildingId) ?? 0,
       alert,

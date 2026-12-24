@@ -15,6 +15,7 @@ import { SendPlumberForm } from './components/leaks/SendPlumberForm';
 import { DemoGuide } from './components/common/DemoGuide';
 import { useUsbReadings } from './hooks/useUsbReadings';
 import { LandingPage } from './components/landing/LandingPage';
+import { LeakDemo } from './components/preview/LeakDemo';
 import { LivePreviewPage } from './components/preview/LivePreviewPage';
 import { navigate, usePath } from './lib/router';
 import { pageFromPath } from './lib/pages';
@@ -39,6 +40,7 @@ const MainLayout: React.FC = () => {
             <SensorsPage onOpenCreateInspection={(bId, aId) => handleOpenCreateInspection(bId, aId)} />
           )}
           {currentPage === 'preview' && <LivePreviewPage />}
+          {currentPage === 'leak_demo' && <LeakDemo />}
           {currentPage === 'overview' && (
             currentUser.role === 'resident' ? (
               <ResidentPortalPage />

@@ -18,10 +18,9 @@ const EDGE = 12;
 
 const find = (name: string) =>
   [...document.querySelectorAll<HTMLElement>(`[data-guide="${name}"]`)].find((el) => el.getClientRects().length > 0) ?? null;
-const isEmpty = (name: string) => {
-  const el = find(name) as HTMLInputElement | null;
-  return !!el && !el.value.trim();
-};
+
+/** How long to wait after the last key before pointing at the next field. */
+const TYPING_PAUSE_MS = 1500;
 
 /**
  * Walks through one leak from alert to repair. The user presses the real
@@ -29,18 +28,20 @@ const isEmpty = (name: string) => {
  * screen, so taking another route never breaks it.
  */
 export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { alerts, buildings, currentUser, currentPage, switchRole, setCurrentPage, setSelectedAlertId, addLocalReading } = useApp();
+  const { alerts, buildings, currentUser, currentPage, switchRole, setCurrentPage, setSelectedAlertId, addLocalReading, forgetLocalDevice } = useApp();
   const [run, setRun] = useState(0);
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [hint, setHint] = useState<Hint | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
 
-  // One wet reading starts the story, the same as a real board would.
+  // One wet reading starts the story, the same as a real board would. A story that
+  // was stopped halfway is cleared first, or the new alert would join its job.
   useEffect(() => {
     if (currentUser.role !== 'admin') switchRole('admin');
     setSelectedAlertId(null);
     setCurrentPage('sensors');
+    forgetLocalDevice(SENSOR.device_id);
     addLocalReading({ deviceId: SENSOR.device_id, buildingId: SENSOR.building_id, wet: false, level: LEVEL_RAW_DRY });
     const id = window.setTimeout(() => addLocalReading({ deviceId: SENSOR.device_id, buildingId: SENSOR.building_id, wet: true, level: rawFromLevelPct(78) }), 900);
     setStartedAt(Date.now());
@@ -61,6 +62,16 @@ export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   const place = buildings.find((b) => b.id === SENSOR.building_id)?.name ?? 'the building';
 
+  const typed = useRef(new Map<string, { value: string; at: number }>());
+  /** Whether a field is still empty, or the person is in the middle of typing in it. */
+  const unfinished = (name: string) => {
+    const el = find(name) as HTMLInputElement | null;
+    if (!el) return false;
+    if (!el.value.trim()) return true;
+    if (typed.current.get(name)?.value !== el.value) typed.current.set(name, { value: el.value, at: performance.now() });
+    return document.activeElement === el && performance.now() - typed.current.get(name)!.at < TYPING_PAUSE_MS;
+  };
+
   /** The first of these that is on screen is the next thing to do. */
   const nextHint = (): Hint | null => {
     if (!leak || ended) return null;
@@ -72,12 +83,12 @@ export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       );
     } else {
       options.push(
-        isEmpty('field-cause')
+        unfinished('field-cause')
           ? ['field-cause', 'You are the plumber now. Type what is causing the leak, such as "Corroded pipe joint".']
           : [`findings-${job.id}`, 'Press Save findings.'],
-        isEmpty('field-work')
+        unfinished('field-work')
           ? ['field-work', 'Type what you did, such as "Replaced the joint".']
-          : isEmpty('field-cost')
+          : unfinished('field-cost')
           ? ['field-cost', 'Type what it cost in ringgit, such as 45.']
           : [`repair-${job.id}`, 'Press Mark solved to finish the job.'],
         [`step-${leak.id}`, leak.stage === 'repair' ? 'The cause is known. Press Record repair.' : job.status === 'Inspecting' ? 'You found the leak. Press Add findings.' : 'The plumber has arrived. Press Start inspection.'],

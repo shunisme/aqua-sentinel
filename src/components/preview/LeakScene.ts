@@ -554,7 +554,9 @@ export class LeakScene {
     const { wet: mix, level: exact } = this.shown;
     const level = Math.round(exact);
     const wet = this.sim.dashboardWet;
-    const key = `${wet}-${mix.toFixed(2)}-${exact.toFixed(1)}-${document.fonts?.status}`;
+    const idle = this.sim.mode === 'live' && !this.sim.live;
+    const { place, idleTitle } = this.sim;
+    const key = `${idle}-${place}-${idleTitle}-${wet}-${mix.toFixed(2)}-${exact.toFixed(1)}-${document.fonts?.status}`;
     if (key === this.screenKey) return;
     this.screenKey = key;
     const g = this.screenCanvas.getContext('2d')!;
@@ -586,10 +588,10 @@ export class LeakScene {
     const alarm = mix >= 0.5;
     g.fillStyle = alarm ? '#ffffff' : '#14191b';
     g.font = `600 92px ${face}`;
-    g.fillText(alarm ? 'Water detected' : 'Dry', 84, 262);
+    g.fillText(alarm ? 'Water detected' : idle ? idleTitle : 'Dry', 84, 262, 790);
     g.font = `400 40px ${face}`;
     g.fillStyle = alarm ? '#ffe3de' : '#5d686d';
-    g.fillText(alarm ? 'Critical alert, send someone now' : 'Under the kitchen sink', 84, 344);
+    g.fillText(alarm ? 'Critical alert, send someone now' : place, 84, 344, 790);
     g.globalAlpha = 1;
 
     g.fillStyle = '#5d686d';
@@ -597,7 +599,7 @@ export class LeakScene {
     g.fillText('Water level', 48, 486);
     g.fillStyle = '#14191b';
     g.textAlign = 'right';
-    g.fillText(`${level}%`, 912, 486);
+    g.fillText(idle ? '' : `${level}%`, 912, 486);
     g.textAlign = 'left';
     g.fillStyle = '#d9dfe0';
     g.beginPath();
@@ -768,7 +770,7 @@ export class LeakScene {
     this.ledLight.intensity = this.led.emissiveIntensity * 0.45;
 
     // Post travelling to the dashboard, then the screen changes over
-    const post = sim.live ? null : sim.posts[sim.posts.length - 1];
+    const post = sim.mode === 'live' ? null : sim.posts[sim.posts.length - 1];
     const k = post ? (sim.t - post.sentAt) / POST_TRAVEL_S : 2;
     this.signal.visible = k >= 0 && k < 1.6 && !!post && post.event !== 'boot';
     this.signalUniforms.uFront.value = k < 1 ? easeInOut(k) * 0.35 + k * 0.65 : k;

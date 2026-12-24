@@ -67,7 +67,7 @@ No Wi-Fi or account needed. Works in browsers that can read USB serial ports, su
 2. Upload `firmware/usb_test/usb_test.ino`, or use the full firmware.
 3. Open **Live preview**, press **Connect your ESP32** and pick the port. Close the Serial Monitor first.
 
-The model follows the sensor, and a wet sensor also shows up under Sensors and Leaks and repairs in that browser.
+The 3D model then shows the board's own readings: wet or dry, water level, raw value and last message. Without a board, use **Leak demo**. A wet sensor also shows up under Sensors and Leaks and repairs in that browser.
 
 ---
 
@@ -96,9 +96,9 @@ Security: devices can only write through the function (they cannot read anything
 
 ## Pages
 
-- `/` is the public site. Its **Live preview** section is a 3D model of the under-sink prototype: a pipe joint leaks, water reaches the sensor, the ESP32 posts the reading and the dashboard raises the alert. The simulation uses the firmware's own numbers (200 ms sampling, 2 s settle time, raw 4095 when dry and 1200 when covered). Only the water is sped up.
+- `/` is the public site. It has a **Leak demo**, a 3D model of the under-sink prototype: a pipe joint leaks, water reaches the sensor, the ESP32 posts the reading and the dashboard raises the alert. The demo uses the firmware's own numbers (200 ms sampling, 2 s settle time, raw 4095 when dry and 1200 when covered). Only the water is sped up. Next to it, **Live preview** shows an ESP32 connected by USB on the same model.
 - `/signin` signs in with Supabase or opens the demo as any role.
-- `/app` is the dashboard. **Sensors** shows every board: dry, wet or offline, its level, a 24 hour trace and state changes. **Live preview** can follow one of your real boards once you are signed in.
+- `/app` is the dashboard. **Sensors** shows every board: dry, wet or offline, its level, a 24 hour trace and state changes. **Live preview** shows a real board on the 3D model, by USB or, once you are signed in, by Wi-Fi. **Leak demo** is the made-up leak.
 
 The dashboard converts raw sensor values to 0 to 100% with `LEVEL_RAW_DRY` and `LEVEL_RAW_WET` in `src/services/sensorFeed.ts`. They match `firmware/aqua_sentinel_node/config.example.h`, so if you calibrate a board, change both. A board shows as offline after 11 minutes, which is two missed 5 minute heartbeats.
 

@@ -9,3 +9,11 @@ export function shortDate(iso?: string | null): string {
 export function dayMonth(iso?: string | null): string {
   return shortDate(iso).replace(/ \d{4}$/, '');
 }
+
+/** A length of time in its largest whole unit, such as "40 s" or "3 h". */
+export const duration = (ms: number) => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return `${s} s`;
+  const m = Math.round(s / 60);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h`;
+};

@@ -26,7 +26,7 @@ export const ConnectPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         onClose={onClose}
         actions={
           <>
-            <button className="btn-primary" onClick={onClose}>Watch the preview</button>
+            <button className="btn-primary" onClick={onClose}>Watch it live</button>
             <button className="btn-quiet" onClick={disconnectUsb}>Disconnect</button>
           </>
         }
@@ -113,7 +113,7 @@ export const ConnectPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => 
             <li>{supabaseConfigured ? 'Supabase is connected. Run the database file from the setup guide if you have not yet.' : 'Create a Supabase project, run the database file from the setup guide, and connect the project in Settings.'}</li>
             <li>Add your board to the devices table, with its building and a secret key.</li>
             <li>Put the Wi-Fi, project and key in config.h, then upload the firmware.</li>
-            <li>Sign in with your account and pick the board above the live preview.</li>
+            <li>Sign in with your account and open Live preview.</li>
           </Steps>
         </>
       )}

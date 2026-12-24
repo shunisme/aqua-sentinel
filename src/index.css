@@ -104,6 +104,23 @@
     @apply cursor-pointer;
   }
 
+  /* The guided demo is the same bright yellow in light and dark, so it is easy to spot over a dimmed page. */
+  .guide-card {
+    --ink: 20 25 27;
+    --ink-2: 52 48 28;
+    --ink-3: 84 76 36;
+    --on-ink: 255 255 255;
+    --surface: 255 212 59;
+    --page: 245 196 24;
+    --line: 173 136 0;
+    --water: 20 25 27;
+    @apply border border-line bg-surface text-ink;
+  }
+  .guide-ring {
+    border: 3px solid rgb(255 212 59);
+    box-shadow: 0 0 0 1.5px rgb(20 25 27 / 0.75);
+  }
+
   .segmented {
     @apply inline-flex rounded-lg bg-raised p-0.5;
   }

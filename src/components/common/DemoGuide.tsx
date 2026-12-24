@@ -163,8 +163,8 @@ export const DemoGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   return createPortal(
     <div className="print:hidden">
-      <div ref={ring} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[60] rounded-xl border-2 border-water opacity-0" />
-      <section ref={card} aria-label="Demo guide" className="fixed left-0 top-0 z-[60] w-[min(300px,calc(100vw-24px))] rounded-xl border border-line bg-surface dark:bg-raised p-4 text-sm shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+      <div ref={ring} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 guide-ring z-[60] rounded-xl opacity-0" />
+      <section ref={card} aria-label="Demo guide" className="fixed left-0 top-0 z-[60] w-[min(300px,calc(100vw-24px))] guide-card rounded-xl p-4 text-sm shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[13px] text-ink-3">{ended ? 'Demo finished' : `Step ${stage + 1} of ${STAGES.length}`}</p>

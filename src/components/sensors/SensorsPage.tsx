@@ -65,7 +65,6 @@ export const SensorsPage: React.FC<SensorsPageProps> = ({ onOpenCreateInspection
           <button aria-pressed={show === 'wet'} onClick={() => setShow('wet')}>Wet ({count('wet')})</button>
           <button aria-pressed={show === 'offline'} onClick={() => setShow('offline')}>Offline ({count('offline')})</button>
         </div>
-        {feed.source === 'demo' && <p className="text-[13px] text-ink-3">Sample sensors</p>}
       </div>
 
       <div className="enterprise-card overflow-hidden">

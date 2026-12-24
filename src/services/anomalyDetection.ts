@@ -1,3 +1,4 @@
+import { levelPctFromRaw } from './sensorFeed';
 import {
   MeterReading,
   SensorReading,
@@ -26,6 +27,9 @@ export interface AnomalyDetectionResult {
     totalPotentialExcessLitres: number;
   };
 }
+
+/** "13 Oct, 02:40" */
+const timeOf = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /**
  * Generates a stable, deterministic Alert ID based on building, rule, and timestamp window.
@@ -106,8 +110,9 @@ export function detectSensorWetAlerts(
       const durationHours = Math.max(0, Math.round(((endMs - startMs) / 3600_000) * 100) / 100);
       const ongoing = !endedAt;
       const bName = buildingNames[first.buildingId] || first.buildingId;
-      const levels = episode.map((r) => r.level).filter((l): l is number => typeof l === 'number');
-      const peakLevel = levels.length > 0 ? Math.max(...levels) : null;
+      // Raw ADC values fall as water rises, so compare them as percentages.
+      const levels = episode.flatMap((r) => (typeof r.level === 'number' ? [levelPctFromRaw(r.level)] : []));
+      const peakLevel = levels.length > 0 ? Math.round(Math.max(...levels)) : null;
 
       const stamp = first.timestamp.slice(11, 19).replace(/:/g, '');
       const alertId = `${generateAlertId(deviceId, 'SENSOR_WET', first.timestamp)}-${stamp}`;
@@ -125,15 +130,13 @@ export function detectSensorWetAlerts(
         expectedLitres: 0,
         estimatedExcessLitres: 0,
         durationHours,
-        explanation: `Water sensor ${deviceId} in ${bName} reported WET at ${first.timestamp}${
-          ongoing ? ' and is still wet' : `, dry again at ${endedAt}`
-        } (${episode.length} wet reading${episode.length === 1 ? '' : 's'}${
-          peakLevel !== null ? `, peak level ${peakLevel}` : ''
-        }). A wet sensor is direct evidence of a leak, so this is raised as Critical immediately.`,
+        explanation: ongoing || !endedAt
+          ? `The sensor has been wet since ${timeOf(first.timestamp)}${peakLevel !== null ? `, at up to ${peakLevel}% water` : ''}.`
+          : `The sensor was wet from ${timeOf(first.timestamp)} until ${timeOf(endedAt)}${peakLevel !== null ? `, at up to ${peakLevel}% water` : ''}.`,
         evidenceStrength: 'High',
         status: existing ? existing.status : 'New',
         recommendedAction:
-          'Dispatch a technician to the sensor location now. Isolate the nearest supply valve and check for burst pipes, overflowing fixtures, or seepage.',
+          'Send someone to the sensor now. Close the nearest valve, then look for the leak.',
         supportingReadings: [],
         falsePositiveReason: existing?.falsePositiveReason,
         resolutionNotes: existing?.resolutionNotes,
@@ -272,15 +275,13 @@ export function runAnomalyDetection(
             expectedLitres: expected,
             estimatedExcessLitres: excess,
             durationHours: 1,
-            explanation: `Hourly reading of ${Math.round(actual)} L exceeded expected baseline of ${Math.round(
-              expected
-            )} L by ${Math.round(ratio)}% (excess: +${Math.round(excess)} L). Exceeds configured spike threshold of ${settings.spikeThresholdPercent}%.`,
+            explanation: `The meter read ${Math.round(actual).toLocaleString()} L in one hour. Normal for that hour is ${Math.round(expected).toLocaleString()} L.`,
             evidenceStrength,
             status: existing ? existing.status : resolvedHistoricAlert ? 'Resolved' : 'New',
             recommendedAction:
               severity === 'Critical'
-                ? 'Immediately dispatch technician to inspect main feed, pump lines, and water tanks.'
-                : 'Inspect primary distribution valves and check for high-draw machinery or open taps.',
+                ? 'Send someone now. Check the main feed, the pump lines and the tanks.'
+                : 'Check the main valves and look for open taps or machines filling with water.',
             supportingReadings: [
               {
                 timestamp: reading.timestamp,
@@ -423,15 +424,11 @@ export function runAnomalyDetection(
             expectedLitres: Math.round(safeExpected),
             estimatedExcessLitres: totalExcess,
             durationHours: duration,
-            explanation: `Nighttime consumption averaged ${Math.round(
-              avgCurrActual
-            )} L/hr over ${duration} low-usage hours (expected ${Math.round(
-              safeExpected
-            )} L/hr, +${Math.round(ratio - 100)}% elevation) across 2+ consecutive nights (${prevDate} & ${currDate}).`,
+            explanation: `Use averaged ${Math.round(avgCurrActual)} L an hour at night, two nights in a row. Normal is ${Math.round(safeExpected)} L.`,
             evidenceStrength: 'High',
             status: existing ? existing.status : resolvedHistoricAlert ? 'Resolved' : 'New',
             recommendedAction:
-              'Check for recurrent nocturnal automated processes, faulty cistern ball valves, or hidden sub-meter leaks.',
+              'Look for anything on a night timer, then check the toilet valves.',
             supportingReadings: currReadings.map((r) => ({
               timestamp: r.timestamp,
               actualLitres: r.consumptionLitres,
@@ -499,15 +496,11 @@ export function runAnomalyDetection(
       expectedLitres: avgExpected,
       estimatedExcessLitres: totalExcess,
       durationHours: duration,
-      explanation: `Continuous non-zero flow detected during low-occupancy hours (${
-        currentSettings.lowUsageStartHour
-      }:00 - ${currentSettings.lowUsageEndHour}:00) for ${duration} consecutive hours. Average usage: ${avgActual} L/hr vs baseline ${avgExpected} L/hr (threshold: ${
-        currentSettings.continuousFlowThresholdLitres
-      } L/hr).`,
+      explanation: `Water ran for ${duration} hours without stopping in the night, at about ${avgActual} L an hour. Normal is ${avgExpected} L.`,
       evidenceStrength: duration >= 4 ? 'High' : 'Moderate',
       status: existing ? existing.status : resolvedHistoricAlert ? 'Resolved' : 'New',
       recommendedAction:
-        'Audit toilet cisterns, urinals, underground line couplings, and external bib taps for continuous bypass.',
+        'Check the toilets, urinals and outside taps, then the underground pipes.',
       supportingReadings: consecutiveReadings.map((r) => ({
         timestamp: r.timestamp,
         actualLitres: r.consumptionLitres,

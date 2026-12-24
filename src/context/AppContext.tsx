@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useCallback, useState, useEffect, useMemo } from 'react';
+import { isAlertOpen, isJobClosed, JOB_STATUS } from '../lib/labels';
+import { sameProblem } from '../lib/leaks';
 import {
   Building,
   MeterReading,
@@ -24,6 +26,7 @@ import {
   SensorSubscriptionStatus,
 } from '../services/sensorReadings';
 import { calculateBuildingPriorityScore } from '../services/priorityScorer';
+import { pageFromPath } from '../lib/pages';
 import { verifyRepairOutcome } from '../services/verificationEngine';
 import {
   isSupabaseConfigured,
@@ -127,9 +130,9 @@ const INITIAL_RESIDENT_REPORTS: ResidentReport[] = [
     buildingId: 'BLD-102',
     buildingName: 'Kolej Kediaman 5 (Block C)',
     floor: 3,
-    location: 'Level 3 Male Washroom - Cubicle 2',
+    location: 'Washroom, second cubicle',
     issueType: 'Running Toilet Cistern',
-    description: 'Toilet bowl in cubicle 2 has water constantly trickling into bowl, loud hissing sound all night.',
+    description: 'Water keeps trickling into the bowl and it hisses all night.',
     reportedAt: '2026-10-11T20:30:00+08:00',
     status: 'Assigned',
     reporterName: 'Nur Aisyah',
@@ -140,9 +143,9 @@ const INITIAL_RESIDENT_REPORTS: ResidentReport[] = [
     buildingId: 'BLD-103',
     buildingName: 'Faculty of Engineering (Block E Labs)',
     floor: 3,
-    location: 'Civil Lab Level 3 Restroom',
+    location: 'Civil lab washroom',
     issueType: 'Running Toilet Cistern',
-    description: 'Multiple cisterns leaking into bowls after flushing.',
+    description: 'Several toilets keep running after a flush.',
     reportedAt: '2026-10-09T09:15:00+08:00',
     status: 'Resolved',
     reporterName: 'Kevin Lim (Student)',
@@ -153,9 +156,9 @@ const INITIAL_RESIDENT_REPORTS: ResidentReport[] = [
     buildingId: 'BLD-106',
     buildingName: 'Biotech Research Annex & Cleanroom',
     floor: 2,
-    location: 'Cleanroom Scrub Sink',
+    location: 'Cleanroom sink',
     issueType: 'Dripping Sink Tap',
-    description: 'Cold water tap drips continuously even when tightened firmly.',
+    description: 'The cold tap drips even when it is closed tight.',
     reportedAt: '2026-10-12T14:20:00+08:00',
     status: 'Reported',
     reporterName: 'Farah Nadia',
@@ -167,8 +170,13 @@ interface AppContextType {
   buildings: Building[];
   readings: MeterReading[];
   alerts: AnomalyAlert[];
-  /** Live ESP water-sensor readings from Supabase (last 24h, oldest first). Empty in guest/demo mode. */
+  /** ESP water-sensor readings, oldest first: the last 24 h from Supabase, plus localReadings. */
   sensorReadings: SensorReading[];
+  /** Readings that never went through Supabase: a board on USB, or the guided demo. */
+  localReadings: SensorReading[];
+  addLocalReading: (reading: Omit<SensorReading, 'id' | 'timestamp'>) => void;
+  /** Drops a device's local readings, with its open alerts and the unfinished jobs they led to. */
+  forgetLocalDevice: (deviceId: string) => void;
   /** 'closed' when there is no signed-in Supabase session. */
   sensorFeedStatus: SensorSubscriptionStatus;
   inspections: Inspection[];
@@ -184,7 +192,6 @@ interface AppContextType {
   dateFilter: 'today' | '7d' | '30d' | 'all';
   setDateFilter: (filter: 'today' | '7d' | '30d' | 'all') => void;
   isDemoMode: boolean;
-  acknowledgeAlert: (alertId: string) => void;
   resolveAlert: (alertId: string, notes: string) => void;
   markAlertFalsePositive: (alertId: string, reason: string) => void;
   createInspection: (data: {
@@ -203,7 +210,7 @@ interface AppContextType {
   updateBuilding: (building: Building) => void;
   importReadings: (newReadings: MeterReading[]) => { importedCount: number; duplicateCount: number };
   updateSettings: (newSettings: Partial<AppSettings>) => void;
-  rerunDetection: () => void;
+  rerunDetection: (using?: AppSettings) => void;
   resetToDemoData: () => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -241,9 +248,7 @@ interface AppContextType {
   submitResidentReport: (report: Omit<ResidentReport, 'id' | 'reportedAt' | 'status'>) => void;
   updateResidentReportStatus: (id: string, status: ResidentReport['status']) => void;
 
-  // Theme & Design Revert
   themeMode: ThemeMode;
-  toggleThemeMode: () => void;
   setThemeMode: (mode: ThemeMode) => void;
 }
 
@@ -251,17 +256,28 @@ const STORAGE_KEYS = {
   SETTINGS: 'aqua_sentinel_settings_v4',
   BUILDINGS: 'aqua_sentinel_buildings_v4',
   READINGS: 'aqua_sentinel_readings_v4',
-  ALERTS: 'aqua_sentinel_alerts_v4',
-  INSPECTIONS: 'aqua_sentinel_inspections_v4',
+  ALERTS: 'aqua_sentinel_alerts_v5',
+  INSPECTIONS: 'aqua_sentinel_inspections_v5',
   USER_SESSION: 'aqua_sentinel_user_session_v4',
-  RESIDENT_REPORTS: 'aqua_sentinel_resident_reports_v4',
+  RESIDENT_REPORTS: 'aqua_sentinel_resident_reports_v5',
   REGISTERED_RESIDENTS: 'aqua_sentinel_registered_residents_v4',
 };
+
+const THEME_KEY = 'aqua_sentinel_theme';
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState<NavigationPage>('overview');
+  const [currentPage, setCurrentPage] = useState<NavigationPage>(() => {
+    const linked = pageFromPath(window.location.pathname);
+    if (linked) return linked;
+    try {
+      const role = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_SESSION) || 'null')?.role;
+      if (role === 'resident') return 'resident_portal';
+      if (role === 'technician') return 'alerts';
+    } catch (e) {}
+    return 'sensors';
+  });
   const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(null);
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [selectedInspectionId, setSelectedInspectionId] = useState<string | null>(null);
@@ -312,29 +328,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 4000);
   };
 
-  // Theme & Design Revert State (Default to handcrafted editorial design as requested)
+  // index.html applies the same choice before the first paint, so keep the two in step.
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
-    return (localStorage.getItem('aqua_sentinel_theme') as ThemeMode) || 'handcrafted';
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved === 'dark' || saved === 'auto' ? saved : 'light';
   });
 
-  const toggleThemeMode = () => {
-    setThemeMode((prev) => {
-      const next = prev === 'handcrafted' ? 'classic' : 'handcrafted';
-      localStorage.setItem('aqua_sentinel_theme', next);
-      showToast(next === 'handcrafted' ? 'Switched to Handcrafted Editorial Design' : 'Reverted to Classic Enterprise Design');
-      return next;
-    });
-  };
-
   useEffect(() => {
-    localStorage.setItem('aqua_sentinel_theme', themeMode);
-    if (themeMode === 'handcrafted') {
-      document.documentElement.classList.add('theme-handcrafted');
-      document.documentElement.classList.remove('theme-classic');
-    } else {
-      document.documentElement.classList.add('theme-classic');
-      document.documentElement.classList.remove('theme-handcrafted');
-    }
+    localStorage.setItem(THEME_KEY, themeMode);
+    const device = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => document.documentElement.classList.toggle('dark', themeMode === 'dark' || (themeMode === 'auto' && device.matches));
+    apply();
+    device.addEventListener('change', apply);
+    return () => device.removeEventListener('change', apply);
   }, [themeMode]);
 
   // Supabase Configuration State
@@ -362,7 +368,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const configured = isSupabaseConfigured();
     setSupabaseConfigured(configured);
     setSupabaseUrl(url);
-    showToast(configured ? 'Supabase connected successfully!' : 'Supabase configuration saved.');
+    showToast(configured ? 'Supabase connected' : 'Supabase settings saved');
   };
 
   const signInWithSupabaseAuth = async (email: string, password: string) => {
@@ -378,9 +384,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (res.user.role === 'resident') {
         setCurrentPage('resident_portal');
       } else if (res.user.role === 'technician') {
-        setCurrentPage('technician_view');
+        setCurrentPage('alerts');
       } else {
-        setCurrentPage('overview');
+        setCurrentPage('sensors');
       }
 
       showToast(`Signed in as ${res.user.name} (${res.user.roleTitle})`);
@@ -401,7 +407,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { success: false, error: res.error };
     }
     if (res.emailConfirmationRequired) {
-      showToast('Registration successful! Please check your email inbox to confirm.');
+      showToast('Check your email to confirm the account');
       return { success: true, confirmationRequired: true };
     }
     if (res.user) {
@@ -412,9 +418,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (res.user.role === 'resident') {
         setCurrentPage('resident_portal');
       } else if (res.user.role === 'technician') {
-        setCurrentPage('technician_view');
+        setCurrentPage('alerts');
       } else {
-        setCurrentPage('overview');
+        setCurrentPage('sensors');
       }
 
       showToast(`Account created and signed in as ${res.user.name}`);
@@ -434,9 +440,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (role === 'resident') {
       setCurrentPage('resident_portal');
     } else if (role === 'technician') {
-      setCurrentPage('technician_view');
+      setCurrentPage('alerts');
     } else {
-      setCurrentPage('overview');
+      setCurrentPage('sensors');
     }
 
     showToast(`Signed in as ${user.name} (${user.roleTitle})`);
@@ -451,9 +457,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (role === 'resident') {
       setCurrentPage('resident_portal');
     } else if (role === 'technician') {
-      setCurrentPage('technician_view');
+      setCurrentPage('alerts');
     } else {
-      setCurrentPage('overview');
+      setCurrentPage('sensors');
     }
 
     showToast(`Continuing as Guest (${user.roleTitle})`);
@@ -466,7 +472,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setHasSupabaseSession(false);
     setIsAuthenticated(false);
     localStorage.removeItem(STORAGE_KEYS.USER_SESSION);
-    showToast('Signed out of Aqua Sentinel session.');
+    showToast('Signed out');
   };
 
   const switchRole = (newRole: UserRole) => {
@@ -477,12 +483,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (newRole === 'resident') {
       setCurrentPage('resident_portal');
     } else if (newRole === 'technician') {
-      setCurrentPage('technician_view');
+      setCurrentPage('alerts');
     } else {
-      setCurrentPage('overview');
+      setCurrentPage('sensors');
     }
 
-    showToast(`Switched active view to ${user.roleTitle}`);
+    showToast(`Viewing as ${user.roleTitle}`);
   };
 
   // Initial state setup from demo data or localStorage
@@ -547,20 +553,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // ---------------------------------------------------------------------------
   // Live ESP sensor feed (Supabase sensor_readings + realtime)
   // ---------------------------------------------------------------------------
-  const MAX_SENSOR_READINGS = 2000;
-  const [sensorReadings, setSensorReadings] = useState<SensorReading[]>([]);
+  const MAX_SENSOR_READINGS = 10000;
+  const [cloudReadings, setCloudReadings] = useState<SensorReading[]>([]);
+  const [localReadings, setLocalReadings] = useState<SensorReading[]>([]);
+  const sensorReadings = useMemo(
+    () => [...cloudReadings, ...localReadings].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp)),
+    [cloudReadings, localReadings],
+  );
+  const addLocalReading = useCallback((reading: Omit<SensorReading, 'id' | 'timestamp'>) => {
+    setLocalReadings((prev) => [...prev.slice(-999), { ...reading, id: `local-${Date.now()}-${prev.length}`, timestamp: new Date().toISOString() }]);
+  }, []);
+  const forgetLocalDevice = (deviceId: string) => {
+    const open = alerts.filter((a) => a.deviceId === deviceId && isAlertOpen(a));
+    const isTheirs = (job: Inspection) => !isJobClosed(job) && open.some((a) => a.id === job.alertId || a.inspectionId === job.id);
+    setLocalReadings((prev) => prev.filter((r) => r.deviceId !== deviceId));
+    setAlerts((prev) => prev.filter((a) => !open.some((o) => o.id === a.id)));
+    setInspections((prev) => prev.filter((job) => !isTheirs(job)));
+  };
   const [sensorFeedStatus, setSensorFeedStatus] = useState<SensorSubscriptionStatus>('closed');
 
   useEffect(() => {
     if (!supabaseConfigured || !hasSupabaseSession) {
-      setSensorReadings([]);
+      setCloudReadings([]);
       setSensorFeedStatus('closed');
       return;
     }
 
     let cancelled = false;
     const mergeReadings = (incoming: SensorReading[]) => {
-      setSensorReadings((prev) => {
+      setCloudReadings((prev) => {
         const byId = new Map(prev.map((r) => [r.id, r]));
         incoming.forEach((r) => byId.set(r.id, r));
         return Array.from(byId.values())
@@ -631,7 +652,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
       const first = newWetAlerts[0];
       showToast(
-        `CRITICAL: water detected by sensor ${first.deviceId} in ${first.buildingName}` +
+        `Water detected in ${first.buildingName}` +
           (newWetAlerts.length > 1 ? ` (+${newWetAlerts.length - 1} more)` : '')
       );
     }
@@ -676,21 +697,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [registeredResidents]);
 
   // Alert Actions
-  const acknowledgeAlert = (alertId: string) => {
-    setAlerts((prev) =>
-      prev.map((a) =>
-        a.id === alertId
-          ? {
-              ...a,
-              status: 'Acknowledged',
-              acknowledgedAt: new Date().toISOString(),
-            }
-          : a
-      )
-    );
-    showToast(`Alert acknowledged successfully.`);
-  };
-
   const resolveAlert = (alertId: string, notes: string) => {
     setAlerts((prev) =>
       prev.map((a) =>
@@ -704,7 +710,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : a
       )
     );
-    showToast(`Alert resolved.`);
+    showToast(`Alert closed as fixed`);
   };
 
   const markAlertFalsePositive = (alertId: string, reason: string) => {
@@ -720,7 +726,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : a
       )
     );
-    showToast(`Alert marked as False Positive.`);
+    showToast(`Marked as a false alarm`);
   };
 
   // Inspection Actions
@@ -757,7 +763,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           recommendedAction: data.recommendedAction || 'Execute on-site piping inspection.',
         };
 
-    const newId = `INS-2026-${String(inspections.length + 1).padStart(3, '0')}`;
+    const lastNumber = Math.max(0, ...inspections.map((i) => Number(i.id.match(/\d+$/)?.[0]) || 0));
+    const newId = `INS-2026-${String(lastNumber + 1).padStart(3, '0')}`;
     const newInspection: Inspection = {
       id: newId,
       alertId: data.alertId,
@@ -771,7 +778,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       dueDate: data.dueDate,
       urgencyReason: data.urgencyReason || scoreResult.urgencyReason,
       recommendedAction: data.recommendedAction || scoreResult.recommendedAction,
-      estimatedExcessLitresDay: alert ? alert.estimatedExcessLitres * 24 : 2000,
+      estimatedExcessLitresDay: alert ? alert.estimatedExcessLitres * 24 : 0,
       timeSinceAnomaly: 'Active',
       scoreBreakdown: scoreResult.breakdown,
       timeline: [
@@ -804,7 +811,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       )
     );
 
-    showToast(`Inspection ticket ${newId} created successfully.`);
+    showToast(`Plumber sent to ${buildingName}`);
     return newInspection;
   };
 
@@ -818,7 +825,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               id: `TL-${Date.now()}`,
               timestamp: new Date().toISOString(),
               actor: currentUser.name,
-              action: `Status updated to ${status}${note ? `: ${note}` : ''}`,
+              action: note ?? JOB_STATUS[status].label,
             },
           ];
           return {
@@ -840,7 +847,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
     }
 
-    showToast(`Inspection status updated to ${status}.`);
+    showToast(`Moved to "${JOB_STATUS[status].label}"`);
   };
 
   const recordInspectionFindings = (id: string, findings: InspectionFindings) => {
@@ -864,7 +871,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 id: `TL-${Date.now()}`,
                 timestamp: new Date().toISOString(),
                 actor: findings.inspector,
-                action: `Findings recorded (Leak Confirmed: ${findings.leakConfirmed}). Status changed to ${nextStatus}.`,
+                action: findings.leakConfirmed === 'Yes' ? 'Leak found' : findings.leakConfirmed === 'No' ? 'No leak found' : 'Not sure yet',
                 note: findings.notes,
               },
             ],
@@ -873,12 +880,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return ins;
       })
     );
-    showToast(`Inspection findings recorded.`);
+    // Nothing to repair, so the alerts behind the job close with it.
+    const target = inspections.find((i) => i.id === id);
+    if (target && findings.leakConfirmed === 'No') {
+      const main = alerts.find((a) => a.id === target.alertId);
+      setAlerts((prev) =>
+        prev.map((a) =>
+          a.id === target.alertId || a.inspectionId === id || (main && isAlertOpen(a) && sameProblem(main, a))
+            ? { ...a, inspectionId: id, status: 'False Positive', falsePositiveReason: findings.causeSuspected, resolvedAt: new Date().toISOString() }
+            : a
+        )
+      );
+      setBuildings((prev) => prev.map((b) => (b.id === target.buildingId ? { ...b, anomalyStatus: 'Normal', inspectionStatus: 'Closed Without Repair' } : b)));
+    }
+    showToast(`Findings saved`);
   };
 
   const recordRepair = (id: string, repair: RepairRecord) => {
     const target = inspections.find((i) => i.id === id);
-    const dailySaved = target?.estimatedExcessLitresDay || 2400;
+    const dailySaved = target?.estimatedExcessLitresDay ?? 0;
 
     setInspections((prev) =>
       prev.map((ins) => {
@@ -905,7 +925,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 id: `TL-${Date.now()}`,
                 timestamp: new Date().toISOString(),
                 actor: repair.technician,
-                action: `Repair completed: ${repair.repairDescription}. Recorded as completed and reported to facility admin.`,
+                action: `Repaired: ${repair.repairDescription}`,
               },
             ],
           };
@@ -924,14 +944,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
 
       if (target.alertId) {
+        const main = alerts.find((a) => a.id === target.alertId);
         setAlerts((prev) =>
           prev.map((a) =>
-            a.id === target.alertId
+            a.id === target.alertId || a.inspectionId === id || (main && isAlertOpen(a) && sameProblem(main, a))
               ? {
                   ...a,
+                  inspectionId: id,
                   status: 'Resolved',
                   resolvedAt: new Date().toISOString(),
-                  resolutionNotes: `Repaired: ${repair.repairDescription}. Recorded as completed.`,
+                  resolutionNotes: repair.repairDescription,
                 }
               : a
           )
@@ -939,7 +961,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
-    showToast(`Repair recorded as completed and reported to admin.`);
+    showToast(`Repair recorded`);
   };
 
   const verifyInspectionRepair = (id: string) => {
@@ -966,8 +988,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               {
                 id: `TL-${Date.now()}`,
                 timestamp: new Date().toISOString(),
-                actor: 'Verification Engine',
-                action: `Repair telemetry analyzed: ${analysis.result.status} (${analysis.result.reductionPercent}% reduction confirmed).`,
+                actor: 'Water meter',
+                action: `Repair checked, ${analysis.result.reductionPercent}% less water`,
                 note: analysis.result.notes,
               },
             ],
@@ -977,17 +999,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
     );
 
-    showToast(`Verification run: Status is ${analysis.result.status} (${analysis.result.reductionPercent}% reduction).`);
+    showToast(`Repair checked, ${analysis.result.reductionPercent}% less water`);
   };
 
   const addBuilding = (building: Building) => {
     setBuildings((prev) => [building, ...prev]);
-    showToast(`Building ${building.name} registered.`);
+    showToast(`${building.name} added`);
   };
 
   const updateBuilding = (building: Building) => {
     setBuildings((prev) => prev.map((b) => (b.id === building.id ? building : b)));
-    showToast(`Building ${building.name} updated.`);
+    showToast(`${building.name} saved`);
   };
 
   const importReadings = (newReadings: MeterReading[]) => {
@@ -1042,21 +1064,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateSettings = (newSettings: Partial<AppSettings>) => {
     const merged = { ...settings, ...newSettings };
     setSettings(merged);
-    showToast(`Settings updated.`);
+    showToast(`Settings saved`);
   };
 
-  const rerunDetection = () => {
+  const rerunDetection = (using = settings) => {
     const names: Record<string, string> = {};
     buildings.forEach((b) => {
       names[b.id] = b.name;
     });
 
-    const res = runAnomalyDetection(readings, names, settings, alerts, sensorReadings);
+    const res = runAnomalyDetection(readings, names, using, alerts, sensorReadings);
     setAlerts(res.alerts);
 
     setBuildings((prev) =>
       prev.map((b) => {
-        const scoreRes = calculateBuildingPriorityScore(b, res.alerts, settings);
+        const scoreRes = calculateBuildingPriorityScore(b, res.alerts, using);
         const bAlerts = res.alerts.filter((a) => a.buildingId === b.id && a.status !== 'Resolved');
         return {
           ...b,
@@ -1066,7 +1088,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
     );
 
-    showToast(`Detection engine evaluated ${readings.length} readings: ${res.alerts.length} active alerts.`);
+    showToast(`Checked ${readings.length.toLocaleString()} readings, ${res.alerts.length} alerts`);
   };
 
   const resetToDemoData = () => {
@@ -1087,7 +1109,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setResidentReports(INITIAL_RESIDENT_REPORTS);
     setRegisteredResidents(INITIAL_REGISTERED_RESIDENTS);
 
-    showToast(`All data reset to factory demo campus dataset.`);
+    showToast(`Demo data reset`);
   };
 
   // Resident Registration Actions
@@ -1116,7 +1138,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     setCurrentUser(userProfile);
     localStorage.setItem(STORAGE_KEYS.USER_SESSION, JSON.stringify(userProfile));
-    showToast(`Resident ${newRes.name} registered and activated for ${newRes.roomNumber}!`);
+    showToast(`Resident ${newRes.name} registered and activated for ${newRes.roomNumber}`);
     return newRes;
   };
 
@@ -1153,7 +1175,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       status: 'Reported',
     };
     setResidentReports((prev) => [newReport, ...prev]);
-    showToast(`Leak report #${newReport.id} logged! Facilities team notified.`);
+    showToast(`Report ${newReport.id} sent to the repair team`);
   };
 
   const updateResidentReportStatus = (id: string, status: ResidentReport['status']) => {
@@ -1170,6 +1192,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         readings,
         alerts,
         sensorReadings,
+        localReadings,
+        addLocalReading,
+        forgetLocalDevice,
         sensorFeedStatus,
         inspections,
         settings,
@@ -1184,7 +1209,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         dateFilter,
         setDateFilter,
         isDemoMode: true,
-        acknowledgeAlert,
         resolveAlert,
         markAlertFalsePositive,
         createInspection,
@@ -1220,7 +1244,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         submitResidentReport,
         updateResidentReportStatus,
         themeMode,
-        toggleThemeMode,
         setThemeMode,
       }}
     >

@@ -216,21 +216,23 @@ export interface AppSettings {
 }
 
 export type NavigationPage =
+  | 'sensors'
+  | 'preview'
+  | 'leak_demo'
   | 'overview'
   | 'buildings'
   | 'monitoring'
   | 'alerts'
-  | 'queue'
   | 'maintenance'
   | 'impact'
   | 'data'
   | 'settings'
-  | 'resident_portal'
-  | 'technician_view';
+  | 'resident_portal';
 
 export type UserRole = 'admin' | 'technician' | 'resident';
 
-export type ThemeMode = 'handcrafted' | 'classic';
+/** 'auto' follows the device. */
+export type ThemeMode = 'light' | 'dark' | 'auto';
 
 export interface UserProfile {
   name: string;

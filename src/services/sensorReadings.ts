@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { SensorReading } from '../types';
+import type { RegisteredDevice } from './sensorFeed';
 import { getSupabase } from './supabase';
 
 /**
@@ -19,6 +20,7 @@ interface SensorReadingRow {
   timestamp: string;
 }
 
+const PAGE = 1000;
 const COLUMNS = 'id, device_id, building_id, wet, level, timestamp';
 
 export const mapSensorReadingRow = (row: SensorReadingRow): SensorReading => ({
@@ -35,7 +37,7 @@ export interface FetchSensorReadingsOptions {
   sinceHours?: number;
   /** Restrict to one building. */
   buildingId?: string;
-  /** Max rows. Default 1000. */
+  /** Max rows. Default 10000, loaded in pages of 1000. */
   limit?: number;
 }
 
@@ -48,23 +50,40 @@ export const fetchRecentSensorReadings = async (
   const client = getSupabase();
   if (!client) return { readings: [], error: 'Supabase is not configured.' };
 
-  const { sinceHours = 24, buildingId, limit = 1000 } = options;
+  const { sinceHours = 24, buildingId, limit = 10000 } = options;
   const since = new Date(Date.now() - sinceHours * 3600_000).toISOString();
 
-  let query = client
-    .from('sensor_readings')
-    .select(COLUMNS)
-    .gte('timestamp', since)
-    .order('timestamp', { ascending: false })
-    .limit(limit);
+  // PostgREST returns at most 1000 rows per request, about three boards' day.
+  const rows: SensorReadingRow[] = [];
+  for (let from = 0; from < limit; from += PAGE) {
+    let query = client
+      .from('sensor_readings')
+      .select(COLUMNS)
+      .gte('timestamp', since)
+      .order('timestamp', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, Math.min(from + PAGE, limit) - 1);
+    if (buildingId) query = query.eq('building_id', buildingId);
 
-  if (buildingId) query = query.eq('building_id', buildingId);
+    const { data, error } = await query;
+    if (error) return { readings: [], error: error.message };
+    rows.push(...((data || []) as SensorReadingRow[]));
+    if (!data || data.length < PAGE) break;
+  }
 
-  const { data, error } = await query;
-  if (error) return { readings: [], error: error.message };
+  return { readings: rows.map(mapSensorReadingRow).reverse(), error: null };
+};
 
-  const readings = ((data || []) as SensorReadingRow[]).map(mapSensorReadingRow).reverse();
-  return { readings, error: null };
+/** Registered boards, with the label and building set on registration. */
+export const fetchRegisteredDevices = async (): Promise<RegisteredDevice[]> => {
+  const client = getSupabase();
+  if (!client) return [];
+  const { data, error } = await client.from('devices').select('device_id, building_id, label, last_seen_at');
+  if (error) {
+    console.warn('Could not load devices:', error.message);
+    return [];
+  }
+  return (data || []) as RegisteredDevice[];
 };
 
 export type SensorSubscriptionStatus = 'connecting' | 'live' | 'error' | 'closed';

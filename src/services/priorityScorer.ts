@@ -57,8 +57,8 @@ export function calculateBuildingPriorityScore(
         totalScore: defaultScore,
         explanation: 'Baseline routine inspection score. No active anomaly alerts recorded.',
       },
-      urgencyReason: 'Stable baseline consumption. Regular scheduled preventive inspection.',
-      recommendedAction: 'Maintain standard quarterly audit schedule.',
+      urgencyReason: 'Water use is normal.',
+      recommendedAction: 'Nothing for now. Check it at the next routine inspection.',
     };
   }
 
@@ -140,6 +140,9 @@ export function calculateBuildingPriorityScore(
     tier = 'Medium';
   }
 
+  // A building is never less urgent than its worst open alert, so both lists use the same word.
+  if (severityPoints[highestSeverity] > severityPoints[tier]) tier = highestSeverity;
+
   // Generate explanation
   const explanation = `Score ${finalScore}/100: Excess (${Math.round(excessScore)} × ${Math.round(
     wExcess * 100
@@ -152,27 +155,25 @@ export function calculateBuildingPriorityScore(
   )}%).`;
 
   // Determine Urgency Reason and Recommended Action
-  let urgencyReason = `Elevated consumption pattern flagged across ${bAlerts.length} active alert(s).`;
+  let urgencyReason = 'This building uses more water than normal.';
   if (hasWetSensor) {
     const devices = Array.from(new Set(bAlerts.filter((a) => a.rule === 'SENSOR_WET').map((a) => a.deviceId || 'unknown')));
-    urgencyReason = `Water sensor${devices.length > 1 ? 's' : ''} ${devices.join(', ')} reported water on site. Physical leak evidence, raised to Critical automatically.`;
+    urgencyReason = `Water sensor${devices.length > 1 ? 's' : ''} ${devices.join(', ')} found water. A wet sensor always counts as critical.`;
   } else if (highestSeverity === 'Critical') {
-    urgencyReason = `Critical spike or massive volume loss flagged (est. ${Math.round(
-      dailyExcessLitres
-    ).toLocaleString()} L/day excess). Immediate investigation warranted.`;
+    urgencyReason = `About ${Math.round(dailyExcessLitres).toLocaleString()} L more than normal every day.`;
   } else if (bAlerts.some((a) => a.rule === 'CONTINUOUS_OVERNIGHT')) {
-    urgencyReason = `Sustained continuous flow observed during 01:00-05:00 window, indicating potential pipe breach or open fixture.`;
+    urgencyReason = 'Water ran all night without stopping, which points to a leak or an open tap.';
   } else if (bAlerts.some((a) => a.rule === 'REPEATED_NIGHTTIME')) {
-    urgencyReason = `Repeated nocturnal deviations across multiple consecutive nights indicating non-random water loss.`;
+    urgencyReason = 'Extra water runs at the same time every night.';
   }
 
-  let recommendedAction = 'Schedule on-site visual acoustic and meter inspection.';
+  let recommendedAction = 'Check the pipes and the meter at the next visit.';
   if (tier === 'Critical') {
-    recommendedAction = 'Dispatch maintenance crew immediately; inspect main supply isolation valve.';
+    recommendedAction = 'Send someone now and check the main shut-off valve.';
   } else if (tier === 'High') {
-    recommendedAction = 'Assign high-priority technician audit within 24 hours. Check toilet cisterns and cooling towers.';
+    recommendedAction = 'Send someone within a day. Check the toilets and the cooling tower first.';
   } else if (tier === 'Medium') {
-    recommendedAction = 'Queue for technician review within 48-72 hours.';
+    recommendedAction = 'Send someone within three days.';
   }
 
   return {

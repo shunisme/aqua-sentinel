@@ -24,6 +24,11 @@
 #error "Enable USE_DIGITAL_SENSOR, USE_ANALOG_SENSOR or both in config.h."
 #endif
 
+// Older config.h files do not have this one.
+#ifndef USB_LIVE_INTERVAL_MS
+#define USB_LIVE_INTERVAL_MS 500UL
+#endif
+
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
@@ -78,6 +83,7 @@ static int lastPostedLevel = -1;
 static uint32_t lastLevelPostMs = 0;
 static uint32_t lastEnqueueMs = 0;
 static uint32_t lastSampleMs = 0;
+static uint32_t lastUsbLiveMs = 0;
 
 static uint32_t lastWifiAttemptMs = 0;
 static bool ntpStarted = false;
@@ -333,6 +339,14 @@ void loop() {
     lastSampleMs = now;
     sampleSensor();
   }
+
+#if USB_LIVE_INTERVAL_MS > 0
+  // Read by the website's live preview when the board is connected by USB.
+  if (now - lastUsbLiveMs >= USB_LIVE_INTERVAL_MS) {
+    lastUsbLiveMs = now;
+    Serial.printf("[live] wet=%s level=%d%% raw=%d\n", stableWet ? "true" : "false", currentLevel, currentRaw);
+  }
+#endif
 
   if (now - lastEnqueueMs >= HEARTBEAT_INTERVAL_MS) {
     queueReading("heartbeat");

@@ -3,105 +3,195 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --ink: 20 25 27;
+    --ink-2: 70 80 85;
+    --ink-3: 98 108 113;
+    --on-ink: 255 255 255;
+    --surface: 255 255 255;
+    --line: 221 225 226;
+    --page: 243 245 245;
+    --raised: 234 237 237;
+    --water: 11 107 143;
+    --water-deep: 8 82 110;
+    --water-tint: 225 238 243;
+    --wet: 194 48 28;
+    --wet-tint: 251 233 230;
+    --amber: 143 91 0;
+    --ok: 29 115 72;
+    --ok-tint: 228 242 234;
+    --stage-top: #E9EDED;
+    --stage-bottom: #CFD8D9;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --ink: 232 236 237;
+    --ink-2: 176 185 189;
+    --ink-3: 141 152 157;
+    --on-ink: 20 25 27;
+    --surface: 27 31 33;
+    --line: 46 52 55;
+    --page: 19 22 23;
+    --raised: 39 44 47;
+    --water: 79 176 211;
+    --water-deep: 154 212 234;
+    --water-tint: 23 54 66;
+    --wet: 242 112 92;
+    --wet-tint: 61 29 24;
+    --amber: 217 164 65;
+    --ok: 88 185 139;
+    --ok-tint: 23 51 42;
+    --stage-top: #2B3235;
+    --stage-bottom: #3A4347;
+  }
+
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #0F172A;
-    background-color: #F8FAFC;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @apply bg-page font-sans text-ink antialiased;
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-weight: 600;
-    letter-spacing: -0.015em;
+    font-weight: 560;
   }
 
-  /* Force tabular numerals for measurements, meters, and telemetry */
-  .tabular-nums,
-  [data-tabular="true"] {
-    font-variant-numeric: tabular-nums;
+  button, a, select, summary {
+    transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms, transform 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-}
 
-/* Restrained industrial scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #F1F5F9;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
-}
-
-/* Clean 1px border card styling */
-.enterprise-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.enterprise-card-header {
-  border-bottom: 1px solid #E2E8F0;
-  padding: 14px 18px;
-}
-
-.enterprise-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.enterprise-table th {
-  background-color: #F8FAFC;
-  color: #64748B;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  padding: 10px 14px;
-  border-bottom: 1px solid #E2E8F0;
-  text-align: left;
-}
-
-.enterprise-table td {
-  padding: 12px 14px;
-  border-bottom: 1px solid #F1F5F9;
-  font-size: 13px;
-  color: #0F172A;
-}
-
-.enterprise-table tr:hover td {
-  background-color: #F8FAFC;
-}
-
-/* Quiet, purposeful transitions */
-button, a {
-  transition-property: color, background-color, border-color, box-shadow, opacity;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  transition-duration: 150ms;
-}
-
-/* Single clean entrance animation */
-@keyframes quiet-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+  :focus-visible {
+    outline: 2px solid theme('colors.water.DEFAULT');
+    outline-offset: 2px;
   }
-  to {
+
+  ::placeholder {
+    color: theme('colors.ink.3');
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
+@layer components {
+  /* Headlines are set wide, like the lettering on a plant-room nameplate. */
+  .display {
+    font-stretch: 116%;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .btn {
+    @apply inline-flex active:scale-[0.98] h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply btn bg-ink text-on-ink hover:bg-ink-2;
+  }
+  .btn-quiet {
+    @apply btn border border-line bg-surface text-ink hover:bg-page;
+  }
+  .btn-large {
+    @apply h-12 px-5 text-base;
+  }
+
+  .field {
+    @apply h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none focus:border-water;
+  }
+
+  textarea.field {
+    @apply h-auto min-h-20 py-2.5 leading-5;
+  }
+  select.field {
+    @apply cursor-pointer;
+  }
+
+  /* The guided demo is the same bright yellow in light and dark, so it is easy to spot over a dimmed page. */
+  .guide-card {
+    --ink: 20 25 27;
+    --ink-2: 52 48 28;
+    --ink-3: 84 76 36;
+    --on-ink: 255 255 255;
+    --surface: 255 212 59;
+    --page: 245 196 24;
+    --line: 173 136 0;
+    --water: 20 25 27;
+    @apply border border-line bg-surface text-ink;
+  }
+  .guide-ring {
+    border: 3px solid rgb(255 212 59);
+    box-shadow: 0 0 0 1.5px rgb(20 25 27 / 0.75);
+  }
+
+  .segmented {
+    @apply inline-flex rounded-lg bg-raised p-0.5;
+  }
+  .segmented > button {
+    @apply h-8 cursor-pointer rounded-md px-3 text-sm text-ink-2 hover:text-ink;
+  }
+  .segmented > button[aria-pressed='true'] {
+    @apply bg-surface font-medium text-ink dark:bg-line;
+  }
+
+  .enterprise-card {
+    @apply rounded-xl border border-line bg-surface;
+  }
+  .enterprise-card-header {
+    @apply border-b border-line px-5 py-4;
+  }
+  .enterprise-table {
+    @apply w-full border-collapse;
+  }
+  .enterprise-table th {
+    @apply border-b border-line px-4 py-2 text-left text-[13px] font-normal text-ink-3;
+  }
+  .enterprise-table th.text-right {
+    text-align: right;
+  }
+  .enterprise-table td {
+    @apply border-b border-raised px-4 py-3 text-[13px] text-ink;
+  }
+  /* Short lists: a name, two or three facts, details behind the row. */
+  .simple-table td {
+    @apply px-5 py-4 text-sm;
+  }
+  .simple-table th {
+    @apply px-5 py-3;
+  }
+  /* On phones the name takes the room that the short columns leave. */
+  .simple-table th:first-child {
+    @apply max-sm:w-full;
+  }
+  .simple-table :is(th, td) {
+    @apply max-sm:px-4;
+  }
+  .simple-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .enterprise-table tr:hover td {
+    @apply bg-page;
+  }
+}
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(6px); }
+}
 .animate-fade-in {
-  animation: quiet-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: settle 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slide-in {
+  from { transform: translateX(32px); opacity: 0; }
+}
+.animate-slide-in {
+  animation: slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+.animate-appear {
+  animation: appear 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-slide-in, .animate-appear { animation: none; }
 }

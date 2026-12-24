@@ -41,6 +41,14 @@ to `0` in `config.h`. With only AO, the node counts as wet at
 5. Open the Serial Monitor at 115200 baud. You should see the Wi-Fi connect and
    `[http] 200 sent boot ...`.
 
+### Seeing the board in the website over USB
+
+The sketch also prints `[live] wet=... level=... raw=...` twice a second
+(`USB_LIVE_INTERVAL_MS`). With the board plugged in and the Serial Monitor
+closed, open Live preview on the website and press "Connect your ESP32".
+To try a sensor without any Wi-Fi or Supabase setup, upload
+`usb_test/usb_test.ino` instead.
+
 ### Calibrating the analog level
 
 Each reading prints `raw=` in the Serial Monitor. Note the value with the sensor

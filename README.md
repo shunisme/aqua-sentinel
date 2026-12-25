@@ -1,116 +1,112 @@
-## Aqua Sentinel, a Smart Water Leak Detection & Repair Platform
+Aqua Sentinel
+Smart water leak detection and repair for a university campus.
 
-Live demo: https://aqua-sentinel-pink.vercel.app/
+Aqua Sentinel is a web dashboard with an ESP32 water sensor. It spots leaks early, shows which building needs a plumber first, and checks that the leak really stopped after the repair.
 
-Welcome to **Aqua Sentinel**! This is a simple and smart web dashboard that helps a university campus (like Universiti Malaya) track water usage, spot hidden leaks and send plumbers to fix pipes before a huge amount of water is wasted
+live demo: https://aqua-sentinel-pink.vercel.app/
 
----
+Contents
+The problem
+How it works
+Who uses it
+Run it on your computer
+Connect an ESP32
+Project structure
+Tech stack
 
-## What Problem Does This Solve?
+The problem
+A cracked underground pipe or a broken toilet tank can leak for weeks. Nobody notices it during the day, and at night the water keeps running while everyone is asleep. By the time the bill arrives, thousands of litres of clean water are gone.
 
-Think about an underground pipe crack or a broken toilet tank that constantly trickles water.
-- No one sees it during the day.
-- At night, when everyone is asleep, water is still gushing away.
-- By the end of the month, the school gets a massive water bill, and thousands of litres of clean water are wasted.
+How it works
+Watch. Hourly water meter readings show how much each building uses. ESP32 sensors report when a floor or pipe is wet.
+Alert. Unusual water use or a wet sensor raises an alert.
+Rank. Every building gets a priority score, so the most urgent leak is at the top.
+Repair. A plumber is sent, records the fix and marks the job as done.
+Check. Water use before and after the repair is compared to confirm that the leak stopped.
+The demo uses sample meter readings for 5 buildings, modelled on Universiti Malaya. ESP32 readings are real once you connect a board.
 
-**Aqua Sentinel fixes this!** It reads smart water meters across 20 campus buildings every hour. If water usage is abnormal (like lots of water running at 3:00 AM), it sends data and tells the maintenance crew which building needs help first and checks if the leak really stopped after it is fixed.
+Who uses it
+Role	What they do
+Facility admin	Sees water use and open leaks, sends plumbers, and follows each leak until it is closed.
+Repair worker	Visits the building, fixes the problem and records what was replaced.
+Resident	Reports a leaking tap, shower or toilet, and follows the repair.
+You can open the demo as any of the three from the sign-in page.
 
----
+Run it on your computer
+You need Node.js 18, 20, or 22 and later.
 
-## Roles
+git clone https://github.com/shunisme/aqua-sentinel.git
+cd aqua-sentinel
+npm install
+npm run dev
+Then open http://localhost:3000. The demo works without any other setup.
 
-You can switch between 3 different perspectives anytime:
+Command	What it does
+npm run dev	Starts the site for development
+npm run build	Checks the types and builds the site into dist/
+npm run preview	Serves the built site
+Connect an ESP32
+There are two ways to connect a board:
 
-1.  **Facility Admin 
-   - Oversee the buildings, total water used today and active leak alerts.
-   - Looks at a list of buildings sorted from critical to low so they know where to send plumbers first.
-   - Follows each leak on one page, **Leaks and repairs**: needs a plumber, plumber sent, needs repair, closed.
+USB	Wi-Fi
+Best for	Trying a sensor quickly	Leaving a sensor in a building
+Needs	Chrome or Edge on a computer	A Supabase project and an account
+Firmware	firmware/usb_test	firmware/aqua_sentinel_node
+Option 1: USB
+Wire the sensor to the ESP32:
 
-2.  **Repair Worker 
-   - Visits the building and fix the problem.
-   - Record what was replaced and marks the job as done.
+Sensor	ESP32
+VCC	3V3
+GND	GND
+AO (or S)	GPIO 34
+Upload firmware/usb_test/usb_test.ino with the Arduino IDE, then close the Serial Monitor.
 
-3.  **Hostel Resident 
-   - Sees if their hostel's water is healthy or has an ongoing repair.
-   - Reports a leaking tap, shower, or toilet right from their phone.
-   - Tracks whether their report was received and when a worker is coming.
+On the website, open Live preview, press Connect your ESP32 and pick the port.
 
----
+The 3D model now shows your board's own readings. The full firmware from option 2 works over USB too. No board? Open Leak demo instead.
 
-## How Does It Spot Leaks?
+Option 2: Wi-Fi with Supabase
+1. Create the tables. Run supabase/migrations/20261129000000_sensor_readings.sql in the Supabase SQL editor, or use supabase db push.
 
-### 1. The Spike
-- **What it means:** A building suddenly uses 2x or 3x more water in an hour than it usually does.
-- **Example:** A cooling tower valve gets stuck wide open and floods 1,300 litres in one hour!
+2. Register the board. Give each board its own secret. The building_id must match a building in the dashboard.
 
-### 2. The Priority Score (1 to 100)
-If 5 different buildings have leaks, which one should the plumber visit first?
-Aqua Sentinel gives each issue a score from **1 (Minor)** to **100 (Emergency)** based on:
-- **How much water is being wasted** (40% weight — bigger leak = higher priority)
-- **How long it has been leaking** (25% weight — continuous leaks damage walls)
-- **How dangerous it is** (20% weight — Critical vs Low)
-- **How sure the data is** (15% weight — multiple meter checks)
+insert into public.devices (device_id, building_id, label, device_key_hash)
+values ('ESP-001', 'BLD-102', 'Block C level 3 washroom',
+        encode(extensions.digest('a-long-random-secret', 'sha256'), 'hex'));
+3. Set up the board. Follow the firmware guide for wiring, Wi-Fi settings and upload.
 
-The list runs from critical to low, and the highest score comes first within each level. A building is never ranked lower than its worst open alert.
+4. Connect the website. Copy .env.example to .env, fill in your Supabase URL and anon key, and restart npm run dev. You can also enter them on the sign-in page.
 
-### 3. The Wet Sensor (live ESP readings)
-- **What it means:** An ESP water sensor on the floor or under a pipe reports **wet**.
-- **What happens:** That is physical proof of water, so it becomes a **Critical** alert immediately and the building is ranked Critical, no litres needed. Consecutive wet readings from one sensor count as one alert until it reports dry again.
+5. Sign in with a Supabase account. The last 24 hours of readings load, and new ones appear live. Demo logins do not show Supabase readings.
 
----
+What the board sends
 
-## Try Your Own ESP32 in the Live Preview (USB)
+POST {SUPABASE_URL}/rest/v1/rpc/ingest_sensor_reading
+apikey: <anon key>
+Authorization: Bearer <anon key>
+Content-Type: application/json
 
-No Wi-Fi or account needed. Works in browsers that can read USB serial ports, such as Chrome and Edge on a computer.
+{"p_device_id":"ESP-001","p_device_key":"a-long-random-secret","p_wet":true,"p_level":1234}
+p_level is the raw sensor value from 0 to 4095, or null.
+p_timestamp is optional.
+Calibration and offline boards
 
-1. Wire the sensor: VCC to 3V3, GND to GND, AO (or S) to GPIO 34.
-2. Upload `firmware/usb_test/usb_test.ino`, or use the full firmware.
-3. Open **Live preview**, press **Connect your ESP32** and pick the port. Close the Serial Monitor first.
+The raw value is high when dry (4095) and low when covered (1200). The website turns it into 0 to 100%.
+If you calibrate a board, change LEVEL_RAW_DRY and LEVEL_RAW_WET in both src/services/sensorFeed.ts and the board's config.h.
+Boards check in every 5 minutes. After 11 minutes of silence, a board shows as offline.
+Security: a board can only send readings through one function that checks its secret. It cannot read data or choose its building. Only signed-in users can see readings.
 
-The 3D model then shows the board's own readings: wet or dry, water level, raw value and last message. Without a board, use **Leak demo**. A wet sensor also shows up under Sensors and Leaks and repairs in that browser.
-
----
-
-## Live Sensor Setup (Supabase)
-
-1. Run `supabase/migrations/20261129000000_sensor_readings.sql` in your Supabase project (SQL editor, or `supabase db push`). It creates `devices` and `sensor_readings`, turns on row level security, adds the table to Realtime, and creates the `ingest_sensor_reading` function.
-2. Register each ESP board with its own secret (the `building_id` must match a building id in the dashboard, e.g. `BLD-102`):
-   ```sql
-   insert into public.devices (device_id, building_id, label, device_key_hash)
-   values ('ESP-001', 'BLD-102', 'Block C level 3 washroom',
-           encode(extensions.digest('a-long-random-secret', 'sha256'), 'hex'));
-   ```
-3. The board posts readings with the public anon key plus its secret:
-   ```
-   POST {SUPABASE_URL}/rest/v1/rpc/ingest_sensor_reading
-   apikey: <anon key>
-   Authorization: Bearer <anon key>
-   {"p_device_id":"ESP-001","p_device_key":"a-long-random-secret","p_wet":true,"p_level":1234}
-   ```
-   `p_level` is the raw analog value (0-4095) or null; `p_timestamp` is optional.
-4. Sign in to the dashboard with a Supabase account. Readings from the last 24 hours load, new ones stream in live, and a wet reading raises a Critical alert. Guest/demo logins keep using demo data.
-
-Security: devices can only write through the function (they cannot read anything or pick their building), and only signed-in users can read readings.
-
----
-
-## Pages
-
-- `/` is the public site. It has a **Leak demo**, a 3D model of the under-sink prototype: a pipe joint leaks, water reaches the sensor, the ESP32 posts the reading and the dashboard raises the alert. The demo uses the firmware's own numbers (200 ms sampling, 2 s settle time, raw 4095 when dry and 1200 when covered). Only the water is sped up. Next to it, **Live preview** shows an ESP32 connected by USB on the same model.
-- `/signin` signs in with Supabase or opens the demo as any role.
-- `/app` is the dashboard. **Sensors** shows every board: dry, wet or offline, its level, a 24 hour trace and state changes. **Live preview** shows a real board on the 3D model, by USB or, once you are signed in, by Wi-Fi. **Leak demo** is the made-up leak.
-
-The dashboard converts raw sensor values to 0 to 100% with `LEVEL_RAW_DRY` and `LEVEL_RAW_WET` in `src/services/sensorFeed.ts`. They match `firmware/aqua_sentinel_node/config.example.h`, so if you calibrate a board, change both. A board shows as offline after 11 minutes, which is two missed 5 minute heartbeats.
-
----
-
-## Tech Stack
-
-- **React & Vite**
-- **TypeScript**
-- **Tailwind CSS**
-- **Recharts**
-- **three.js** (live preview)
-- **Lucide Icons**
-- **Supabase**
-
+Project structure
+firmware/              ESP32 sketches and the firmware guide
+supabase/migrations/   Database tables and the function boards send to
+src/components/        Pages and interface parts
+src/services/          Leak detection, priority score, repair check, sensor data
+src/context/           Shared app state
+scripts/               Standalone check of the leak rules
+Tech stack
+Website: React, TypeScript, Vite, Tailwind CSS
+Charts and 3D: Recharts, three.js
+Icons: Lucide
+Accounts and live data: Supabase
+Hardware: ESP32 with a water sensor, programmed in Arduino
+Hosting: Vercel
